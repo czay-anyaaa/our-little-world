@@ -223,7 +223,30 @@
     .login-card .btn-primary { width:100%; }
     #loginError { color:var(--red); font-size:12px; margin:12px 0; }
     @media(max-width:760px) { .sync-strip { padding:10px 14px; } .brand-mark { display:none; } }
-  </style>
+      .listrow{background:white;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;margin:8px 0;overflow-wrap:anywhere}
+    .grow{flex:1;min-width:0}.muted,.listrow small{color:var(--muted);font-size:12px}
+    .actions,.caltools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .listrow h3{margin:0 0 4px}.listrow p{margin:5px 0 0;white-space:pre-wrap;font-size:13px}
+    .reviewed{color:#775292;background:var(--lavender-pale);padding:7px 10px;border-radius:9px}
+    @media(hover:hover) and (pointer:fine){.listrow .reviewBtn{opacity:0}.listrow:hover .reviewBtn,.listrow:focus-within .reviewBtn{opacity:1}}
+    .reviewBtn{transition:opacity .16s}.listrow input[type=checkbox]{flex:none}
+    .groupname{margin:24px 0 10px;font-family:Georgia,serif;font-weight:500;font-size:21px}
+    .quickFood{margin-bottom:20px}.quickFood .form-grid{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
+    .quickFood textarea{min-height:48px}.quickFood button{margin-top:10px}
+    .stars{display:flex;gap:5px;flex-wrap:wrap}.stars button{background:none;border:0;font-size:30px;color:#785697;padding:0 4px}
+    .calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:20px 0}
+    .weekday{text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:4px}
+    .day{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;min-height:104px;padding:8px;background:white;text-align:left;border:1px solid var(--line);border-radius:12px;color:var(--ink)}
+    .day:hover,.day.selected{border-color:var(--lavender);box-shadow:0 0 0 1px var(--lavender)}
+    .day.outside{background:#f1eff5;color:#888}.day.today b{color:#7740ad;text-decoration:underline}
+    .day img{height:60px;width:100%;object-fit:cover;border-radius:6px}.day span{font-size:11px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;background:#eee9f7;color:#59466f;border-radius:5px;padding:2px 4px}
+    .day span.call{background:#e5eff7;color:#3d627c}.week .day{min-height:165px}.week img{height:86px}
+    .dayhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .memory{max-width:100%;max-height:45vh;border-radius:12px;display:block;margin:8px 0;object-fit:contain}
+    .modal input,.modal select,.field input{min-width:0;max-width:100%}.modal-backdrop.open{grid-template-columns:minmax(0,1fr)}
+    #photoView{max-width:94vw;max-height:94vh;border:0;border-radius:16px;padding:12px}#photoView::backdrop{background:#191225bf}#photoView img{display:block;max-width:86vw;max-height:78vh;margin-top:8px}
+    @media(max-width:760px){.listrow{flex-wrap:wrap;align-items:flex-start;padding:12px}.actions{width:100%;justify-content:flex-end}.calgrid{gap:3px}.day{min-height:68px;padding:4px;border-radius:7px;font-size:12px}.day img,.week img{height:36px}.day span{font-size:10px;padding:1px}.week .day{min-height:100px}.dayhead h2{font-size:17px}.setting-row input{min-width:0}}
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -234,15 +257,12 @@
     </div>
     <div class="top-actions">
       <span class="save-state" id="saveState">Saved on this device</span>
-      <button class="btn btn-small optional-action" id="exportBtn" title="Download a backup">↓ Export</button>
-      <button class="btn btn-small optional-action" id="importBtn" title="Restore from a backup">↑ Import</button>
-      <input type="file" id="importFile" accept="application/json,.json" class="hidden">
     </div>
   </header>
 
   <div class="sync-strip">
     <div role="status"><strong id="syncStatus">Connecting…</strong> <small id="syncDetail">Checking Supabase access</small></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-small mobile-menu" id="mobileExport">Export</button><button class="btn btn-small mobile-menu" id="mobileImport">Import</button><button class="btn btn-small hidden" id="logoutBtn">Sign out</button></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-small hidden" id="logoutBtn">Sign out</button></div>
   </div>
   <div class="login-screen" id="loginScreen">
     <section class="panel login-card">
@@ -264,7 +284,7 @@
       <div class="side-label">Our space</div>
       <button class="nav-btn active" data-view="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>
       <div class="side-label" style="margin-top:22px">Collections</div>
-      <div id="categoryNav"></div>
+      <div id="categoryNav"></div><button class="nav-btn hidden" id="archiveBtn" data-category="archive">Archived records</button>
       <div class="sidebar-note"><strong>A little reminder</strong>Collect the small moments, make room for new experiences, and keep building your story together.</div>
     </aside>
 
@@ -291,6 +311,7 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <dialog id="photoView"><form method="dialog"><button class="btn btn-small">Close photo</button></form><img id="largePhoto" alt="Calendar photo"></dialog>
   <script>
     'use strict';
 
@@ -363,25 +384,68 @@
       }
     ];
 
-    const COMMON_FIELDS = [
-      { key: 'item', label: 'Name / item', type: 'text', required: true, full: true, placeholder: 'What would you like to remember?' },
-      { key: 'priority', label: 'Priority', type: 'select', options: ['High','Medium','Low'], default: 'Medium' },
-      { key: 'suggestedBy', label: 'Who suggested it?', type: 'select', options: ['Me','Girlfriend','Both'], default: 'Both' },
-      { key: 'plannedDate', label: 'Planned / target date', type: 'date' },
-      { key: 'notes', label: 'Notes', type: 'textarea', full: true, placeholder: 'Details, links to remember, or anything else...' },
-      { key: 'rating', label: 'Rating (1–5)', type: 'select', options: ['','1','2','3','4','5'], default: '' }
-    ];
-
+    const $=id=>document.getElementById(id), esc=escapeHTML;
+    const people=['Anya','Brian','Both'];
+    const input=(key,label,type='text',options)=>({key,label,type,options});
+    const choice=(key,label,options)=>input(key,label,'select',options);
+    const retired=new Set(['personalGoals','favourites','giftIdeas','mentioned','surprises','pastGifts']);
+    const merged={reviews:'restaurants',foodToTry:'restaurants',cookingChallenges:'recipes'};
+    const group=e=>merged[e.sectionId]||e.sectionId;
+    const archived=e=>retired.has(e.sectionId);
+    const done=e=>e.completed || (e.sectionId==='reviews' && !e.reopened);
+    const events=e=>e.categoryId==='calendar';
+    const legacy=new Map();
+    for(const c of CATEGORIES){
+      for(const s of c.sections){
+        legacy.set(s.id,{...s,category:c.id});
+        s.fields=s.fields.filter(f=>!['durationDays','targetDate','prepTime'].includes(f.key)&&!(c.id==='food'&&f.key==='difficulty'));
+        for(const f of s.fields)if(['who','responsible','recipient'].includes(f.key)){
+          f.options=people; f.label=s.id==='milestones'?'Related to':f.key==='recipient'?'Who is it for?':f.key==='responsible'?'Assigned to':'Who’s involved?';f.default='Both';
+        }
+        if(s.id==='restaurants'){
+          s.name='Dining & Dishes';s.fields=[choice('kind','Type',['Restaurant','Café','Dish','Drink','Other']),input('location','Location or where to find it'),input('cuisine','Cuisine'),input('budget','Estimated budget')];
+        }
+        if(s.id==='recipes'){
+          s.name='Recipes & Cooking Challenges';s.fields=[choice('kind','Type',['Recipe','Cooking challenge']),input('cuisine','Cuisine'),input('url','Recipe link','url')];
+        }
+        if(s.id==='yearlyRecaps')s.fields=s.fields.filter(f=>f.key!=='favouriteMoment');
+        if(s.id==='cuisines')s.fields=s.fields.filter(f=>!['cuisine','dishesTried'].includes(f.key));
+      }
+      c.sections=c.sections.filter(s=>!retired.has(s.id)&&!merged[s.id]);
+      if(c.id==='gifts')c.description='Wishlists and special occasions for Anya and Brian.';
+    }
+    const calendar={id:'calendar',name:'Calendar',icon:'▦',sections:[{id:'events',name:'Calendar'}]};
+    function eventDate(e){return e.plannedDate||e.data?.eventDate||e.data?.dueDate||e.data?.targetDate||e.data?.startDate||e.data?.achievedDate||e.data?.visitDate||''}
+    function planFields(s){
+      const milestone=s.id==='milestones';
+      const fields=[{...input('item',({restaurants:'Place or dish',recipes:'Recipe or challenge',cuisines:'Cuisine',milestones:'Milestone',giftWishlist:'Gift'})[s.id]||'Name'),required:true},...s.fields];
+      if(!fields.some(f=>['who','recipient','responsible'].includes(f.key)))fields.push({...choice('suggestedBy','Who suggested it?',people),default:'Both'});
+      if(!milestone && !s.fields.some(f=>['date','month'].includes(f.type)||f.key==='year'))fields.push(input('plannedDate','Planned date','date'));
+      if(!milestone)fields.push({...choice('priority','Priority',['High','Medium','Low']),default:'Medium'});
+      fields.push({...input('notes',milestone?'Memory':'Details','textarea'),full:true});
+      return fields;
+    }
+    const rootFields=['item','suggestedBy','priority','plannedDate','notes'];
+    function formHTML(s,e,prefix=''){
+      return planFields(s).map(f=>{
+        let v=rootFields.includes(f.key)?e?.[f.key]:e?.data?.[f.key];
+        if(f.key==='kind'&&!v)v=({foodToTry:'Dish',cookingChallenges:'Cooking challenge',reviews:'Restaurant'})[e?.sectionId];
+        if(f.key==='location'&&!v)v=e?.data?.whereToFind;
+        if(f.key==='plannedDate'&&!v)v=e?.data?.targetDate;
+        if(v && f.options && !f.options.includes(v)) f={...f,options:[...f.options,v]};
+        return buildField(f,v??f.default??'').replaceAll('field-',prefix+'field-');
+      }).join('');
+    }
     let state = CLOUD_ENABLED ? emptyState() : loadState();
     let cloud = null, cloudUser = null, cloudReady = false, cloudConnected = false;
     let cloudBaseline = emptyState(), pendingWrites = 0, cloudError = '';
     let sessionGeneration = 0;
-    let editingSnapshot = null;
+
     function emptyState() { return {relationshipStartDate:'', entries:[]}; }
     function clone(value) { return JSON.parse(JSON.stringify(value)); }
     let currentCategoryId = null;
     let currentSectionId = null;
-    let editingId = null;
+
     let toastTimer = null;
 
     function loadState() {
@@ -430,7 +494,7 @@
       return date.toLocaleDateString(undefined, {year:'numeric',month:'short',day:'numeric'});
     }
 
-    function getCategory(id) { return CATEGORIES.find(category => category.id === id); }
+    function getCategory(id) { if(id==='calendar')return calendar; return CATEGORIES.find(category => category.id === id); }
     function getSection(categoryId, sectionId) {
       const category = getCategory(categoryId);
       return category ? category.sections.find(section => section.id === sectionId) : null;
@@ -468,8 +532,9 @@
     }
 
     function renderNavigation() {
+      $('archiveBtn').onclick=()=>navigate('category','archive');
       const nav = document.getElementById('categoryNav');
-      nav.innerHTML = CATEGORIES.map(category => `
+      nav.innerHTML = [calendar,...CATEGORIES].map(category => `
         <button class="nav-btn" data-category="${category.id}"><span class="nav-icon">${category.icon}</span>${escapeHTML(category.name)}</button>
       `).join('');
       nav.querySelectorAll('[data-category]').forEach(button => {
@@ -495,6 +560,7 @@
     }
 
     function renderDashboard() {
+      $('archiveBtn').classList.toggle('hidden',!state.entries.some(archived));
       const totalDays = durationDays(state.relationshipStartDate);
       const weeks = totalDays === null ? '—' : Math.floor(totalDays / 7).toLocaleString();
       const months = totalDays === null ? '—' : completedMonths(state.relationshipStartDate).toLocaleString();
@@ -504,17 +570,17 @@
       const activitiesDone = activitySections.reduce((sum, section) => sum + sectionCount('activities', section.id), 0);
       const restaurants = entriesFor('food','restaurants');
       const reviews = entriesFor('food','reviews');
-      const restaurantNames = new Set([...restaurants, ...reviews].filter(entry => entry.completed || entry.sectionId === 'reviews' && entry.data?.visitDate).map(entry => entry.item.trim().toLowerCase()).filter(Boolean));
+      const restaurantNames = new Set([...restaurants, ...reviews].filter(entry => done(entry)&&!['Dish','Drink'].includes(entry.data?.kind)).map(entry => entry.item.trim().toLowerCase()).filter(Boolean));
       const movies = sectionCount('watchlist','movies');
       const shows = sectionCount('watchlist','tv');
       const games = sectionCount('watchlist','games');
-      const giftCount = state.entries.filter(entry => entry.categoryId === 'gifts').length;
+      const giftCount = state.entries.filter(entry => entry.categoryId === 'gifts' && !archived(entry)).length;
       const bucketDone = sectionCount('activities','bucketList');
-      const incomplete = state.entries.filter(entry => !entry.completed).length;
+      const incomplete = state.entries.filter(entry => !events(entry) && !archived(entry) && !done(entry)).length;
       const today = todayISO();
-      const upcoming = state.entries.filter(entry => entry.categoryId === 'activities' && !entry.completed && entry.plannedDate && entry.plannedDate >= today)
+      const upcoming = state.entries.filter(entry => ['calendar','activities'].includes(entry.categoryId) && !entry.completed && entry.plannedDate && entry.plannedDate >= today)
         .sort((a,b) => a.plannedDate.localeCompare(b.plannedDate)).slice(0,5);
-      const recent = sortEntries(state.entries.filter(entry => entry.completed)).slice(0,4);
+      const recent = sortEntries(state.entries.filter(entry => !archived(entry)&&done(entry))).slice(0,4);
 
       document.getElementById('dashboardView').innerHTML = `
         <div class="hero"><div class="hero-content"><div class="eyebrow">A collection of us</div><h1>Our little world.</h1><p>A place for the plans we're making, the things we're trying, and the moments we want to remember.</p></div></div>
@@ -608,7 +674,7 @@
       }));
       document.querySelectorAll('[data-open-entry]').forEach(button => button.addEventListener('click', () => {
         const entry = state.entries.find(item => item.id === button.dataset.openEntry);
-        if (entry) { navigate('category', entry.categoryId, entry.sectionId); setTimeout(() => openEntryModal(entry.id), 0); }
+        if (entry) { navigate('category', entry.categoryId, group(entry)); setTimeout(() => openEntryModal(entry.id), 0); }
       }));
     }
 
@@ -616,7 +682,7 @@
       return `<div class="stat-card"><div style="display:flex;justify-content:space-between;gap:8px"><span class="stat-label">${escapeHTML(label)}</span><span>${icon}</span></div><div class="stat-value">${Number(value).toLocaleString()}</div><div class="stat-foot">${escapeHTML(foot)}</div></div>`;
     }
     function emptyMini(message) { return `<div class="empty-state" style="padding:18px 12px;font-size:12px">${escapeHTML(message)}</div>`; }
-    function sectionName(categoryId, sectionId) { return getSection(categoryId,sectionId)?.name || 'Collection'; }
+    function sectionName(categoryId, sectionId) { return getSection(categoryId,merged[sectionId]||sectionId)?.name || 'Collection'; }
     function dateIssue(value) {
       if (!value) return 'Enter your start date in YYYY-MM-DD format.';
       const date=new Date(value+'T00:00:00Z');
@@ -639,126 +705,263 @@
       return Math.max(0, months);
     }
 
-    function renderCategory() {
-      const category = getCategory(currentCategoryId);
-      if (!category) return navigate('dashboard');
-      const section = getSection(category.id,currentSectionId) || category.sections[0];
-      currentSectionId = section.id;
-      const allCategoryEntries = state.entries.filter(entry => entry.categoryId === category.id);
-      const completed = allCategoryEntries.filter(entry => entry.completed).length;
-      const total = allCategoryEntries.length;
-      const sectionEntries = sortEntries(entriesFor(category.id,section.id));
-      document.getElementById('categoryView').innerHTML = `
-        <div class="category-top" style="--category-pale:${category.pale}">
-          <div class="category-top-row"><div><div class="eyebrow">Our collections</div><h1>${category.icon} ${escapeHTML(category.name)}</h1><p class="subheading">${escapeHTML(category.description)}</p></div><div class="category-counter"><strong>${completed}/${total}</strong><span style="font-size:11px">completed in this collection</span></div></div>
-        </div>
-        <div class="subnav" role="tablist" aria-label="${escapeHTML(category.name)} sections">${category.sections.map(item => `<button class="subnav-btn ${item.id === section.id ? 'active' : ''}" data-section="${item.id}" role="tab" aria-selected="${item.id === section.id}">${escapeHTML(item.name)} <span style="opacity:.7">${entriesFor(category.id,item.id).length || ''}</span></button>`).join('')}</div>
-        <div class="section-head"><div><h2>${escapeHTML(section.name)}</h2><p>${sectionDescription(section.id)}</p></div><button class="btn btn-primary" id="addEntryButton">＋ Add entry</button></div>
-        <div class="toolbar">
-          <input class="search" id="entrySearch" type="search" placeholder="Search this list..." aria-label="Search this list">
-          <select id="statusFilter" aria-label="Filter by status"><option value="all">All status</option><option value="open">Incomplete</option><option value="done">Completed</option></select>
-          <select id="priorityFilter" aria-label="Filter by priority"><option value="all">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select>
-        </div>
-        <div class="entry-grid" id="entryGrid"></div>
-        <p class="footnote">Entries stay here until you delete them. Incomplete items sort oldest-first; completed items sort newest completion first.</p>
-      `;
-      document.querySelectorAll('[data-section]').forEach(button => button.addEventListener('click', () => {
-        currentSectionId = button.dataset.section; renderCategory();
-      }));
-      document.getElementById('addEntryButton').addEventListener('click', () => openEntryModal());
-      ['entrySearch','statusFilter','priorityFilter'].forEach(id => document.getElementById(id).addEventListener(id === 'entrySearch' ? 'input' : 'change', renderEntryCards));
+    function renderCategory(){
+      if(currentCategoryId==='archive'){
+        $('categoryView').innerHTML='<h1>Archived records</h1><p class="muted">Read-only records from retired lists.</p>'+state.entries.filter(archived).map(e=>'<strong>'+esc(legacy.get(e.sectionId).name)+'</strong>'+rowHTML(e,true)).join('');return;
+      }
+      if(currentCategoryId==='calendar')return renderCalendar();
+      const c=getCategory(currentCategoryId),s=getSection(c.id,currentSectionId)||c.sections[0];
+      currentSectionId=s.id;
+      const food=c.id==='food';
+      $('categoryView').innerHTML=`<div class="category-top" style="--category-pale:${c.pale}"><h1>${c.icon} ${esc(c.name)}</h1><p class="subheading">${esc(c.description)}</p></div>
+        <div class="subnav">${c.sections.map(t=>`<button class="subnav-btn ${t===s?'active':''}" data-tab="${t.id}">${esc(t.name)} <small id="count-${t.id}"></small></button>`).join('')}</div>
+        <div class="section-head"><h2>${esc(s.name)}</h2>${food?'':'<button class="btn btn-primary" id="addEntryButton">＋ Add entry</button>'}</div>
+        ${food?`<form class="panel quickFood" id="quickFood"><div class="form-grid">${formHTML(s,null,'inline-')}</div><button class="btn btn-primary">＋ Add to list</button></form>`:''}
+        <div class="toolbar"><input type="search" id="entrySearch" placeholder="Search this list" aria-label="Search this list">${s.id==='milestones'?'':'<select id="priorityFilter" aria-label="Priority"><option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select>'}</div><div id="rows"></div>`;
+      $('categoryView').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{currentSectionId=b.dataset.tab;renderCategory()});
+      if(food)$('quickFood').onsubmit=ev=>{ev.preventDefault();savePlan(ev.currentTarget,s,c.id,null)};
+      else $('addEntryButton').onclick=()=>openEntryModal();
+      $('entrySearch').oninput=renderEntryCards;
+      if($('priorityFilter'))$('priorityFilter').onchange=renderEntryCards;
+      $('categoryView').querySelector('.subnav-btn.active').scrollIntoView({block:'nearest',inline:'nearest'});
       renderEntryCards();
     }
-
-    function sectionDescription(sectionId) {
-      const descriptions = {
-        dateIdeas:'Date-night ideas, from casual outings to special plans.', places:'Places and destinations you would like to explore.', tryThings:'New experiences, skills, and activities to try.', seasonal:'Ideas tied to a season or time of year.', atHome:'Simple activities and cozy plans at home.', outdoor:'Outdoor plans and adventures.', bucketList:'Bigger experiences you want to complete together.', spontaneous:'Quick ideas for when you want to do something on a whim.',
-        milestones:'Important firsts and moments in your relationship.', dayCounter:'Personal day-count targets and relationship milestones.', monthlyGoals:'Small shared goals for each month.', challenges:'Challenges you want to complete together.', achievements:'Things you have accomplished and want to celebrate.', personalGoals:'Individual goals you are supporting each other with.', yearlyRecaps:'A place to collect highlights from each year.',
-        movies:'Films you want to watch or have watched.', tv:'Series you want to start or finish.', anime:'Anime watchlist and viewing progress.', youtube:'Videos and channels to come back to.', documentaries:'Documentaries and topics to explore.', music:'Songs, albums, and artists to listen to together.', games:'Video games and board games to play.',
-        restaurants:'Places you want to eat at. Mark one complete after visiting.', reviews:'A record of restaurants you have tried and what you thought.', foodToTry:'Dishes, snacks, desserts, and drinks to try.', recipes:'Recipes you want to cook together.', favourites:'Foods that are favourites for one or both of you.', cuisines:'Cuisine types and regions you have explored.', cookingChallenges:'Cooking projects and challenges to take on.',
-        giftWishlist:'Things one or both of you would love to receive.', giftIdeas:'Gift possibilities for upcoming occasions.', mentioned:'Little hints and things one of you has mentioned liking.', surprises:'Surprises and thoughtful gestures to plan.', occasions:'Birthdays, anniversaries, holidays, and other dates.', pastGifts:'A history of gifts you have exchanged.'
-      };
-      return descriptions[sectionId] || 'Keep track of the things you want to remember.';
-    }
-
-    function renderEntryCards() {
-      const category = getCategory(currentCategoryId);
-      const section = getSection(currentCategoryId,currentSectionId);
-      if (!category || !section) return;
-      const search = (document.getElementById('entrySearch')?.value || '').trim().toLowerCase();
-      const status = document.getElementById('statusFilter')?.value || 'all';
-      const priority = document.getElementById('priorityFilter')?.value || 'all';
-      let entries = sortEntries(entriesFor(category.id,section.id));
-      entries = entries.filter(entry => {
-        const searchText = [entry.item,entry.notes,entry.priority,entry.suggestedBy,...Object.values(entry.data || {})].join(' ').toLowerCase();
-        return (!search || searchText.includes(search)) && (status === 'all' || (status === 'open' && !entry.completed) || (status === 'done' && entry.completed)) && (priority === 'all' || entry.priority === priority);
-      });
-      const grid = document.getElementById('entryGrid');
-      if (!entries.length) {
-        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">♡</div><h3>${search || status !== 'all' || priority !== 'all' ? 'No matching entries' : 'Nothing here just yet'}</h3><p>${search || status !== 'all' || priority !== 'all' ? 'Try changing your search or filters.' : 'Add your first idea and start filling this collection.'}</p>${!search && status === 'all' && priority === 'all' ? '<button class="btn btn-primary" id="emptyAddButton">＋ Add first entry</button>' : ''}</div>`;
-        document.getElementById('emptyAddButton')?.addEventListener('click', () => openEntryModal());
-        return;
-      }
-      grid.innerHTML = entries.map(entry => entryCardHTML(entry,section)).join('');
-      grid.querySelectorAll('[data-complete]').forEach(input => input.addEventListener('change', () => toggleComplete(input.dataset.complete,input.checked)));
-      grid.querySelectorAll('[data-completion-date]').forEach(input => input.addEventListener('change', () => setCompletionDate(input.dataset.completionDate,input.value)));
-      grid.querySelectorAll('[data-edit]').forEach(button => button.addEventListener('click', () => openEntryModal(button.dataset.edit)));
-      grid.querySelectorAll('[data-delete]').forEach(button => button.addEventListener('click', () => deleteEntry(button.dataset.delete)));
-    }
-
-    function entryCardHTML(entry,section) {
-      const details = (section.fields || []).filter(field => entry.data && entry.data[field.key] !== undefined && entry.data[field.key] !== '').map(field => {
-        let value = entry.data[field.key];
-        if (field.type === 'date' || field.type === 'month') value = formatDate(value.length === 7 ? value + '-01' : value);
-        if (field.type === 'url') return `<div class="detail-item"><span>${escapeHTML(field.label)}</span><strong><a href="${escapeHTML(safeUrl(value))}" target="_blank" rel="noopener noreferrer">Open link ↗</a></strong></div>`;
-        return `<div class="detail-item"><span>${escapeHTML(field.label)}</span><strong>${escapeHTML(value)}</strong></div>`;
+    function renderEntryCards(){
+      const s=getSection(currentCategoryId,currentSectionId);
+      getCategory(currentCategoryId).sections.forEach(t=>$('count-'+t.id).textContent=state.entries.filter(e=>group(e)===t.id).length||'');
+      const search=$('entrySearch').value.trim().toLowerCase(), priority=$('priorityFilter')?.value;
+      const all=state.entries.filter(e=>group(e)===s.id&&(!priority||priority===e.priority)&&(!search||[e.item,e.notes,e.suggestedBy,e.afterthoughts,...Object.values(e.data||{})].join(' ').toLowerCase().includes(search)));
+      const labels=({restaurants:['On our radar','Tried & visited'],recipes:['To cook','Made together'],milestones:['Upcoming','Memories'],movies:['Watch next','Watched'],tv:['Watch next','Watched']})[s.id]||['Planned','Completed'];
+      $('rows').innerHTML=labels.map((label,i)=>{
+        const entries=sortEntries(all.filter(e=>!!done(e)===!!i));
+        return `<h3 class="groupname">${label} <small class="muted">${entries.length}</small></h3>`+(entries.map(e=>rowHTML(e)).join('')||'<p class="muted">No entries here yet.</p>');
       }).join('');
-      const priorityClass = 'priority-' + (['High','Medium','Low'].includes(entry.priority) ? entry.priority.toLowerCase() : 'medium');
-      return `<article class="entry-card ${entry.completed ? 'is-complete' : ''}">
-        <div class="entry-top"><div style="min-width:0"><h3 class="entry-title">${escapeHTML(entry.item)}</h3><div class="entry-meta"><span class="pill ${priorityClass}">${escapeHTML(entry.priority || 'Medium')} priority</span><span class="pill">${escapeHTML(entry.suggestedBy || 'Both')}</span>${entry.plannedDate ? `<span class="pill">Planned ${escapeHTML(formatDate(entry.plannedDate))}</span>` : ''}</div></div><span style="color:#b5a8c4;font-size:19px">${entry.completed ? '✓' : '♡'}</span></div>
-        ${details ? `<div class="entry-details">${details}</div>` : ''}
-        ${entry.notes ? `<div class="entry-notes">${escapeHTML(entry.notes)}</div>` : ''}
-        ${entry.rating ? `<div style="font-size:12px;color:#9479aa;margin-top:5px">${'★'.repeat(Math.max(0,Math.min(5,Math.floor(Number(entry.rating)||0))))}${'☆'.repeat(5-Math.max(0,Math.min(5,Math.floor(Number(entry.rating)||0))))}</div>` : ''}
-        <div class="entry-controls"><label class="complete-control"><input type="checkbox" data-complete="${escapeHTML(entry.id)}" ${entry.completed ? 'checked' : ''}> Completed</label>
-          <label class="completion-date">Date <input type="date" data-completion-date="${escapeHTML(entry.id)}" value="${escapeHTML(entry.completionDate || '')}" ${entry.completed ? '' : 'disabled'} title="Completion date (editable)"></label>
-          <div class="card-actions"><button class="btn btn-small" data-edit="${escapeHTML(entry.id)}">Edit</button><button class="btn btn-small btn-danger" data-delete="${escapeHTML(entry.id)}">Delete</button></div>
-        </div>
-      </article>`;
+      bindRows($('rows'));
     }
-
+    function rowHTML(e,readOnly=false){
+      const s=legacy.get(e.sectionId),id=esc(e.id), complete=done(e);
+      const tags=[e.sectionId==='milestones'?'':e.priority,e.data?.recipient||e.data?.who||e.data?.responsible||(e.sectionId!=='milestones'&&e.suggestedBy),e.sectionId!=='milestones'&&e.plannedDate&&formatDate(e.plannedDate)];
+      const info=Object.entries(e.data||{}).filter(([k,v])=>v&&!['recipient','who','responsible','photo','time'].includes(k)&&!(k==='cost'&&e.spent)&&!(k==='visitDate'&&e.completionDate)).map(([k,v])=>{
+        const label=getSection(e.categoryId,group(e))?.fields.find(f=>f.key===k)?.label||s?.fields.find(f=>f.key===k)?.label||k;
+        return k==='url'?`<a href="${esc(safeUrl(v))}" target="_blank" rel="noopener noreferrer">Link ↗</a>`:esc(label)+': '+esc(v);
+      });
+      const review=[e.rating?'★ '+e.rating+'/5':'',e.spent?'Spent: '+e.spent:'',e.afterthoughts].filter(Boolean).map(esc).join(' · ');
+      const canReview=!readOnly&&!events(e)&&group(e)!=='milestones'&&(group(e)!=='restaurants'||complete);
+      return `<article class="listrow" data-row="${id}">${readOnly||events(e)?'':`<input type="checkbox" aria-label="Complete ${esc(e.item)}" ${complete?'checked':''}>`}
+        <div class="grow"><h3>${esc(e.item)}</h3><small>${[...tags.filter(Boolean).map(esc),...info].join(' · ')}</small>
+        ${e.notes?`<p>${esc(e.notes)}</p>`:''}${review?`<p class="reviewed">${review}</p>`:''}
+        ${complete&&!readOnly?`<label class="completion-date">Completed <input type="date" value="${esc(e.completionDate||e.data?.visitDate||'')}"></label>`:''}</div>
+        ${readOnly?'':`<div class="actions">${canReview?`<button class="btn btn-small btn-soft reviewBtn" data-act="review">☆ ${review?'Edit review':'Rate & reflect'}</button>`:''}<button class="btn btn-small" data-act="edit">Edit</button><button class="btn btn-small btn-danger" data-act="delete">Delete</button></div>`}</article>`;
+    }
+    function bindRows(root){
+      root.querySelectorAll('[data-row]').forEach(row=>{
+        const id=row.dataset.row;
+        row.querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.act==='delete'?deleteEntry(id):b.dataset.act==='review'?reviewEntry(id):openEntryModal(id));
+        row.querySelectorAll('input').forEach(f=>f.onchange=()=>{
+          const e=state.entries.find(e=>e.id===id);
+          if(!e||!canEdit())return refreshView();
+          if(f.type==='checkbox'){
+            e.completed=f.checked;e.reopened=!f.checked;e.completionDate=f.checked?todayISO():'';
+          }else e.completionDate=f.value;
+          e.updatedAt=Date.now();saveState();refreshView();
+        });
+      });
+    }
+    let busy=false;
+    function modal(title,sub,html,label,submit){
+      if(busy||!canEdit())return;
+      $('modalEyebrow').textContent=sub;$('modalTitle').textContent=title;$('modalSubtitle').textContent='';
+      $('formFields').innerHTML=html;$('saveEntryBtn').textContent=label;
+      $('entryModal').classList.add('open');
+      $('entryForm').onsubmit=ev=>{ev.preventDefault();if(!busy&&!uploading&&canEdit())return submit(ev.currentTarget)};
+      $('formFields').querySelector('input:not([type=hidden]),select,textarea,button')?.focus();
+    }
+    function openEntryModal(id=null){
+      const e=id?state.entries.find(t=>t.id===id):null;
+      if(id&&!e)return;
+      if(e&&events(e))return eventForm(e.plannedDate,e);
+      const c=e?.categoryId||currentCategoryId,s=getSection(c,e?group(e):currentSectionId);
+      const snapshot=e?clone(e):null;
+      modal(e?'Edit entry':'Add an entry',s.name,formHTML(s,e),e?'Save changes':'Add to list',form=>savePlan(form,s,c,snapshot));
+    }
+    function closeModal(){
+      if(busy||uploading)return;
+      $('entryModal').classList.remove('open');$('entryForm').onsubmit=null;$('formFields').replaceChildren();
+    }
+    function newEntry(categoryId,sectionId){
+      return {id:makeId(),categoryId,sectionId,createdAt:Date.now(),data:{},completed:false,completionDate:'',plannedDate:'',notes:''};
+    }
+    async function commit(form,original,next){
+      if(busy||!canEdit())return;
+      const index=state.entries.findIndex(e=>e.id===next.id);
+      if(original&&!sameValue(original,state.entries[index]))return showToast('This entry changed. Copy your draft and reopen it.');
+      const session=sessionGeneration;
+      const inline=form.id==='quickFood';
+      busy=true;form.inert=true;
+      try{
+        next.updatedAt=Date.now();
+        if(original)state.entries[index]=next;else state.entries.push(next);
+        const ok=await saveState();
+        if(session!==sessionGeneration)return;
+        if(ok){
+          if(inline){form.reset();if($('entrySearch'))$('entrySearch').value='';if($('priorityFilter'))$('priorityFilter').value='';}
+          else {busy=false;closeModal()}
+          refreshView();
+        }
+      }finally{busy=false;form.inert=false}
+    }
+    function savePlan(form,s,c,original){
+      const next=original?clone(original):newEntry(c,s.id),values=new FormData(form);
+      next.data=next.data||{};
+      for(const f of planFields(s)){
+        const v=String(values.get(f.key)||'').trim();
+        if(rootFields.includes(f.key))next[f.key]=v;else next.data[f.key]=v;
+      }
+      if(!next.item)return showToast('Enter a name.');
+      if(values.has('plannedDate'))delete next.data.targetDate;
+      if(values.has('location'))delete next.data.whereToFind;
+      if(s.id==='milestones'&&next.data.eventDate&&!original&&next.data.eventDate<=todayISO()){
+        next.completed=true;next.completionDate=next.data.eventDate;
+      }
+      return commit(form,original,next);
+    }
+    function reviewEntry(id){
+      const orig=clone(state.entries.find(e=>e.id===id)),food=orig.categoryId==='food';
+      modal(orig.item,'Afterthoughts',`<div class="field full"><label>Rating</label><div class="stars" id="stars"></div></div>`+
+        buildField({...input('afterthoughts','Afterthoughts','textarea'),full:true},orig.afterthoughts)+
+        (food?buildField(input('spent','Actual cost / budget'),orig.spent||orig.data?.cost):''),'Save review',form=>{
+          const next=clone(orig);next.rating=score;next.afterthoughts=$('field-afterthoughts').value.trim();
+          if(food){next.spent=$('field-spent').value.trim();if(next.data)delete next.data.cost;}
+          commit(form,orig,next);
+        });
+      let score=String(orig.rating||'');
+      function stars(){
+        $('stars').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" aria-label="${n} stars" aria-pressed="${Number(score)===n}">${n<=Number(score)?'★':'☆'}</button>`).join('')+'<button type="button" style="font-size:12px">Clear</button>';
+        [...$('stars').children].forEach((b,i)=>b.onclick=()=>{score=i===5?'':String(i+1);stars();$('stars').children[i].focus()});
+      }
+      if($('stars'))stars();
+    }
+    $('closeModal').onclick=$('cancelModal').onclick=closeModal;
+    document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('photoView').open)closeModal()});
+    let selected=todayISO(),weekly=false,uploading=false;
+    const iso=d=>d.toISOString().slice(0,10);
+    const utc=s=>new Date(s+'T12:00:00Z');
+    function shift(s,n){const d=utc(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)}
+    function moveMonth(s,n){
+      const d=utc(s),day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+n);
+      const end=new Date(d);end.setUTCMonth(end.getUTCMonth()+1);end.setUTCDate(0);
+      d.setUTCDate(Math.min(day,end.getUTCDate()));return iso(d);
+    }
+    const bucket='our-world-photos';
+    const media=new Map();
+    async function photos(){
+      const session=sessionGeneration;
+      for(const image of document.querySelectorAll('img[data-photo]')){
+        const path=image.dataset.photo;
+        if(!/^memories\/[a-zA-Z0-9-]+\.jpg$/.test(path)||image.src)continue;
+        let record=media.get(path);
+        if(!record||record.expiry<Date.now()){
+          record={expiry:Date.now()+2700000,request:cloud.storage.from(bucket).createSignedUrl(path,3600)};
+          media.set(path,record);
+        }
+        try {
+          const {data,error}=await record.request;
+          if(session!==sessionGeneration||!image.isConnected)continue;
+          if(error)throw error;
+          image.src=data.signedUrl;
+        }catch{media.delete(path);image.alt='Photo unavailable'}
+      }
+    }
+    function picture(e,cls=''){return e?.data?.photo?`<img class="${cls}" data-photo="${esc(e.data.photo)}" alt="${esc(e.item)}">`:''}
+    function renderCalendar(){
+      const first=weekly?selected:selected.slice(0,8)+'01',start=shift(first,-((utc(first).getUTCDay()+6)%7));
+      const heading=weekly?formatDate(start)+' – '+formatDate(shift(start,6)):utc(first).toLocaleString('en',{month:'long',year:'numeric',timeZone:'UTC'});
+      const days=new Map();
+      for(const e of state.entries.filter(e=>!archived(e))){
+        const date=eventDate(e);if(!date)continue;
+        if(!days.has(date))days.set(date,[]);
+        days.get(date).push(e);
+      }
+      const rows=days.get(selected)||[];
+      const size=weekly?7:shift(start,35).slice(0,7)===first.slice(0,7)?42:35;
+      $('categoryView').innerHTML=`<div class="eyebrow">Our calendar</div><div class="dayhead"><h1>${esc(heading)}</h1>
+       <div class="caltools"><button class="btn btn-small" id="prev" aria-label="Previous">‹</button><button class="btn btn-small" id="next" aria-label="Next">›</button>
+       <button class="btn btn-small ${weekly?'':'btn-soft'}" id="month">Month</button><button class="btn btn-small ${weekly?'btn-soft':''}" id="week">Week</button>
+       <input type="date" aria-label="Go to date" style="width:auto" id="jump" value="${selected}"></div></div>
+       <div class="calgrid ${weekly?'week':''}">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(t=>'<div class="weekday">'+t+'</div>').join('')}
+       ${Array.from({length:size},(_,i)=>{
+         const d=shift(start,i),items=days.get(d)||[],limit=weekly?6:2;
+         return `<button data-day="${d}" aria-label="${esc(formatDate(d))}, ${items.length} events" class="day ${d===selected?'selected':''} ${d===todayISO()?'today':''} ${!weekly&&d.slice(0,7)!==first.slice(0,7)?'outside':''}">
+         <b>${Number(d.slice(-2))}</b>${picture(items.find(e=>e.data?.photo))}${items.slice(0,limit).map(e=>`<span class="${e.data?.kind==='Video call'?'call':''}">${esc(e.item)}</span>`).join('')}${items.length>limit?'<small>+'+(items.length-limit)+'</small>':''}</button>`;
+       }).join('')}</div>
+       <div class="dayhead"><h2>${esc(formatDate(selected))}</h2><button class="btn btn-primary" id="addEvent">＋ Add event</button></div>
+       <div id="agenda">${rows.sort((a,b)=>(a.data?.time||'').localeCompare(b.data?.time||'')).map(e=>events(e)?
+        `<article class="listrow" data-row="${esc(e.id)}"><div class="grow"><small>${esc([e.data.kind,e.data.time].filter(Boolean).join(' · '))}</small><h3>${esc(e.item)}</h3><p>${esc(e.notes)}</p>${e.data.photo?`<button class="btn" data-act="photo" aria-label="Enlarge photo">${picture(e,'memory')}</button>`:''}</div><div class="actions"><button class="btn btn-small" data-act="edit">Edit</button><button class="btn btn-danger btn-small" data-act="delete">Delete</button></div></article>`:
+        `<button class="quick-link" style="margin-top:10px;width:100%" data-plan="${esc(e.id)}">${esc(e.item)} · ${esc(getSection(e.categoryId,group(e)).name)} →</button>`).join('')||'<p class="muted">No events or plans on this day.</p>'}</div>`;
+      $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+      function move(n){selected=weekly?shift(selected,n*7):moveMonth(selected,n);renderCalendar()}
+      $('month').onclick=()=>{weekly=false;renderCalendar()};$('week').onclick=()=>{weekly=true;renderCalendar()};
+      $('jump').onchange=ev=>{if(ev.target.value){selected=ev.target.value;renderCalendar()}};
+      $('categoryView').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selected=b.dataset.day;renderCalendar()});
+      $('addEvent').onclick=()=>eventForm(selected);
+      bindRows($('agenda'));
+      $('agenda').querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>openEntryModal(b.dataset.plan));
+      $('agenda').querySelectorAll('[data-act=photo]').forEach(b=>b.onclick=()=>{
+        if(!b.firstChild.src)return;
+        $('largePhoto').src=b.firstChild.src;$('photoView').showModal();
+      });
+      photos();
+    }
+    async function uploadPhoto(file,session){
+      if(!cloud||!file.type.startsWith('image/')||file.size>20000000)throw Error('Choose an image up to 20 MB.');
+      const pic=new Image(),url=URL.createObjectURL(file);
+      try{
+        pic.src=url;await pic.decode();
+        const canvas=document.createElement('canvas'),scale=Math.min(1,1600/Math.max(pic.width,pic.height));
+        canvas.width=Math.max(1,Math.round(pic.width*scale));canvas.height=Math.max(1,Math.round(pic.height*scale));
+        const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(pic,0,0,canvas.width,canvas.height);
+        const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.84));
+        if(!jpeg||session!==sessionGeneration)throw Error('Photo could not be prepared.');
+        const path='memories/'+makeId()+'.jpg';
+        const {error}=await requestWithTimeout(()=>cloud.storage.from(bucket).upload(path,jpeg,{contentType:'image/jpeg',upsert:false}),45000);
+        if(error)throw Error('Photo upload failed. Check the private bucket and policies in setup.sql.');
+        return path;
+      }finally{URL.revokeObjectURL(url)}
+    }
+    function eventForm(date,existing){
+      const orig=existing?clone(existing):null;
+      const spec=[{...input('date','Date','date'),required:true},choice('kind','Event type',['Meet up','Video call','Phone call','Date night','Anniversary','Trip','Birthday','Other']),input('title','Title (optional)'),input('time','Time (optional)','time'),{...input('memo','Notes','textarea'),full:true}];
+      const values={date,kind:orig?.data.kind||'Meet up',title:orig?.item,time:orig?.data.time,memo:orig?.notes};
+      modal(orig?'Edit event':'New event','Calendar',spec.map(f=>buildField(f,values[f.key])).join('')+
+        `<div class="field full"><label for="photo">Photo (optional)</label><input id="photo" type="file" accept="image/*">${picture(orig,'memory')}${orig?.data.photo?'<label><input type="checkbox" id="removePhoto"> Remove from event</label>':''}<p id="photoStatus" role="status"></p></div>`,
+        'Save event',async form=>{
+          const session=sessionGeneration,values=new FormData(form),next=orig?clone(orig):newEntry('calendar','events');
+          next.plannedDate=values.get('date');next.data.kind=values.get('kind')||'Other';next.data.time=values.get('time');next.notes=values.get('memo').trim();next.item=values.get('title').trim()||next.data.kind;
+          if($('removePhoto')?.checked)delete next.data.photo;
+          const file=$('photo').files[0];
+          if(file){
+            uploading=true;form.inert=true;$('photoStatus').textContent='Uploading photo…';
+            try{next.data.photo=await uploadPhoto(file,session)}
+            catch(e){if(session===sessionGeneration)$('photoStatus').textContent=e.message;return}
+            finally{uploading=false;form.inert=false}
+          }
+          if(session!==sessionGeneration)return;
+          $('photoStatus').textContent='';selected=next.plannedDate;
+          await commit(form,orig,next);
+        });
+      photos();
+    }
     function safeUrl(value) {
       try { const url = new URL(value); return ['http:','https:'].includes(url.protocol) ? url.href : '#'; }
       catch { return '#'; }
     }
 
-    function toggleComplete(id, checked) {
-      if (!canEdit()) { renderCategory(); return; }
-      const entry = state.entries.find(item => item.id === id);
-      if (!entry) return;
-      entry.completed = checked;
-      entry.completionDate = checked ? (entry.completionDate || todayISO()) : '';
-      saveState(); renderCategory(); showToast(CLOUD_ENABLED ? 'Saving status…' : (checked ? 'Marked as completed.' : 'Moved back to your incomplete list.'));
-    }
-
-    function setCompletionDate(id, value) {
-      if (!canEdit()) { renderCategory(); return; }
-      const entry = state.entries.find(item => item.id === id);
-      if (!entry) return;
-      if (!entry.completed && value) {
-        entry.completed = true;
-        entry.completionDate = value;
-      } else if (entry.completed) {
-        entry.completionDate = value;
-      }
-      saveState(); renderCategory(); showToast(CLOUD_ENABLED ? 'Saving completion date…' : 'Completion date updated.');
-    }
-
     function deleteEntry(id) {
       if (!canEdit()) return;
       const entry = state.entries.find(item => item.id === id);
-      if (!entry || !confirm(`Delete “${entry.item}”? This cannot be undone unless you have an exported backup.`)) return;
+      if (!entry || !confirm(`Delete “${entry.item}”? This removes it for both partners.`)) return;
       state.entries = state.entries.filter(item => item.id !== id);
-      saveState(); renderCategory(); showToast(CLOUD_ENABLED ? 'Saving deletion…' : 'Entry deleted.');
+      saveState(); refreshView(); showToast(CLOUD_ENABLED ? 'Saving deletion…' : 'Entry deleted.');
     }
 
     function buildField(field, value) {
@@ -772,129 +975,12 @@
       } else if (field.type === 'textarea') {
         control = `<textarea id="${id}" name="${field.key}" placeholder="${escapeHTML(field.placeholder || '')}" ${required}>${escapeHTML(value ?? '')}</textarea>`;
       } else {
-        const inputType = ['text','number','date','month','url'].includes(field.type) ? field.type : 'text';
+        const inputType = ['text','number','date','month','url','time'].includes(field.type) ? field.type : 'text';
         control = `<input id="${id}" name="${field.key}" type="${inputType}" value="${escapeHTML(value ?? '')}" placeholder="${escapeHTML(field.placeholder || '')}" ${required} ${field.type === 'number' ? 'min="0" step="1"' : ''}>`;
       }
       return `<div class="field ${full}"><label for="${id}">${escapeHTML(field.label)}${field.required ? ' *' : ''}</label>${control}</div>`;
     }
 
-    function openEntryModal(entryId = null) {
-      const category = getCategory(currentCategoryId);
-      const section = getSection(currentCategoryId,currentSectionId);
-      if (!category || !section) return;
-      if (!canEdit()) return;
-      editingId = entryId;
-      const entry = entryId ? state.entries.find(item => item.id === entryId) : null;
-      if (entryId && !entry) { showToast('This entry was deleted.'); return; }
-      editingSnapshot = entry ? clone(entry) : null;
-      document.getElementById('modalEyebrow').textContent = entry ? 'Edit entry' : 'New entry · ' + section.name;
-      document.getElementById('modalTitle').textContent = entry ? 'Update your entry' : 'Add to ' + section.name;
-      document.getElementById('modalSubtitle').textContent = 'Keep the details that will help you remember or plan it.';
-      const fields = [...COMMON_FIELDS, ...(section.fields || [])];
-      document.getElementById('formFields').innerHTML = fields.map(field => buildField(field, field.key === 'item' ? entry?.item : field.key === 'notes' || field.key === 'rating' || field.key === 'priority' || field.key === 'suggestedBy' || field.key === 'plannedDate' ? (entry?.[field.key] ?? field.default ?? '') : (entry?.data?.[field.key] ?? field.default ?? ''))).join('');
-      document.getElementById('saveEntryBtn').textContent = entry ? 'Save changes' : 'Save entry';
-      document.getElementById('entryModal').classList.add('open');
-      document.getElementById('field-item').focus();
-    }
-
-    function closeModal() {
-      if (pendingWrites && document.getElementById('entryForm').inert) return;
-      document.getElementById('entryModal').classList.remove('open');
-      document.getElementById('entryForm').reset();
-      editingId = null;
-      editingSnapshot = null;
-    }
-
-    document.getElementById('entryForm').addEventListener('submit', async event => {
-      event.preventDefault();
-      if (!canEdit()) return;
-      const category = getCategory(currentCategoryId);
-      const section = getSection(currentCategoryId,currentSectionId);
-      if (!category || !section) return;
-      const formData = new FormData(event.currentTarget);
-      const value = key => String(formData.get(key) ?? '').trim();
-      const item = value('item');
-      if (!item) { showToast('Please enter a name for this item.'); return; }
-      const data = {};
-      (section.fields || []).forEach(field => { data[field.key] = value(field.key); });
-      const existing = editingId ? state.entries.find(entry => entry.id === editingId) : null;
-      if (editingId && (!existing || !sameValue(existing,editingSnapshot))) {
-        showToast('Your partner changed this entry. Copy any draft text, then reopen the entry to see the latest version.');
-        return;
-      }
-      if (existing) {
-        existing.item = item;
-        existing.priority = value('priority') || 'Medium';
-        existing.suggestedBy = value('suggestedBy') || 'Both';
-        existing.plannedDate = value('plannedDate');
-        existing.notes = value('notes');
-        existing.rating = value('rating');
-        existing.data = data;
-        existing.updatedAt = Date.now();
-      } else {
-        state.entries.push({
-          id: makeId(), categoryId: category.id, sectionId: section.id, item,
-          priority: value('priority') || 'Medium', suggestedBy: value('suggestedBy') || 'Both',
-          plannedDate: value('plannedDate'), completed: false, completionDate: '',
-          notes: value('notes'), rating: value('rating'), data,
-          createdAt: Date.now(), updatedAt: Date.now()
-        });
-      }
-      const generation = sessionGeneration;
-      const form = event.currentTarget;
-      form.inert = true;
-      try {
-        if (await saveState() && generation === sessionGeneration) {
-          closeModal();
-          renderCategory();
-          if (!CLOUD_ENABLED) showToast(existing ? 'Changes saved.' : 'Entry added.');
-        }
-      } finally { form.inert = false; }
-    });
-
-    document.getElementById('closeModal').addEventListener('click', closeModal);
-    document.getElementById('cancelModal').addEventListener('click', closeModal);
-    document.getElementById('entryModal').addEventListener('click', event => { if (event.target.id === 'entryModal') closeModal(); });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
-
-    function exportData() {
-      const payload = { app: 'Our Little World', version: 1, exportedAt: new Date().toISOString(), relationshipStartDate: state.relationshipStartDate, entries: state.entries };
-      const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url; anchor.download = 'our-little-world-backup-' + todayISO() + '.json';
-      document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
-      showToast('Backup downloaded. Keep it somewhere safe.');
-    }
-
-    async function importData(file) {
-      if (!file || !canEdit()) return;
-      const importingSession=sessionGeneration;
-      try {
-        const parsed = JSON.parse(await file.text());
-        if(importingSession!==sessionGeneration) return;
-        if(parsed?.relationshipStartDate && (typeof parsed.relationshipStartDate!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(parsed.relationshipStartDate))) throw Error('Invalid relationship date.');
-        if (!parsed || !Array.isArray(parsed.entries)) throw new Error('This file does not look like a valid tracker backup.');
-        const validEntries = parsed.entries.filter(entry => entry && typeof entry.id === 'string' && getCategory(entry.categoryId) && getSection(entry.categoryId,entry.sectionId) && typeof entry.item === 'string');
-        if (validEntries.length !== parsed.entries.length) throw new Error('The backup contains unknown or invalid records. No data was imported.');
-        if (validEntries.some(entry => !validRecord(entry)) || new Set(validEntries.map(e => e.id)).size !== validEntries.length) throw new Error('Backup has invalid or duplicate entry IDs or fields.');
-        if (!confirm(`Import ${validEntries.length} entries? This will replace the current ${CLOUD_ENABLED ? 'shared entries for both partners' : 'local entries in this browser'}.`)) return;
-        if (!canEdit()) return;
-        state = { relationshipStartDate: parsed.relationshipStartDate || '', entries: validEntries };
-        saveState();
-        navigate('dashboard');
-        showToast(CLOUD_ENABLED ? 'Syncing imported backup…' : 'Backup imported successfully.');
-      } catch (error) {
-        showToast(error.message || 'Could not read that backup file.');
-      }
-      document.getElementById('importFile').value = '';
-    }
-
-    document.getElementById('exportBtn').addEventListener('click', exportData);
-    document.getElementById('mobileExport').addEventListener('click', exportData);
-    document.getElementById('mobileImport').addEventListener('click', () => document.getElementById('importFile').click());
-    document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
-    document.getElementById('importFile').addEventListener('change', event => importData(event.target.files[0]));
     document.getElementById('menuToggle').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
     window.addEventListener('storage', event => {
       if (!CLOUD_ENABLED && event.key === STORAGE_KEY) { state = loadState(); refreshView(); }
@@ -903,7 +989,7 @@
     // Realtime sync: separate entry keys prevent unrelated edits overwriting each other.
     function validRecord(entry) {
       return entry && typeof entry.id === 'string' && /^[A-Za-z0-9_-]{1,150}$/.test(entry.id)
-        && !!getSection(entry.categoryId,entry.sectionId) && typeof entry.item === 'string'
+        && (!!getSection(entry.categoryId,entry.sectionId) || (legacy.get(entry.sectionId)?.category===entry.categoryId&&!!getCategory(entry.categoryId))) && typeof entry.item === 'string'
         && (entry.data == null || (typeof entry.data === 'object' && !Array.isArray(entry.data)))
         && (entry.rating == null || ['', '1','2','3','4','5'].includes(String(entry.rating)));
     }
@@ -928,20 +1014,11 @@
       return changes;
     }
     function refreshView() {
-      if (currentCategoryId) {
-        const ids = ['entrySearch','statusFilter','priorityFilter'];
-        const saved = ids.map(id => document.getElementById(id)?.value);
-        const focus = document.activeElement?.id;
-        const oldSearch = document.getElementById('entrySearch');
-        const selection = focus === 'entrySearch' ? [oldSearch?.selectionStart,oldSearch?.selectionEnd] : null;
-        renderCategory();
-        ids.forEach((id,i) => { if(saved[i] != null) document.getElementById(id).value = saved[i]; });
-        renderEntryCards();
-        if (ids.includes(focus)) {
-          const target = document.getElementById(focus); target.focus();
-          if(selection && selection[0] != null) target.setSelectionRange(...selection);
-        }
-      } else {
+      $('archiveBtn').classList.toggle('hidden',!state.entries.some(archived));
+      if(currentCategoryId){
+        if(['calendar','archive'].includes(currentCategoryId))renderCategory();
+        else renderEntryCards();
+      }else{
         const date = document.getElementById('relationshipStart');
         const draft = date && date.value !== date.defaultValue ? date.value : null;
         renderDashboard();
@@ -951,7 +1028,7 @@
     }
     function canEdit() {
       if (!CLOUD_ENABLED) return true;
-      if (pendingWrites) { showToast('Please wait for the previous save.'); return false; }
+      if (pendingWrites||uploading) { showToast('Please wait for the previous save.'); return false; }
       if (cloudUser && cloudReady && navigator.onLine && !cloudError) return true;
       showToast('Not connected to the shared space. Please reconnect before making changes.');
       return false;
@@ -1099,6 +1176,7 @@
       if(channel) cloud.removeChannel(channel);
       channel=null; cloudUser=user; cloudReady=false; cloudConnected=false;
       reading=false; pendingWrites=0; lastRevision=-1; cloudError=''; writeWarning='';
+      busy=false;uploading=false;media.clear();$('photoView').close();$('largePhoto').removeAttribute('src');
       cloudBaseline=emptyState(); state=emptyState(); closeModal();
       document.getElementById('formFields').replaceChildren();
       document.getElementById('categoryView').replaceChildren();
@@ -1135,7 +1213,7 @@
           finally { password.value=''; button.disabled=false; }
         };
         const logout=async()=>{
-          if(pendingWrites) return showToast('Wait for your changes to save.');
+          if(pendingWrites||uploading) return showToast('Wait for your changes to save.');
           const {error}=await cloud.auth.signOut({scope:'local'});
           if(error) alert('Could not sign out. Check your connection.');
         };
@@ -1148,7 +1226,7 @@
     }
     document.addEventListener('visibilitychange',()=>{ if(!document.hidden && cloudUser) reloadShared(sessionGeneration); });
     window.addEventListener('beforeunload',event => {
-      if (pendingWrites > 0) { event.preventDefault(); event.returnValue = ''; }
+      if (pendingWrites > 0 || uploading) { event.preventDefault(); event.returnValue = ''; }
     });
 
     renderNavigation();
