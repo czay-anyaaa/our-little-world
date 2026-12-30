@@ -452,7 +452,7 @@ dialog[open].leaving::backdrop{animation:veil .19s ease-in reverse both}
 @keyframes veil{from{opacity:0}to{opacity:1}}
 #room,#journal{width:min(880px,96vw);padding-top:12px}
 .exit{position:sticky;top:0;float:right;z-index:6;width:36px;height:36px}
-.interior{background:linear-gradient(transparent 45%,#2d140890),url(rooms.png) center 48%/cover;image-rendering:pixelated;height:clamp(116px,19vh,196px);border:3px solid var(--bark);margin:0 -11px 14px;display:flex;align-items:end;padding:10px;justify-content:center}
+.interior{background:linear-gradient(transparent 45%,#2d140890),url(scenes.png) center 48%/cover;image-rendering:pixelated;height:clamp(116px,19vh,196px);border:3px solid var(--bark);margin:0 -11px 14px;display:flex;align-items:end;padding:10px;justify-content:center}
 .interior h1{color:#fff2b9;text-align:center;text-shadow:2px 2px #321411,-2px -2px #321411,0 3px #321411;font-size:clamp(24px,4vw,36px)}
 #room .subnav{flex-wrap:wrap;overflow:visible}
 #room .section-head{margin:14px 0;flex-wrap:wrap;gap:10px}
@@ -536,7 +536,7 @@ body[data-phase] #terrain,.hot canvas{filter:var(--light);transition:filter 6s}
 #roster{width:min(440px,95vw)}
 .looks{display:flex;align-items:end;justify-content:center;grid-column:1/-1}
 .looks #model,.looks #petModel{margin:0}
-#room .interior{background-image:url(rooms.png);background-size:306% 306%;background-position:var(--pan);height:auto;aspect-ratio:3/1;padding:0;border:3px solid var(--bark);overflow:hidden}
+#room .interior{background-image:url(scenes.png);background-size:306% 306%;background-position:var(--pan);height:auto;aspect-ratio:3/1;padding:0;border:3px solid var(--bark);overflow:hidden}
 #room .interior::before{display:none}
 #room .interior h1{font-size:clamp(18px,3vw,30px);padding:4px 13px;background:#39241ed9;color:#fff0c3;border:2px solid #ebbe7b;margin-bottom:6px}
 @media(max-width:620px){#islandDays{font-size:12px;max-width:46vw}.plaque{gap:2px}#room .interior h1{font-size:17px}}
@@ -549,11 +549,102 @@ body[data-phase] #terrain,.hot canvas{filter:var(--light);transition:filter 6s}
 #world .hot{touch-action:none}
 #world .hot span{line-height:1.16}
 @media (max-height:550px){.plaque .brand-title{font-size:17px}#islandDays,#clock{font-size:12px}.plaque{padding:4px}}
+
+/* Interface labels wrap at spaces. User-entered text can still break long URLs. */
+body button,body .btn,body .subnav-btn,body .hot span,#room h1,#room .section-head,
+body .groupname,body label,body .modal-footer{word-break:normal;overflow-wrap:normal;hyphens:none}
+body .btn,body .subnav-btn{flex-shrink:0;max-width:100%;white-space:normal;text-wrap:balance}
+.modal-footer,.listrow .actions,.dayhead,.section-head{flex-wrap:wrap}
+#room .section-head{display:flex;align-items:center;gap:12px;margin:14px 0}
+#room .purpose{flex:1 1 250px;margin:0;line-height:1.32;overflow-wrap:normal;color:#593921}
+#room .subnav{padding-top:14px;gap:10px;margin-bottom:0}
+#room .subnav-btn{flex:0 1 auto;min-width:min-content}
+#localDate{font-size:16px;line-height:1.15;color:#482610}
+#journalOpen{gap:2px}
+@media(max-width:620px),(max-height:550px){#localDate{font-size:13px}#journalOpen{max-width:57vw}}
+
+/* The text sits above the scene, outside the lighting layer. */
+#room .interior{background:#382e27;isolation:isolate;position:relative}
+#room .interior::before{content:'';display:block;position:absolute;inset:0;background:url(scenes.png) var(--pan) / 306% 306% no-repeat;image-rendering:pixelated;mix-blend-mode:normal;z-index:-2;transition:filter 3s;filter:contrast(1.05) saturate(.88)}
+#room .interior::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;transition:background-color 3s;mix-blend-mode:multiply}
+body[data-phase=sunrise] #room .interior::before{filter:sepia(.18) saturate(.85) contrast(1.05) brightness(1.07)}
+body[data-phase=sunrise] #room .interior::after{background-color:#ffd0c8}
+body[data-phase=sunset] #room .interior::before{filter:sepia(.38) saturate(1.1) brightness(.96) contrast(1.06)}
+body[data-phase=sunset] #room .interior::after{background-color:#ffb384}
+body[data-phase=night] #room .interior::before{filter:contrast(1.12) brightness(.83) saturate(.74)}
+body[data-phase=night] #room .interior::after{background-color:#99afe2}
+body[data-phase=night] #room .outdoors::after{background-color:#607ab8}
+#room .interior h1{max-width:100%;text-wrap:balance}
+#room .interior .starscape{position:absolute;top:0;left:0;width:100%;height:38%;background:radial-gradient(circle,#ffeab5 1px,transparent 1.5px) 14% 2px/19% 80%,radial-gradient(circle,#fff8cf 1px,transparent 1.5px) 6% 1px/27% 120%;opacity:0;transition:opacity 3s;pointer-events:none}
+[data-phase=night] #room .outdoors .starscape{opacity:.85}
+
+/* Calendar grid and agenda have independent available space. */
+#calendarPopup[open]{display:grid;grid-template-rows:auto minmax(0,1fr);width:min(1120px,96vw);height:min(790px,92dvh);padding:0;overflow:hidden}
+#calendarHeader{padding:8px 16px;position:static}
+#calendarContent{min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(265px,1fr);grid-template-rows:auto minmax(0,1fr);gap:14px 18px;padding:14px 18px 18px}
+#calendarContent .cal-top{grid-column:1/-1;gap:8px;justify-content:space-between}
+#calendarContent h1,#calendarContent h2{margin:0;font-size:22px;line-height:1.14;overflow-wrap:normal}
+#calendarContent .caltools{min-width:0;gap:6px;align-items:center;flex-wrap:wrap}
+#calendarContent .caltools .btn,#calendarContent #addEvent{font-size:16px;padding:6px 9px 8px;white-space:nowrap}
+#calendarContent #jump{font-size:16px;min-width:0;width:145px!important;padding:6px 4px}
+#calendarContent .dates{min-width:0;min-height:0;display:grid;place-items:start center;container-type:size}
+#calendarContent .calgrid{--n:6;width:min(100cqw,calc((100cqh - 29px) * 7 / var(--n)));margin:0;gap:4px;grid-template-rows:22px;align-items:center}
+#calendarContent .calgrid.week{width:100%;align-self:center}
+#calendarContent .weekday{font-size:16px;line-height:1;padding:0}
+#calendarContent .day{padding:4px;gap:2px;min-height:0;height:auto}
+#calendarContent .day.has-cover{padding:0}
+#calendarContent .day b{font-size:16px;line-height:1.05}
+#calendarContent .day span{font-size:13px}
+#calendarContent .agenda-pane{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;min-height:0;min-width:0;border-left:2px solid #bb874a;padding-left:14px}
+#calendarContent .agenda-pane .dayhead{gap:8px;padding-bottom:4px}
+#calendarContent .agenda-pane h2{font-size:19px}
+#agenda{overflow:auto;min-height:0;overscroll-behavior:contain;padding:0 4px 5px 0;scrollbar-gutter:stable}
+#agenda .listrow{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;padding:12px;margin:0 0 12px}
+#agenda .grow{min-width:0}
+#agenda .photo-grid{grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:6px}
+#agenda .photo-choice label{padding:6px 3px;gap:3px;font-size:13px}
+#agenda .btn{font-size:15px}
+#agenda .quick-link{overflow-wrap:anywhere}
+#agenda .muted{margin:4px 0}
+@container (max-height:455px) or (max-width:490px){
+ #calendarContent .day span,#calendarContent .day small{display:none}
+ #calendarContent .day:has(span)::after{content:"";width:5px;height:5px;background:var(--pine);position:absolute;left:auto;right:3px;bottom:3px;border-radius:0}
+ #calendarContent .day{padding:2px}
+ #calendarContent .day b,#calendarContent .day.has-cover b{font-size:13px;min-width:0;min-height:0;height:auto;padding:1px;left:1px;top:1px}
+ #calendarContent .calgrid{gap:2px}
+ #calendarContent .weekday{font-size:13px}
+}
+@media(max-width:720px) and (min-height:501px){
+ #calendarContent{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1.7fr) minmax(115px,1fr);padding:8px 12px 12px;gap:9px}
+ #calendarContent:has(.week){grid-template-rows:auto minmax(0,1fr) minmax(115px,2fr)}
+ #calendarContent .agenda-pane{border-left:none;border-top:2px solid #bb874a;padding:8px 0 0;gap:3px}
+ #calendarContent .cal-top{justify-content:center}
+ #calendarContent .caltools{width:100%;flex-wrap:nowrap}
+ #calendarContent #jump{flex:1 1 115px}
+}
+@media(max-height:500px),(max-width:520px){
+ #calendarHeader{padding:4px 10px;font-size:17px}
+ #calendarHeader .close-btn{width:29px;height:28px}
+ #calendarContent{padding:6px 9px 10px;gap:8px}
+ #calendarContent .caltools .btn,#calendarContent #addEvent{font-size:14px;padding:4px 6px 6px}
+ #calendarContent .caltools{gap:4px}
+ #calendarContent #jump{font-size:13px;padding:3px;width:112px!important}
+ #calendarContent h1,#calendarContent .agenda-pane h2{font-size:16px}
+ #calendarContent .agenda-pane{padding-left:4px}
+}
+@media(max-height:500px){
+ #calendarPopup[open]{height:96dvh;max-height:96dvh}
+ #calendarContent{grid-template-columns:minmax(0,1.35fr) minmax(155px,1fr)}
+ #calendarContent .cal-top{flex-wrap:nowrap}
+ #calendarContent .caltools{flex-wrap:nowrap;flex:0 1 auto}
+ #calendarContent #jump{flex:1 1 94px}
+}
+
 </style>
 </head>
 <body>
 <header class="topbar hidden">
-<button class="plaque" id="journalOpen" aria-label="Our Little World journal"><span class="brand-title">Our Little World</span><span id="islandDays"></span><span id="clock"></span></button>
+<button class="plaque" id="journalOpen" aria-label="Our Little World journal"><span class="brand-title">Our Little World</span><span id="islandDays"></span><span id="localDate"></span><span id="clock"></span></button>
 <div class="toolset">      <button id="calendarOpen" aria-label="Calendar" class="btn" aria-haspopup="dialog" aria-controls="calendarPopup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M8 15h1m5 0h1"/></svg></button>
 
 <button class="btn" id="options" aria-label="Settings and backups">⚙</button></div></header>
@@ -836,10 +927,10 @@ const places=[
  ['Cinema',63,141,'movies'],
  ['Record Shop',157,133,'music'],
  ['Arcade',329,148,'games'],
- ['Café',122,193,'restaurants'],
- ['Farmer’s Market',227,184,'recipes'],
+ ['Torishi Izakaya',122,193,'restaurants'],
+ ['Loblaws',227,184,'recipes'],
  ['Gift Shop',290,199,'giftWishlist'],
- ['Harbourfront',74,239]
+ ['Harbourfront',304,239]
 ].map(([name,u,v,...sections],index)=>({name,u,v,index,x:(u-29)/4,y:(v-49)/2.5,w:14.5,h:19.6,sections,category:legacy.get(sections[0])?.category}));
 
 // A small palette and integer rectangles keep the ground and storefronts aligned.
@@ -862,8 +953,21 @@ function terrain(canvas){
    if((x<72||x>312)&&(y<70||y>166))continue;
    r(x,y,2,1,i%2?'#bed995':'#8dbb73');if(i%8===1){r(x+1,y-1,1,2,leaf);r(x,y-2,2,2,[milk,rose,sun][i%3])}
  }
- const road='#e8ce96';
- for(const [x,y,w,h] of [[88,73,8,21],[88,87,218,8],[193,68,8,21],[298,80,8,22],[58,148,141,8],[59,139,8,12],[74,87,16,8],[74,93,8,56],[153,131,8,21],[189,90,8,102],[189,161,144,8],[325,147,8,18],[298,94,8,73],[118,150,8,52],[70,197,127,8],[70,201,8,13],[189,188,42,8],[223,182,8,11],[265,166,8,42],[266,202,28,7],[286,197,8,11]])r(x,y,w,h,road);
+ // Shared junctions connect each doorstep to the same path network.
+ const road='#edd29a';
+ const junctions=[
+   [[78,91],[302,91],[302,163],[329,163]],
+   [[78,91],[78,152]],[[63,152],[197,152]],[[197,91],[197,201],[122,201]],
+   [[197,192],[227,192],[261,192],[261,163],[302,163]],
+   [[261,192],[261,205],[304,205]]
+ ];
+ for(const points of [...junctions,...walks,[[304,205],[304,213]]]){
+   for(let i=1;i<points.length;i++){
+     const [a,b]=points[i-1],[x,y]=points[i];
+     r(Math.min(a,x)-3,Math.min(b,y)-3,Math.abs(a-x)+7,Math.abs(b-y)+7,road)
+   }
+ }
+
  for(const [x,y,w,h] of [[230,108,37,31],[220,115,57,17],[237,132,18,12]]){r(x-2,y-2,w+4,h+4,'#7dac6e')}
  for(const [x,y,w,h] of [[230,108,37,31],[220,115,57,17],[237,132,18,12]])r(x,y,w,h,'#529baa');
  for(const [x,y] of [[224,121],[244,136],[255,115],[242,118],[263,126]])r(x,y,7,1,'#b8e8d2');
@@ -874,11 +978,11 @@ function terrain(canvas){
    if(t===1){for(let j=0;j<3;j++){for(let i=0;i<4;i++){let k=2+j+i;r(x-k,y-25+j*6+i*2,k*2,4,a);r(x-k+1,y-25+j*6+i*2,k,2,b)}r(x-1,y-25+j*6,2,2,c)}}
    else{r(x-8,y-18,16,11,a);r(x-5,y-22,10,16,a);r(x-6,y-19,12,10,b);r(x-4,y-21,9,10,b);r(x-7,y-17,7,6,c);r(x-4,y-20,6,5,c);r(x+2,y-16,2,2,c)}
  }
- [[54,78,1],[124,59,0],[150,71,2],[167,55,1],[219,49,0],[253,63,1],[267,76,0],[331,71,2],[349,107,0],[39,112,1],[101,127,2],[118,114,0],[209,121,1],[282,117,1],[351,160,1],[60,177,0],[85,186,1],[154,183,0],[168,189,1],[248,205,2],[317,184,0],[335,177,1]].forEach(p=>tree(...p));
- for(const [x,y] of [[132,83],[206,148],[316,102],[176,209]]){
+ [[54,78,1],[124,59,0],[150,71,2],[167,55,1],[219,49,0],[253,63,1],[267,76,0],[331,71,2],[349,107,0],[39,112,1],[101,127,2],[118,114,0],[209,121,1],[282,117,1],[351,160,1],[60,177,0],[85,186,1],[161,180,0],[168,189,1],[247,217,2],[317,184,0],[335,177,1]].forEach(p=>tree(...p));
+ for(const [x,y] of [[132,76],[207,140],[316,102],[145,209]]){
    r(x,y,13,4,oak);r(x,y,13,1,sun);r(x,y+5,13,2,bark);r(x+1,y+7,2,2,bark);r(x+10,y+7,2,2,bark)
  }
- for(const [x,y] of [[88,168],[120,71],[207,99],[315,151],[261,90],[139,199],[109,142],[287,152],[210,205],[80,64],[29,139]]){
+ for(const [x,y] of [[88,168],[120,71],[210,99],[315,155],[261,81],[138,193],[109,142],[280,146],[214,204],[80,64],[29,139]]){
    for(let j=0;j<3;j++){r(x+j*4,y,3,3,leaf);r(x+j*4,y-1,2,2,[rose,milk,sun][j])}
  }
 }
@@ -937,7 +1041,12 @@ function facade(canvas,id){
  windowPane(12,34);windowPane(37,34);door(25,34);awning(26,color);
  if(id===4){r(20,11,18,9,bark);r(22,8,14,15,bark);r(25,6,8,19,bark);r(23,11,3,3,slate);r(25,9,3,2,slate);r(26,13,6,6,rose);r(28,15,2,2,milk)}
  if(id===5){box(14,10,30,13,'#ac9eda');box(12,15,8,10,'#ac9eda');box(38,15,8,10,'#ac9eda');r(17,16,8,2,bark);r(20,13,2,8,bark);r(35,16,3,3,rose);r(39,13,3,3,sun)}
- if(id===6){box(33,13,8,8,milk);box(20,12,16,11,milk);r(22,13,12,2,oak);r(18,22,21,2,bark);r(24,6,2,4,milk);r(30,4,2,6,milk)}
+ if(id===6){
+   roof(4,14,50,10,slate);r(7,25,45,7,bark);
+   for(let x=9;x<=43;x+=7)r(x,26,6,7,'#44465b');
+   for(const x of [8,43]){box(x,29,7,11,rose);r(x+2,31,1,6,sun);r(x+1,33,5,1,bark)}
+   box(19,16,20,7,oak);for(let x=23;x<=34;x+=5)r(x,18,2,3,milk)
+ }
  if(id===8){box(20,11,18,13,'#f49992');box(18,10,22,5,rose);r(27,10,4,13,sun);box(22,5,7,6,rose);box(29,5,7,6,rose);heart(13,35,rose);heart(38,35,rose)}
 }
 
@@ -1042,13 +1151,21 @@ function renderNavigation(){
  });
  terrain($('ground'));startAnimals();
  $('lights').innerHTML=places.slice(0,9).map(p=>`<i style="left:${(p.u-9)/4}%;top:${(p.v-9)/2.5}%"></i>`).join('');
- tick();setInterval(tick,15000);document.addEventListener('visibilitychange',tick);
+ tick();setInterval(tick,1000);document.addEventListener('visibilitychange',tick);
 }
 function period(h){return h<5||h>=19?'night':h<7?'sunrise':h<17?'day':'sunset'}
+function islandDate(now){
+ const d=now.getDate();
+ const suffix=d>=11&&d<=13?'th':({1:'st',2:'nd',3:'rd'})[d%10]||'th';
+ return now.toLocaleDateString('en-US',{month:'long'})+' '+d+suffix+', '+now.toLocaleDateString('en-US',{weekday:'long'});
+}
 function tick(){
  const now=new Date(),phase=period(now.getHours());
  document.body.dataset.phase=phase;
  document.body.style.setProperty('--dawn',phase==='sunrise'?(420-now.getHours()*60-now.getMinutes())/120:0);
+ if($('clock').dataset.minute===String(Math.floor(now.getTime()/60000))+now.getTimezoneOffset())return;
+ $('clock').dataset.minute=String(Math.floor(now.getTime()/60000))+now.getTimezoneOffset();
+ $('localDate').textContent=islandDate(now);
  $('clock').textContent=phase.toUpperCase()+' · '+now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
  drawActors();
 }
@@ -1057,15 +1174,20 @@ function tick(){
 // Sprite palettes and drawing share a pixel grid with the wardrobe preview.
 const palette={Chestnut:'#743d30',Ink:'#302434',Honey:'#fbb951',Silver:'#dcdde6',Peach:'#ffd3a9',Tan:'#c68051',Deep:'#794531',Rose:'#f46576',Lake:'#4482db',Moss:'#67a347',Violet:'#a67bdb'};
 const wardrobe=[
- ['style','Hair style',['Long','Crop','Bob','Bun','Ponytail','Twin buns','Spikes','Waves','Side sweep','Braids','Fade']],['hair','Hair colour',['Chestnut','Ink','Honey','Silver','Blonde with black roots']],
+ ['style','Hair style',['Long','Crop','Bob','Bun','Ponytail','Twin buns','Spikes','Waves','Side sweep','Braids','Fade','Buzz cut','Crew cut','French crop','Side part','Short curls','Quiff','Undercut','Curtains']],['hair','Hair colour',['Chestnut','Ink','Honey','Silver','Blonde with black roots']],
  ['skin','Skin tone',['Peach','Tan','Deep']],['outfit','Outfit',['Overalls','Dress','Jumper']],
  ['colour','Outfit colour',['Rose','Lake','Moss','Violet','Honey']],['extra','Accessory',['Flower','Glasses','Scarf','None']],
  ['spot','Favourite spot',places.slice(0,9).map(p=>p.name)],
  ['pet',"Islander's Companion",['Cat','Dog']],['coat','Coat',['Amber','Cocoa','Snow','Ash','Midnight']],['collar','Collar',['Rose','Lake','Moss','Violet','Honey']]
 ];
-const defaults={Anya:['Long','Ink','Peach','Dress','Rose','Flower','Café','Cat','Amber','Lake'],Brian:['Crop','Chestnut','Tan','Overalls','Lake','Glasses','Clock Tower','Dog','Cocoa','Rose']};
+const defaults={Anya:['Long','Ink','Peach','Dress','Rose','Flower','Torishi Izakaya','Cat','Amber','Lake'],Brian:['Crop','Chestnut','Tan','Overalls','Lake','Glasses','Clock Tower','Dog','Cocoa','Rose']};
 function profile(name){
- return Object.fromEntries(wardrobe.map(([k,,opts],i)=>[k,opts.includes(state.avatars?.[name]?.[k])?state.avatars[name][k]:defaults[name][i]]));
+ const saved=state.avatars?.[name]||{};
+ const aliases=new Map([['Café','Torishi Izakaya'],['Farmer’s Market','Loblaws']]);
+ return Object.fromEntries(wardrobe.map(([k,,opts],i)=>{
+   const v=k==='spot'?aliases.get(saved[k])||saved[k]:saved[k];
+   return [k,opts.includes(v)?v:defaults[name][i]];
+ }));
 }
 function sprite(canvas,a,coat,collar){
  const ctx=canvas.getContext('2d'),ink='#352436',cream='#fff0c4';
@@ -1092,6 +1214,23 @@ function sprite(canvas,a,coat,collar){
  if(a.style==='Fade'){box(4,8,2,4,skin);box(14,8,2,4,skin);box(4,6,12,2,ink)}
  if(a.style==='Waves')for(const x of [2,14])for(let y=6;y<17;y+=4)frame(x,y,4,5,hair);
  if(roots){box(4,4,12,3,'#221c27');box(7,3,6,5,'#221c27');box(5,8,3,1,hair)}
+ // Short cuts use a common hairline with distinct crowns, partings and sides.
+ if(['Buzz cut','Crew cut','French crop','Side part','Short curls','Quiff','Undercut','Curtains'].includes(a.style)){
+   ctx.clearRect(0,0,20,15);
+   frame(5,5,10,11,skin);
+   const top=roots?'#211f2c':hair;
+   frame(4,4,12,5,top);box(5,8,10,1,skin);
+   if(a.style==='Buzz cut'){box(4,4,12,2,ink);box(6,5,8,2,top);box(4,7,1,3);box(15,7,1,3)}
+   if(a.style==='Crew cut'){frame(5,2,10,5,top);box(5,6,10,1,top);box(5,7,2,2,hair);box(13,7,2,2,hair)}
+   if(a.style==='French crop'){frame(4,3,12,7,top);box(5,8,10,1,hair);box(8,9,2,1,hair);box(12,9,1,1,hair)}
+   if(a.style==='Side part'){frame(3,3,10,5,top);box(4,6,7,2,hair);box(12,4,1,3,skin);box(4,8,3,2,hair);box(14,7,2,3,hair)}
+   if(a.style==='Short curls'){for(const [x,y] of [[3,5],[12,5],[5,2],[9,2],[7,4]])frame(x,y,5,5,top);box(4,7,2,3,hair);box(13,8,3,2,hair)}
+   if(a.style==='Quiff'){frame(7,1,10,5,top);box(5,3,5,3,top);box(10,2,5,1,hair);box(4,7,2,3,hair)}
+   if(a.style==='Undercut'){frame(3,2,14,6,top);box(4,6,12,1,hair);box(14,7,3,3,hair)}
+   if(a.style==='Curtains'){for(const x of [3,10])frame(x,3,7,7,top);box(9,6,2,4,skin);box(4,9,3,2,hair);box(13,9,3,2,hair)}
+   if(roots)for(const x of [5,13])box(x,6,2,2,hair)
+ }
+
  for(const x of [7,12]){box(x,10,1,3);box(x-1,13,2,1,'#e87f64');box(x-1,21,3,4);box(x-1,22,3,1,cream)}
  frame(5,15,10,7,shirt);for(const x of [4,14])box(x,17,2,3,skin);
  if(a.outfit==='Dress'){box(4,20,12,3);box(5,20,10,2,shirt);box(6,18,8,1,cream)}
@@ -1104,11 +1243,11 @@ function sprite(canvas,a,coat,collar){
 // Each avatar moves on a short safe stretch outside its favourite building.
 // The companion uses the same route a few steps behind.
 const walks=[
- [[92,81],[92,91],[133,91]],[[302,86],[302,91],[266,91]],
- [[197,73],[197,91],[232,91]],[[63,145],[63,152],[100,152]],
- [[157,137],[157,152],[183,152]],[[329,152],[329,165],[301,165]],
- [[122,197],[122,201],[88,201]],[[227,188],[227,192],[194,192]],
- [[290,203],[290,206],[269,206]]
+ [[83,76],[83,91],[133,91]],[[294,79],[294,91],[266,91]],
+ [[197,67],[197,91],[232,91]],[[63,139],[63,152],[100,152]],
+ [[157,132],[157,152],[183,152]],[[329,147],[329,163],[302,163]],
+ [[122,192],[122,201],[162,201]],[[227,183],[227,192],[197,192]],
+ [[290,198],[290,205],[261,205]]
 ];
 const wildlife=[
  ['dog',[[90,152],[113,152],[122,152],[122,161]]],
@@ -1444,6 +1583,17 @@ if(entry)openEntryModal(entry.id);
       return Math.max(0, months);
     }
 
+    const purposes={
+ dateIdeas:'Collect date ideas and leave a review after you try one together.',
+ places:'Save places you’d like to visit and remember your favourite trips.',
+ milestones:'Mark relationship milestones and count the days you’ve spent together.',
+ movies:'Build a movie watchlist and rate the films you’ve seen together.',
+ music:'Share songs, albums and artists you want to hear together.',
+ games:'Pick a video game or board game to play and keep track of your favourites.',
+ restaurants:'Save restaurants and dishes, compare distances and record your visits.',
+ recipes:'Gather recipes and cooking challenges to try in your kitchen.',
+ giftWishlist:'Keep a wishlist of gifts for Anya, Brian or both of you.'
+};
     function renderCategory(){
       if(currentCategoryId==='archive'){
         $('categoryView').innerHTML='<h1 id="archiveTitle">Archived records</h1><p class="muted">Read-only records from retired lists.</p>'+state.entries.filter(archived).map(e=>'<strong>'+esc(legacy.get(e.sectionId).name)+'</strong>'+rowHTML(e,true)).join('');return;
@@ -1454,11 +1604,11 @@ if(entry)openEntryModal(entry.id);
       const place=places.find(p=>p.sections.includes(s.id));
       const tabs=place.sections.length>1;
 
-      $('categoryView').innerHTML=`<div class="interior" style="--pan:${place.index%3*50}% ${Math.floor(place.index/3)*50}%"><h1>${esc(place.name)}</h1></div>
+      $('categoryView').innerHTML=`<div class="interior ${place.index<2?'outdoors':''}" style="--pan:${place.index%3*50}% ${Math.floor(place.index/3)*50}%"><i class="starscape" aria-hidden="true"></i><h1>${esc(place.name)}</h1></div>
         ${place.sections.includes('dayCounter')?'<button class="btn" id="timeTogether">Our time together · '+(durationDays(state.relationshipStartDate)?durationDays(state.relationshipStartDate)+' days':'Set date')+'</button>':''}
         ${tabs?`<div class="subnav">${c.sections.filter(t=>place.sections.includes(t.id)).map(t=>`<button class="subnav-btn ${t===s?'active':''}" data-tab="${t.id}">${esc(t.name)} <small id="count-${t.id}"></small></button>`).join('')}</div>`:''}
 
-        <div class="section-head"><h2>${esc(s.name)}</h2><button class="btn btn-primary" id="addEntryButton">＋ Add entry</button></div>
+        <div class="section-head"><p class="purpose">${esc(purposes[place.sections[0]])}</p><button class="btn btn-primary" id="addEntryButton">＋ Add entry</button></div>
         <div id="distance"></div>
         <div class="toolbar"><input type="search" id="entrySearch" placeholder="Search this list" aria-label="Search this list">${s.id==='milestones'?'':'<select id="priorityFilter" aria-label="Priority"><option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select>'}</div><div id="rows"></div>`;
       $('categoryView').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{currentSectionId=b.dataset.tab;renderCategory()});
@@ -1683,20 +1833,20 @@ if(entry)openEntryModal(entry.id);
       }
       const rows=days.get(selected)||[],cover=dayCover(selected,rows);
       const size=weekly?7:shift(start,35).slice(0,7)===first.slice(0,7)?42:35;
-      $('calendarContent').innerHTML=`<div class="dayhead"><h1>${esc(heading)}</h1>
+      $('calendarContent').innerHTML=`<div class="dayhead cal-top"><h1>${esc(heading)}</h1>
        <div class="caltools"><button class="btn btn-small" id="prev" aria-label="Previous">‹</button><button class="btn btn-small" id="next" aria-label="Next">›</button>
        <button class="btn btn-small ${weekly?'':'btn-soft'}" id="month">Month</button><button class="btn btn-small ${weekly?'btn-soft':''}" id="week">Week</button>
        <input type="date" aria-label="Go to date" style="width:auto" id="jump" value="${selected}"></div></div>
-       <div class="calgrid ${weekly?'week':''}">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(t=>'<div class="weekday">'+t+'</div>').join('')}
+       <div class="dates"><div style="--n:${size/7}" class="calgrid ${weekly?'week':''}">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(t=>'<div class="weekday">'+t+'</div>').join('')}
        ${Array.from({length:size},(_,i)=>{
          const d=shift(start,i),items=days.get(d)||[],limit=2,photo=dayCover(d,items);
          return `<button data-day="${d}" aria-label="${esc(formatDate(d))}, ${items.length} events" class="day ${photo?'has-cover':''} ${d===selected?'selected':''} ${d===todayISO()?'today':''} ${!weekly&&d.slice(0,7)!==first.slice(0,7)?'outside':''}">
          ${photo?imageTag(photo):''}<b>${Number(d.slice(-2))}</b>${photo?'':items.slice(0,limit).map(e=>`<span class="${e.data?.kind==='Video call'?'call':''}">${esc(e.item)}</span>`).join('')}${!photo&&items.length>limit?'<small>+'+(items.length-limit)+'</small>':''}</button>`;
        }).join('')}</div>
-       <div class="dayhead"><h2>${esc(formatDate(selected))}</h2><button class="btn btn-primary" id="addEvent">＋ Add event</button></div>
+       </div><section class="agenda-pane" aria-label="Selected day"><div class="dayhead"><h2>${esc(formatDate(selected))}</h2><button class="btn btn-primary" id="addEvent">＋ Add event</button></div>
        <div id="agenda">${rows.sort((a,b)=>(a.data?.time||'').localeCompare(b.data?.time||'')).map(e=>events(e)?
         `<article class="listrow" data-row="${esc(e.id)}"><div class="grow"><small>${esc([e.data?.kind,e.data?.time].filter(Boolean).join(' · '))}</small><h3>${esc(e.item)}</h3><p>${esc(e.data?.description)}</p><p>${esc(e.notes)}</p>${gallery(e,cover)}</div><div class="actions"><button class="btn btn-small" data-act="edit">Edit</button><button class="btn btn-danger btn-small" data-act="delete">Delete</button></div></article>`:
-        `<button class="quick-link" style="margin-top:10px;width:100%" data-plan="${esc(e.id)}">${esc(e.item)} · ${esc(getSection(e.categoryId,group(e)).name)} →</button>`).join('')||'<p class="muted">No events or plans on this day.</p>'}</div>`;
+        `<button class="quick-link" style="margin-top:10px;width:100%" data-plan="${esc(e.id)}">${esc(e.item)} · ${esc(getSection(e.categoryId,group(e)).name)} →</button>`).join('')||'<p class="muted">No events or plans on this day.</p>'}</div></section>`;
       $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
       function move(n){selected=weekly?shift(selected,n*7):moveMonth(selected,n);renderCalendar()}
       $('month').onclick=()=>{weekly=false;renderCalendar()};$('week').onclick=()=>{weekly=true;renderCalendar()};
