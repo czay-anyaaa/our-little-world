@@ -244,7 +244,7 @@
     <div><strong id="syncStatus">Local mode</strong> <small id="syncDetail">Supabase has not been configured.</small></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-small mobile-menu" id="mobileExport">Export</button><button class="btn btn-small mobile-menu" id="mobileImport">Import</button><button class="btn btn-small hidden" id="logoutBtn">Sign out</button></div>
   </div>
-  <div class="login-screen hidden" id="loginScreen">
+  <div class="login-screen" id="loginScreen">
     <section class="panel login-card">
       <div class="brand-mark" style="display:grid">♡</div>
       <h1>Our Little World</h1>
@@ -294,9 +294,9 @@
   <script>
     'use strict';
 
-    // Paste your Supabase project URL and publishable key here.
-    const SUPABASE_URL = '';
-    const SUPABASE_KEY = '';
+    // Public Supabase client settings. Access is controlled by database policies.
+    const SUPABASE_URL = 'https://sgtsrzfourdlnkjbzlsk.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_eI5jmk3-JnoEkT_z--MN3w_LBQh2Mbv';
     const CLOUD_ENABLED = Boolean(SUPABASE_URL || SUPABASE_KEY);
     const STORAGE_KEY = 'ourLittleWorld.relationshipTracker.v1';
     const CATEGORIES = [
