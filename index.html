@@ -912,19 +912,33 @@
       });
       photos();
     }
+    function photoError(error){
+      const detail=String(error.message || error.error || 'Unknown storage error').split('?')[0].slice(0,160);
+      const code=String(error.statusCode||error.status||error.code||'').slice(0,32);
+      const issue=code+' '+detail;
+      let hint='Check your connection and try again.';
+      if(/bucket not found|nosuchbucket/i.test(issue))hint='Confirm that our-world-photos exists in this Supabase project.';
+      else if(/401|jwt|expired|unauthenticated/i.test(issue))hint='Sign out, sign back in and retry.';
+      else if(/403|accessdenied|permission|row.level security|unauthorized/i.test(issue))hint='Check the private bucket upload policy and account access.';
+      else if(/413|too large|maximum allowed|entitytoolarge/i.test(issue))hint='Check the bucket and project upload size limits.';
+      else if(/mime|content.type/i.test(issue))hint='The private bucket must allow image/jpeg.';
+      return 'Upload failed'+(code?' ('+code+')':'')+': '+detail+' — '+hint;
+    }
     async function uploadPhoto(file,session){
       if(!cloud||!file.type.startsWith('image/')||file.size>20000000)throw Error('Choose an image up to 20 MB.');
       const pic=new Image(),url=URL.createObjectURL(file);
       try{
-        pic.src=url;await pic.decode();
+        pic.src=url;try{await pic.decode()}catch{throw Error('This browser could not open the image. Try a JPEG or PNG.')}
         const canvas=document.createElement('canvas'),scale=Math.min(1,1600/Math.max(pic.width,pic.height));
         canvas.width=Math.max(1,Math.round(pic.width*scale));canvas.height=Math.max(1,Math.round(pic.height*scale));
         const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(pic,0,0,canvas.width,canvas.height);
         const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.84));
         if(!jpeg||session!==sessionGeneration)throw Error('Photo could not be prepared.');
         const path='memories/'+makeId()+'.jpg';
-        const {error}=await requestWithTimeout(()=>cloud.storage.from(bucket).upload(path,jpeg,{contentType:'image/jpeg',upsert:false}),45000);
-        if(error)throw Error('Photo upload failed. Check the private bucket and policies in setup.sql.');
+        if(jpeg.size>5242880)throw Error('The compressed picture is larger than 5 MB. Choose a smaller photo.');
+        const imageFile=new File([jpeg],path.split('/').pop(),{type:'image/jpeg'});
+        const {error}=await requestWithTimeout(()=>cloud.storage.from(bucket).upload(path,imageFile,{contentType:'image/jpeg',upsert:false}),45000);
+        if(error)throw Error(photoError(error));
         return path;
       }finally{URL.revokeObjectURL(url)}
     }
@@ -933,7 +947,7 @@
       const spec=[{...input('date','Date','date'),required:true},choice('kind','Event type',['Meet up','Video call','Phone call','Date night','Anniversary','Trip','Birthday','Other']),input('title','Title (optional)'),input('time','Time (optional)','time'),{...input('memo','Notes','textarea'),full:true}];
       const values={date,kind:orig?.data.kind||'Meet up',title:orig?.item,time:orig?.data.time,memo:orig?.notes};
       modal(orig?'Edit event':'New event','Calendar',spec.map(f=>buildField(f,values[f.key])).join('')+
-        `<div class="field full"><label for="photo">Photo (optional)</label><input id="photo" type="file" accept="image/*">${picture(orig,'memory')}${orig?.data.photo?'<label><input type="checkbox" id="removePhoto"> Remove from event</label>':''}<p id="photoStatus" role="status"></p></div>`,
+        `<div class="field full"><label for="photo">Photo (optional)</label><input id="photo" type="file" accept="image/*">${picture(orig,'memory')}${orig?.data.photo?'<label><input type="checkbox" id="removePhoto"> Remove from event</label>':''}<p id="photoStatus" style="overflow-wrap:anywhere;color:var(--red);margin:8px 0" role="status"></p></div>`,
         'Save event',async form=>{
           const session=sessionGeneration,values=new FormData(form),next=orig?clone(orig):newEntry('calendar','events');
           next.plannedDate=values.get('date');next.data.kind=values.get('kind')||'Other';next.data.time=values.get('time');next.notes=values.get('memo').trim();next.item=values.get('title').trim()||next.data.kind;
