@@ -531,13 +531,19 @@
         </div>
         <div class="dashboard-grid">
           <div class="panel">
-            <div class="panel-heading"><div><h2>Our time together</h2><p>Set your relationship start date to activate the counter.</p></div><span style="font-size:23px">♡</span></div>
+            <div class="panel-heading"><div><h2>Our time together</h2><p>${totalDays===null ? 'No valid start date saved yet.' : 'Together since '+escapeHTML(formatDate(state.relationshipStartDate))}</p></div><span style="font-size:23px">♡</span></div>
             <div class="duration-grid">
               <div class="duration-box"><strong>${days}</strong><span>days</span></div>
               <div class="duration-box"><strong>${weeks}</strong><span>weeks</span></div>
               <div class="duration-box"><strong>${months}</strong><span>months</span></div>
             </div>
-            <div class="setting-row"><label for="relationshipStart">Relationship start date</label><input type="date" id="relationshipStart" value="${escapeHTML(state.relationshipStartDate)}"><button class="btn btn-small btn-soft" id="saveStartDate">Save date</button></div>
+            <div class="setting-row">
+              <label for="relationshipStart" style="width:100%">Relationship start date</label>
+              <input type="text" id="relationshipStart" autocomplete="off" placeholder="YYYY-MM-DD" aria-describedby="dateHint" style="width:145px" value="${escapeHTML(state.relationshipStartDate)}">
+              <button class="btn btn-small btn-primary" id="saveStartDate">Save date</button>
+              ${state.relationshipStartDate ? '<button class="btn btn-small btn-danger" id="clearDate">Clear date</button>' : ''}
+              <div id="dateHint" role="status" style="width:100%;font-size:12px;color:var(--muted)">${state.relationshipStartDate ? 'Current date: '+escapeHTML(state.relationshipStartDate) : 'Enter your start date in YYYY-MM-DD format.'}</div>
+            </div>
           </div>
           <div class="panel">
             <div class="panel-heading"><div><h2>Explore our collections</h2><p>Jump into any part of your shared space.</p></div></div>
@@ -554,16 +560,48 @@
         </div>
         <p class="footnote">${CLOUD_ENABLED ? 'Changes sync to both authorized accounts after saving. Export a backup whenever you like.' : 'Your entries are saved in this browser on this device. Use Export to keep a backup or move your data to another device.'}</p>
       `;
-      document.getElementById('saveStartDate').addEventListener('click', () => {
-        if (!canEdit()) return;
-        const value = document.getElementById('relationshipStart').value;
-        if (value && value > todayISO()) { showToast('Choose a start date that is not in the future.'); return; }
-        if (CLOUD_ENABLED && value === cloudBaseline.relationshipStartDate) {
-          verifyDate(value); return;
-        }
-        state.relationshipStartDate = value;
-        saveState(); renderDashboard(); showToast(CLOUD_ENABLED ? 'Syncing relationship start date…' : 'Relationship start date saved.');
+      const field=document.getElementById('relationshipStart');
+      const hint=document.getElementById('dateHint');
+      const saveButton=document.getElementById('saveStartDate');
+      function previewDate() {
+        const value=field.value.trim();
+        const error=dateIssue(value);
+        hint.textContent=error || (value===state.relationshipStartDate ? 'Current date: ' : 'Ready to save: ')+formatDate(value);
+        hint.style.color=error ? 'var(--red)' : 'var(--muted)';
+        field.setAttribute('aria-invalid',String(Boolean(error)));
+        return !error;
+      }
+      field.addEventListener('input',previewDate);
+      field.addEventListener('keydown',event=>{
+        if(event.key==='Enter') {event.preventDefault();saveButton.click();}
       });
+      async function submitDate(clear=false) {
+        if (!canEdit()) return;
+        if (!clear && !previewDate()) {field.focus();return;}
+        const value=clear ? '' : field.value.trim();
+        if (CLOUD_ENABLED && value===cloudBaseline.relationshipStartDate) {
+          if(value) await verifyDate(value);
+          return;
+        }
+        const previous=state.relationshipStartDate;
+        const generation=sessionGeneration;
+        field.closest('.setting-row').inert=true;
+        hint.textContent='Saving…';
+        state.relationshipStartDate=value;
+        const saved=await saveState();
+        if(generation!==sessionGeneration) return;
+        if(!saved && !CLOUD_ENABLED) state.relationshipStartDate=previous;
+        if(!currentCategoryId) {
+          renderDashboard();
+          if(!saved && !clear && state.relationshipStartDate===previous) {
+            document.getElementById('relationshipStart').value=value;
+            document.getElementById('dateHint').textContent='Save unconfirmed. Review the date before retrying.';
+          }
+        }
+      }
+      saveButton.onclick=()=>submitDate();
+      const clearButton=document.getElementById('clearDate');
+      if(clearButton) clearButton.onclick=()=>{if(confirm('Clear the start date for both partners?')) submitDate(true);};
       document.querySelectorAll('[data-quick-category]').forEach(button => button.addEventListener('click', () => {
         const category = getCategory(button.dataset.quickCategory);
         navigate('category', category.id, category.sections[0].id);
@@ -579,6 +617,13 @@
     }
     function emptyMini(message) { return `<div class="empty-state" style="padding:18px 12px;font-size:12px">${escapeHTML(message)}</div>`; }
     function sectionName(categoryId, sectionId) { return getSection(categoryId,sectionId)?.name || 'Collection'; }
+    function dateIssue(value) {
+      if (!value) return 'Enter your start date in YYYY-MM-DD format.';
+      const date=new Date(value+'T00:00:00Z');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(date.getTime()) ||
+          date.toISOString().slice(0,10)!==value || value.startsWith('0000-')) return 'Enter a valid date in YYYY-MM-DD format.';
+      return value>todayISO() ? 'Choose today or an earlier date.' : '';
+    }
     function durationDays(startDate) {
       if (!startDate) return null;
       const start = new Date(startDate + 'T00:00:00Z');
@@ -992,14 +1037,15 @@
       } finally { if(generation===sessionGeneration) reading=false; }
     }
     async function verifyDate(value) {
+      if(dateIssue(value)) {showToast(dateIssue(value));return;}
       const generation=sessionGeneration;
       pendingWrites++; paintCloudStatus();
       try {
         const row=await readRow();
         if(generation!==sessionGeneration) return;
         applyRow(row);
-        renderDashboard();
-        showToast(state.relationshipStartDate===value ? 'Already saved in Supabase · revision '+lastRevision : 'The date changed on another device. Loaded the latest date.');
+        if(!currentCategoryId) renderDashboard();
+        showToast(row.items.relationshipStartDate===value && state.relationshipStartDate===value ? 'Confirmed in Supabase: '+value+' · revision '+lastRevision : 'The date changed on another device. Loaded the latest date.');
       } catch(error) {
         if(generation===sessionGeneration) cloudError='Cannot verify date · '+(error.code || 'connection error');
       } finally {
@@ -1021,7 +1067,10 @@
               .eq('id',1).eq('revision',row.revision).select('*').abortSignal(signal).maybeSingle());
           if(generation!==sessionGeneration) return;
           if(error) throw error;
-          if(data) { applyRow(data); writeWarning=''; showToast('Saved to Supabase · revision '+lastRevision); return true; }
+          if(data) {
+            if (Object.hasOwn(changes,'relationshipStartDate') && (data.items.relationshipStartDate || '')!==changes.relationshipStartDate)
+              throw Error('The returned date did not match your selection.');
+            applyRow(data); writeWarning=''; showToast('Saved to Supabase · revision '+lastRevision); return true; }
         }
         throw Error('Conflict');
       } catch(e) {
