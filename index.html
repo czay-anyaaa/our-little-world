@@ -246,6 +246,22 @@
     .modal input,.modal select,.field input{min-width:0;max-width:100%}.modal-backdrop.open{grid-template-columns:minmax(0,1fr)}
     #photoView{max-width:94vw;max-height:94vh;border:0;border-radius:16px;padding:12px}#photoView::backdrop{background:#191225bf}#photoView img{display:block;max-width:86vw;max-height:78vh;margin-top:8px}
     @media(max-width:760px){.listrow{flex-wrap:wrap;align-items:flex-start;padding:12px}.actions{width:100%;justify-content:flex-end}.calgrid{gap:3px}.day{min-height:68px;padding:4px;border-radius:7px;font-size:12px}.day img,.week img{height:36px}.day span{font-size:10px;padding:1px}.week .day{min-height:100px}.dayhead h2{font-size:17px}.setting-row input{min-width:0}}
+    #historyButton{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));right:16px;z-index:25;border-radius:24px;color:#58416f;border-color:#ddd0ec;box-shadow:var(--shadow);padding:11px 16px}
+    main{padding-bottom:98px}.toast{bottom:82px}
+    #historyDialog{width:min(510px,94vw);max-height:88vh;max-height:88dvh;border:none;padding:22px;color:var(--ink);border-radius:22px;box-shadow:var(--shadow)}
+    #historyDialog[open]{display:flex;flex-direction:column;overflow:auto}
+    #historyDialog::backdrop{background:rgba(31,24,40,.46)}
+    #historyTitle{margin:2px 0 0;font:normal 28px Georgia,serif}
+    #historyCurrent:not(:empty){background:var(--lavender-pale);border-radius:14px;padding:0 12px;margin-bottom:16px}
+    #historyRows{overflow:auto;min-height:65px;max-height:40vh;overscroll-behavior:contain}
+    #historyDialog .historyItem{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:13px 0}
+    #historyRows .historyItem+.historyItem{border-top:1px solid var(--line)}
+    #historyDialog .dayhead{margin-bottom:7px}#historyCount{margin:0}
+    #historyDialog small{display:block;color:var(--muted);font-size:12px}
+    #historyFooter{border-top:1px solid var(--line);padding-top:10px}
+    #historyFooter p{font-size:12px;margin:7px 0;overflow-wrap:anywhere}
+    #historyAll{width:100%}#historyDialog button:disabled{opacity:.5;cursor:default}
+    @media(max-height:520px){#historyDialog[open]{display:block}#historyRows{max-height:none}}
 </style>
 </head>
 <body>
@@ -311,6 +327,21 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <button id="historyButton" class="btn hidden" aria-haspopup="dialog" aria-controls="historyDialog" title="Version history">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg>History
+  </button>
+  <dialog id="historyDialog" aria-labelledby="historyTitle">
+    <div class="modal-header"><div><div class="eyebrow">Our Little World</div><h2 id="historyTitle">Version history</h2></div>
+    <button class="close-btn" id="historyClose" aria-label="Close history">×</button></div>
+    <div id="historyCurrent"></div>
+    <div class="dayhead"><h3 id="historyCount">Previous versions</h3><button class="btn btn-small" id="historyReload">Refresh</button></div>
+    <div id="historyRows"></div>
+    <div id="historyFooter">
+      <p id="historyStatus" role="status"></p>
+      <button class="btn btn-primary" disabled id="historyAll">Download all previous versions</button>
+      <p class="muted">JSON includes tracker data and photo paths. Back up the photos separately. Downloads leave your live tracker unchanged.</p>
+    </div>
+  </dialog>
   <dialog id="photoView"><form method="dialog"><button class="btn btn-small">Close photo</button></form><img id="largePhoto" alt="Calendar photo"></dialog>
   <script>
     'use strict';
@@ -842,7 +873,7 @@
       if($('stars'))stars();
     }
     $('closeModal').onclick=$('cancelModal').onclick=closeModal;
-    document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('photoView').open)closeModal()});
+    document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('photoView').open&&!$('historyDialog').open)closeModal()});
     let selected=todayISO(),weekly=false,uploading=false;
     const iso=d=>d.toISOString().slice(0,10);
     const utc=s=>new Date(s+'T12:00:00Z');
@@ -1174,7 +1205,99 @@
         if(generation===sessionGeneration) { pendingWrites--; paintCloudStatus(); reloadShared(generation); }
       }
     }
+    // History is fetched only on demand. Discard private snapshot references on close.
+    let historyToken=0, historyIndex=[], currentBackup=null, historyWorking=false;
+    function resetHistory(){
+      historyToken++;historyIndex=[];currentBackup=null;historyWorking=false;
+      for(const id of ['historyCurrent','historyRows','historyStatus'])$(id).replaceChildren();
+      $('historyCount').textContent='Previous versions';
+      $('historyAll').textContent='Download all previous versions';
+      historyBusy(false);
+    }
+    function historyBusy(flag){
+      historyWorking=flag;
+      $('historyDialog').querySelectorAll('button:not(#historyClose)').forEach(b=>b.disabled=flag);
+      $('historyAll').disabled=flag||!historyIndex.length;
+    }
+    function historyRecord(row,current=false){
+      const card=document.createElement('div');card.className='historyItem';
+      const info=document.createElement('div'),name=document.createElement('strong'),detail=document.createElement('small');
+      name.textContent=(current?'Current · ':'')+'Revision '+row.revision;
+      const count=current?Object.keys(row.items).filter(k=>k.startsWith('entries/')).length:row.entry_count;
+      detail.textContent=(current?'':new Date(row.captured_at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})+' · ')+count+(count===1?' entry':' entries');
+      const button=document.createElement('button');
+      button.className='btn btn-small';button.textContent='Download';
+      button.setAttribute('aria-label','Download revision '+row.revision);
+      button.onclick=()=>current?downloadData([row],false):fetchVersions([row.revision],false);
+      info.append(name,detail);card.append(info,button);return card;
+    }
+    async function historyRPC(ids){
+      const {data,error}=await requestWithTimeout(signal=>cloud.rpc('world_versions',{requested:ids}).abortSignal(signal),30000);
+      if(error)throw error;
+      if(!Array.isArray(data))throw Error('Unexpected response');
+      return data;
+    }
+    function historyError(e){
+      $('historyStatus').textContent=['PGRST202','42883','42501'].includes(e.code)?
+        'History unavailable. Run version-history.sql in your existing Supabase project and refresh.':
+        'Could not fetch the requested history. Refresh and try again. '+(e.code||'');
+    }
+    async function loadHistory(){
+      if(!cloudUser||!cloudReady||!$('historyDialog').open)return;
+      resetHistory();const token=historyToken;
+      historyBusy(true);$('historyStatus').textContent='Reading saved versions…';
+      try{
+        const live=await readRow();
+        if(token!==historyToken)return;
+        currentBackup={id:1,revision:live.revision,items:live.items};
+        $('historyCurrent').append(historyRecord(currentBackup,true));
+        historyBusy(true);
+        const records=await historyRPC([]);
+        if(token!==historyToken)return;
+        historyIndex=records.filter(r=>r.revision<live.revision).sort((a,b)=>b.revision-a.revision).slice(0,100);
+        $('historyCount').textContent='Previous versions ('+historyIndex.length+')';
+        $('historyAll').textContent='Download all previous versions ('+historyIndex.length+')';
+        for(const r of historyIndex)$('historyRows').append(historyRecord(r));
+        $('historyStatus').textContent=historyIndex.length?'Newest first · Up to 100 prior saves.':'No earlier snapshots yet. Your next change will archive the current version.';
+      }catch(e){if(token===historyToken)historyError(e)}
+      finally{if(token===historyToken)historyBusy(false)}
+    }
+    function downloadData(rows,bulk){
+      const payload={app:'Our Little World',format:1,downloadedAt:new Date().toISOString(),versions:rows};
+      const url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));
+      const link=document.createElement('a');link.href=url;
+      link.download='our-world-'+(bulk?'history-'+rows[0].revision+'-to-'+rows[rows.length-1].revision:'revision-'+rows[0].revision)+'.json';
+      link.textContent='Save JSON again';link.className='btn btn-small';
+      $('historyStatus').replaceChildren('Backup ready. ',link);link.click();
+      setTimeout(()=>{URL.revokeObjectURL(url);link.remove()},120000);
+    }
+    async function fetchVersions(ids,bulk){
+      if(historyWorking||!ids.length||!cloudReady||!cloudUser)return;
+      const token=historyToken,rows=[];historyBusy(true);
+      try{
+        for(let i=0;i<ids.length;i+=5){
+          const batch=ids.slice(i,i+5);
+          $('historyStatus').textContent='Preparing '+(i+1)+'–'+(i+batch.length)+' of '+ids.length+'…';
+          const data=await historyRPC(batch);
+          if(token!==historyToken)return;
+          for(const revision of batch){
+            const row=data.find(r=>r.revision===revision);
+            if(!row||!row.items)throw Error('Snapshot expired');
+            rows.push({id:1,revision,captured_at:row.captured_at,items:row.items});
+          }
+        }
+        downloadData(rows,bulk);
+      }catch(e){if(token===historyToken)historyError(e)}
+      finally{if(token===historyToken)historyBusy(false)}
+    }
+    $('historyButton').onclick=()=>{if(!cloudReady||!cloudUser)return;$('historyDialog').showModal();loadHistory()};
+    $('historyClose').onclick=()=>$('historyDialog').close();
+    $('historyDialog').onclose=resetHistory;
+    $('historyReload').onclick=loadHistory;
+    $('historyAll').onclick=()=>fetchVersions(historyIndex.map(r=>r.revision),true);
     function loginScreen(show,message = '') {
+      $('historyButton').classList.toggle('hidden',show||!cloudReady||!cloudUser);
+      if(show){$('historyDialog').close();resetHistory()}
       document.getElementById('loginScreen').classList.toggle('hidden',!show);
       document.querySelector('.app-shell').classList.toggle('hidden',show);
       document.querySelector('.topbar').classList.toggle('hidden',show);
