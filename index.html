@@ -262,6 +262,21 @@
     #historyFooter p{font-size:12px;margin:7px 0;overflow-wrap:anywhere}
     #historyAll{width:100%}#historyDialog button:disabled{opacity:.5;cursor:default}
     @media(max-height:520px){#historyDialog[open]{display:block}#historyRows{max-height:none}}
+    .day.has-cover{position:relative;isolation:isolate;overflow:hidden;padding:0;border:0;background:#ded6e9}
+    .calgrid .day.has-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:inherit;pointer-events:none;color:transparent}
+    .day.has-cover b{position:absolute;top:6px;left:6px;color:#fcf8ff;background:rgba(45,30,67,.85);border-radius:9px;font:700 14px/1 system-ui;min-width:27px;height:27px;display:grid;place-items:center;padding:0 4px;font-variant-numeric:tabular-nums;text-decoration:none;box-shadow:0 1px 4px #25143526}
+    .day.has-cover.bright b{color:#392456;background:rgba(250,246,255,.89)}
+    .day.has-cover.today b{outline:2px solid #bc9de7}
+    .day.has-cover.selected{outline:2px solid #8061aa;outline-offset:1px}
+    .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(130px,100%),1fr));gap:12px;margin:12px 0}
+    .photo-choice{border-radius:13px;overflow:hidden;background:#faf9fc;border:1px solid var(--line);position:relative}
+    .photo-choice:has(input:checked){border-color:var(--lavender);box-shadow:0 0 0 1px var(--lavender);background:var(--lavender-pale)}
+    .photo-choice img,.zoom-image{width:100%;aspect-ratio:1;object-fit:cover;display:block;border:0;padding:0;background:#eee9f4}
+    .photo-choice label{cursor:pointer;display:flex;gap:6px;align-items:center;padding:10px 7px;color:#57406f;font-size:12px;font-weight:650;margin:0}
+    .photo-choice input[type=radio]{appearance:none;flex:none;cursor:pointer;border-radius:50%;padding:0;width:17px;height:17px;display:grid;place-items:center;border:1px solid #bba8d0}
+    .photo-choice input:checked{background:#745597;color:white}.photo-choice input:checked:after{content:'✓';font-size:12px;line-height:1}
+    .unpick{position:absolute;right:5px;top:5px;background:#352442db;color:white;border-radius:50%;width:28px;height:28px;border:0;font-size:18px}
+    @media(max-width:760px){.day.has-cover b{top:3px;left:3px;min-width:18px;height:18px;border-radius:6px;padding:0 3px;font-size:11px}.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -813,12 +828,13 @@
     }
     function closeModal(){
       if(busy||uploading)return;
+      releasePreviews();releasePreviews=()=>{};
       $('entryModal').classList.remove('open');$('entryForm').onsubmit=null;$('formFields').replaceChildren();
     }
     function newEntry(categoryId,sectionId){
       return {id:makeId(),categoryId,sectionId,createdAt:Date.now(),data:{},completed:false,completionDate:'',plannedDate:'',notes:''};
     }
-    async function commit(form,original,next){
+    async function commit(form,original,next,highlight=null){
       if(busy||!canEdit())return;
       const index=state.entries.findIndex(e=>e.id===next.id);
       if(original&&!sameValue(original,state.entries[index]))return showToast('This entry changed. Copy your draft and reopen it.');
@@ -828,6 +844,10 @@
       try{
         next.updatedAt=Date.now();
         if(original)state.entries[index]=next;else state.entries.push(next);
+        if(events(next)){
+          if(original)clearUnused(original.plannedDate);
+          if(highlight){state.covers??={};state.covers[next.plannedDate]=highlight}
+        }
         const ok=await saveState();
         if(session!==sessionGeneration)return;
         if(ok){
@@ -895,11 +915,58 @@
           const {data,error}=await record.request;
           if(session!==sessionGeneration||!image.isConnected)continue;
           if(error)throw error;
+          if(image.closest('.has-cover')){
+            image.crossOrigin='anonymous';image.onload=()=>dateContrast(image);
+            image.onerror=()=>{image.onerror=null;image.removeAttribute('crossorigin');image.src=data.signedUrl};
+          }
           image.src=data.signedUrl;
         }catch{media.delete(path);image.alt='Photo unavailable'}
       }
     }
-    function picture(e,cls=''){return e?.data?.photo?`<img class="${cls}" data-photo="${esc(e.data.photo)}" alt="${esc(e.item)}">`:''}
+    let releasePreviews=()=>{};
+    function pathsOf(e){
+      const d=e?.data||{};
+      return [...new Set([d.photo,...(Array.isArray(d.photos)?d.photos:[])].filter(p=>typeof p==='string'&&/^memories\/[a-zA-Z0-9-]+\.jpg$/.test(p)))];
+    }
+    function dayCover(date,entries){
+      const paths=entries.flatMap(pathsOf);
+      const picked=state.covers?.[date];
+      return paths.includes(picked)?picked:paths[0];
+    }
+    function clearUnused(date){
+      const path=state.covers?.[date];
+      if(path&&!state.entries.some(e=>eventDate(e)===date&&pathsOf(e).includes(path)))delete state.covers[date];
+    }
+    function imageTag(path,alt=''){return '<img data-photo="'+esc(path)+'" alt="'+esc(alt)+'">'}
+    function dateContrast(image){
+      const tile=image.closest('.has-cover');
+      if(!tile||!image.naturalWidth||!tile.clientWidth)return;
+      try{
+        const w=tile.clientWidth,h=tile.clientHeight;
+        const scale=Math.max(w/image.naturalWidth,h/image.naturalHeight);
+        const chip=tile.querySelector('b');
+        const canvas=document.createElement('canvas');canvas.width=canvas.height=8;
+        const ctx=canvas.getContext('2d');
+        ctx.drawImage(image,(image.naturalWidth-w/scale)/2+chip.offsetLeft/scale,
+          (image.naturalHeight-h/scale)/2+chip.offsetTop/scale,chip.offsetWidth/scale,chip.offsetHeight/scale,0,0,8,8);
+        const rgb=ctx.getImageData(0,0,8,8).data;
+        let sum=0;
+        for(let i=0;i<rgb.length;i+=4)sum+=.2126*rgb[i]+.7152*rgb[i+1]+.0722*rgb[i+2];
+        tile.classList.toggle('bright',sum/64>=145);
+      }catch{tile.classList.remove('bright')}
+    }
+    window.addEventListener('resize',()=>document.querySelectorAll('.has-cover img').forEach(dateContrast));
+    function gallery(e,cover){
+      const list=pathsOf(e);if(!list.length)return '';
+      return '<div class="photo-grid">'+list.map((p,i)=>`<div class="photo-choice"><button class="zoom-image" data-act="photo" aria-label="Enlarge photo ${i+1}">${imageTag(p,e.item)}</button><label><input type="radio" name="dayCover" value="${esc(p)}" ${p===cover?'checked':''}>${p===cover?'Highlighted':'Highlight'}</label></div>`).join('')+'</div>';
+    }
+    async function chooseCover(ev){
+      const date=selected,path=ev.target.value;
+      if(!canEdit()||!state.entries.some(e=>eventDate(e)===date&&pathsOf(e).includes(path)))return renderCalendar();
+      state.covers??={};state.covers[date]=path;
+      renderCalendar();await saveState();
+    }
+
     function renderCalendar(){
       const first=weekly?selected:selected.slice(0,8)+'01',start=shift(first,-((utc(first).getUTCDay()+6)%7));
       const heading=weekly?formatDate(start)+' – '+formatDate(shift(start,6)):utc(first).toLocaleString('en',{month:'long',year:'numeric',timeZone:'UTC'});
@@ -909,7 +976,7 @@
         if(!days.has(date))days.set(date,[]);
         days.get(date).push(e);
       }
-      const rows=days.get(selected)||[];
+      const rows=days.get(selected)||[],cover=dayCover(selected,rows);
       const size=weekly?7:shift(start,35).slice(0,7)===first.slice(0,7)?42:35;
       $('categoryView').innerHTML=`<div class="eyebrow">Our calendar</div><div class="dayhead"><h1>${esc(heading)}</h1>
        <div class="caltools"><button class="btn btn-small" id="prev" aria-label="Previous">‹</button><button class="btn btn-small" id="next" aria-label="Next">›</button>
@@ -917,13 +984,13 @@
        <input type="date" aria-label="Go to date" style="width:auto" id="jump" value="${selected}"></div></div>
        <div class="calgrid ${weekly?'week':''}">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(t=>'<div class="weekday">'+t+'</div>').join('')}
        ${Array.from({length:size},(_,i)=>{
-         const d=shift(start,i),items=days.get(d)||[],limit=weekly?6:2;
-         return `<button data-day="${d}" aria-label="${esc(formatDate(d))}, ${items.length} events" class="day ${d===selected?'selected':''} ${d===todayISO()?'today':''} ${!weekly&&d.slice(0,7)!==first.slice(0,7)?'outside':''}">
-         <b>${Number(d.slice(-2))}</b>${picture(items.find(e=>e.data?.photo))}${items.slice(0,limit).map(e=>`<span class="${e.data?.kind==='Video call'?'call':''}">${esc(e.item)}</span>`).join('')}${items.length>limit?'<small>+'+(items.length-limit)+'</small>':''}</button>`;
+         const d=shift(start,i),items=days.get(d)||[],limit=weekly?6:2,photo=dayCover(d,items);
+         return `<button data-day="${d}" aria-label="${esc(formatDate(d))}, ${items.length} events" class="day ${photo?'has-cover':''} ${d===selected?'selected':''} ${d===todayISO()?'today':''} ${!weekly&&d.slice(0,7)!==first.slice(0,7)?'outside':''}">
+         ${photo?imageTag(photo):''}<b>${Number(d.slice(-2))}</b>${photo?'':items.slice(0,limit).map(e=>`<span class="${e.data?.kind==='Video call'?'call':''}">${esc(e.item)}</span>`).join('')}${!photo&&items.length>limit?'<small>+'+(items.length-limit)+'</small>':''}</button>`;
        }).join('')}</div>
        <div class="dayhead"><h2>${esc(formatDate(selected))}</h2><button class="btn btn-primary" id="addEvent">＋ Add event</button></div>
        <div id="agenda">${rows.sort((a,b)=>(a.data?.time||'').localeCompare(b.data?.time||'')).map(e=>events(e)?
-        `<article class="listrow" data-row="${esc(e.id)}"><div class="grow"><small>${esc([e.data.kind,e.data.time].filter(Boolean).join(' · '))}</small><h3>${esc(e.item)}</h3><p>${esc(e.notes)}</p>${e.data.photo?`<button class="btn" data-act="photo" aria-label="Enlarge photo">${picture(e,'memory')}</button>`:''}</div><div class="actions"><button class="btn btn-small" data-act="edit">Edit</button><button class="btn btn-danger btn-small" data-act="delete">Delete</button></div></article>`:
+        `<article class="listrow" data-row="${esc(e.id)}"><div class="grow"><small>${esc([e.data.kind,e.data.time].filter(Boolean).join(' · '))}</small><h3>${esc(e.item)}</h3><p>${esc(e.notes)}</p>${gallery(e,cover)}</div><div class="actions"><button class="btn btn-small" data-act="edit">Edit</button><button class="btn btn-danger btn-small" data-act="delete">Delete</button></div></article>`:
         `<button class="quick-link" style="margin-top:10px;width:100%" data-plan="${esc(e.id)}">${esc(e.item)} · ${esc(getSection(e.categoryId,group(e)).name)} →</button>`).join('')||'<p class="muted">No events or plans on this day.</p>'}</div>`;
       $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
       function move(n){selected=weekly?shift(selected,n*7):moveMonth(selected,n);renderCalendar()}
@@ -932,6 +999,7 @@
       $('categoryView').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selected=b.dataset.day;renderCalendar()});
       $('addEvent').onclick=()=>eventForm(selected);
       bindRows($('agenda'));
+      $('agenda').querySelectorAll('input[name=dayCover]').forEach(f=>f.onchange=chooseCover);
       $('agenda').querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>openEntryModal(b.dataset.plan));
       $('agenda').querySelectorAll('[data-act=photo]').forEach(b=>b.onclick=()=>{
         if(!b.firstChild.src)return;
@@ -970,27 +1038,52 @@
       }finally{URL.revokeObjectURL(url)}
     }
     function eventForm(date,existing){
+      if(busy||uploading||!canEdit())return;
       const orig=existing?clone(existing):null;
+      const choices=pathsOf(orig).map(path=>({path}));
+      const current=dayCover(date,state.entries.filter(e=>eventDate(e)===date));
+      let picked=choices.find(x=>x.path===current),explicit=false;
+      releasePreviews=()=>{for(const c of choices)if(c.url)URL.revokeObjectURL(c.url)};
       const spec=[{...input('date','Date','date'),required:true},choice('kind','Event type',['Meet up','Video call','Phone call','Date night','Anniversary','Trip','Birthday','Other']),input('title','Title (optional)'),input('time','Time (optional)','time'),{...input('memo','Notes','textarea'),full:true}];
       const values={date,kind:orig?.data.kind||'Meet up',title:orig?.item,time:orig?.data.time,memo:orig?.notes};
       modal(orig?'Edit event':'New event','Calendar',spec.map(f=>buildField(f,values[f.key])).join('')+
-        `<div class="field full"><label for="photo">Photo (optional)</label><input id="photo" type="file" accept="image/*">${picture(orig,'memory')}${orig?.data.photo?'<label><input type="checkbox" id="removePhoto"> Remove from event</label>':''}<p id="photoStatus" style="overflow-wrap:anywhere;color:var(--red);margin:8px 0" role="status"></p></div>`,
+        `<div class="field full"><label for="photo">Photos (optional)</label><input id="photo" type="file" accept="image/*" multiple><div class="photo-grid" id="photoChoices"></div><p id="photoStatus" style="overflow-wrap:anywhere;color:var(--red);margin:8px 0" role="status"></p></div>`,
         'Save event',async form=>{
           const session=sessionGeneration,values=new FormData(form),next=orig?clone(orig):newEntry('calendar','events');
           next.plannedDate=values.get('date');next.data.kind=values.get('kind')||'Other';next.data.time=values.get('time');next.notes=values.get('memo').trim();next.item=values.get('title').trim()||next.data.kind;
-          if($('removePhoto')?.checked)delete next.data.photo;
-          const file=$('photo').files[0];
-          if(file){
-            uploading=true;form.inert=true;$('photoStatus').textContent='Uploading photo…';
-            try{next.data.photo=await uploadPhoto(file,session)}
-            catch(e){if(session===sessionGeneration)$('photoStatus').textContent=e.message;return}
-            finally{uploading=false;form.inert=false}
-          }
+          uploading=true;form.inert=true;
+          try{
+            for(const [i,c] of choices.entries()){
+              if(c.path)continue;
+              $('photoStatus').textContent='Uploading photo '+(i+1)+' of '+choices.length+'…';
+              c.path=await uploadPhoto(c.file,session);
+              if(session!==sessionGeneration)return;
+            }
+          }catch(e){if(session===sessionGeneration)$('photoStatus').textContent=e.message;return}
+          finally{uploading=false;form.inert=false}
+          delete next.data.photo;delete next.data.photos;
+          if(choices.length){next.data.photos=choices.map(c=>c.path);next.data.photo=choices[0].path}
           if(session!==sessionGeneration)return;
           $('photoStatus').textContent='';selected=next.plannedDate;
-          await commit(form,orig,next);
+          await commit(form,orig,next,explicit?picked?.path:null);
         });
-      photos();
+      function previews(){
+        $('photoChoices').innerHTML=choices.map((c,i)=>`<div class="photo-choice">${c.url?'<img alt="New photo" src="'+esc(c.url)+'">':imageTag(c.path,'Saved photo')}<button class="unpick" type="button" aria-label="Remove photo ${i+1}" data-remove="${i}">×</button><label><input name="eventCover" type="radio" value="${i}" ${picked===c?'checked':''}>Highlight</label></div>`).join('');
+        $('photoChoices').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{
+          const [c]=choices.splice(Number(b.dataset.remove),1);
+          if(c===picked){picked=null;explicit=false}
+          if(c.url)URL.revokeObjectURL(c.url);
+          previews();
+        });
+        $('photoChoices').querySelectorAll('input').forEach(f=>f.onchange=()=>{picked=choices[Number(f.value)];explicit=true});
+        photos();
+      }
+      $('photo').onchange=ev=>{
+        for(const file of ev.target.files)choices.push({file,url:URL.createObjectURL(file)});
+        if(!picked&&!current&&choices.length){picked=choices[0];explicit=true}
+        ev.target.value='';previews();
+      };
+      previews();
     }
     function safeUrl(value) {
       try { const url = new URL(value); return ['http:','https:'].includes(url.protocol) ? url.href : '#'; }
@@ -1002,6 +1095,7 @@
       const entry = state.entries.find(item => item.id === id);
       if (!entry || !confirm(`Delete “${entry.item}”? This removes it for both partners.`)) return;
       state.entries = state.entries.filter(item => item.id !== id);
+      if(events(entry))clearUnused(entry.plannedDate);
       saveState(); refreshView(); showToast(CLOUD_ENABLED ? 'Saving deletion…' : 'Entry deleted.');
     }
 
@@ -1044,6 +1138,9 @@
     }
     function patchFor(before,after) {
       const changes = {};
+      for(const d of new Set([...Object.keys(before.covers||{}),...Object.keys(after.covers||{})])){
+        if(before.covers?.[d]!==after.covers?.[d])changes['covers/'+d]=after.covers?.[d]||null;
+      }
       if (before.relationshipStartDate !== after.relationshipStartDate) changes.relationshipStartDate = after.relationshipStartDate;
       const old = new Map(before.entries.map(e => [e.id,e]));
       const next = new Map(after.entries.map(e => [e.id,e]));
@@ -1121,7 +1218,8 @@
         if(!validRecord(e) || key !== 'entries/'+e.id) throw Error('Invalid shared record');
         return e;
       });
-      return {entries,relationshipStartDate:row.items.relationshipStartDate || ''};
+      const covers=Object.fromEntries(Object.entries(row.items).filter(([k,v])=>/^covers\/\d{4}-\d{2}-\d{2}$/.test(k)&&typeof v==='string').map(([k,v])=>[k.slice(7),v]));
+      return {entries,covers,relationshipStartDate:row.items.relationshipStartDate || ''};
     }
     function mergeChanges(row,base,changes) {
       const items = {...row.items};
