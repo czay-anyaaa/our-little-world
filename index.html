@@ -98,7 +98,7 @@
     .hero-content { position: relative; z-index: 1; max-width: 680px; }
     .hero h1 { font-size: clamp(32px, 5vw, 47px); }
     .hero p { color: #655d70; margin-bottom: 0; }
-    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 18px 0 28px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 18px 0 28px; }
     .stat-card { padding: 18px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 5px 18px rgba(55,40,70,.035); }
     .stat-label { color: var(--muted); font-size: 12px; font-weight: 650; }
     .stat-value { font-family: Georgia,serif; font-size: 31px; margin: 7px 0 2px; color: #514365; line-height: 1.15; }
@@ -366,7 +366,7 @@
         ]
       },
       {
-        id: 'goals', name: 'Goals & Accomplishments', icon: '🏆', description: 'Celebrate milestones, set shared goals, and keep track of progress.', color: '#9279B4', pale: '#f2eef7',
+        id: 'goals', name: 'Goals & Accomplishments', icon: '🏆', description: 'Celebrate relationship milestones and count the days together.', color: '#9279B4', pale: '#f2eef7',
         sections: [
           { id: 'milestones', name: 'Relationship Milestones', fields: [{key:'milestoneType',label:'Milestone type',type:'select',options:['First date','Became official','First trip','First holiday','First celebration','First time doing something','Other']},{key:'eventDate',label:'Milestone date',type:'date'},{key:'who',label:'Related to',type:'select',options:['Me','Girlfriend','Both']}] },
           { id: 'dayCounter', name: 'Day Counter', fields: [{key:'targetDays',label:'Target number of days',type:'number',placeholder:'e.g. 100'},{key:'targetDate',label:'Target date',type:'date'},{key:'milestoneType',label:'Milestone',type:'select',options:['100 days','200 days','6 months','1 year','2 years','3 years','5 years','Custom']}] },
@@ -379,7 +379,7 @@
         ]
       },
       {
-        id: 'watchlist', name: 'Watchlist & Entertainment', icon: '🎬', description: 'Movies, shows, music, videos, and games to enjoy together.', color: '#A188C0', pale: '#f5f0fa',
+        id: 'watchlist', name: 'Watchlist & Entertainment', icon: '🎬', description: 'Movies, music, and games to enjoy together.', color: '#A188C0', pale: '#f5f0fa',
         sections: [
           { id: 'movies', name: 'Movies', fields: [{key:'genre',label:'Genre',type:'select',options:['Action','Adventure','Animation','Comedy','Crime','Documentary','Drama','Fantasy','Horror','Mystery','Romance','Sci-Fi','Thriller','Other']},{key:'platform',label:'Streaming / platform',type:'text'},{key:'runtime',label:'Runtime (minutes)',type:'number'}] },
           { id: 'tv', name: 'TV Shows', fields: [{key:'genre',label:'Genre',type:'select',options:['Action','Comedy','Crime','Documentary','Drama','Fantasy','Horror','Mystery','Reality','Romance','Sci-Fi','Thriller','Other']},{key:'platform',label:'Streaming / platform',type:'text'},{key:'seasons',label:'Number of seasons',type:'number'}] },
@@ -419,7 +419,9 @@
     const people=['Anya','Brian','Both'];
     const input=(key,label,type='text',options)=>({key,label,type,options});
     const choice=(key,label,options)=>input(key,label,'select',options);
-    const retired=new Set(['personalGoals','favourites','giftIdeas','mentioned','surprises','pastGifts']);
+    const retired=new Set(['personalGoals','favourites','giftIdeas','mentioned','surprises','pastGifts',
+      'cuisines','tv','anime','youtube','documentaries','monthlyGoals','todos','challenges',
+      'achievements','yearlyRecaps','seasonal','atHome','outdoor','bucketList','spontaneous','occasions']);
     const merged={reviews:'restaurants',foodToTry:'restaurants',cookingChallenges:'recipes'};
     const group=e=>merged[e.sectionId]||e.sectionId;
     const archived=e=>retired.has(e.sectionId);
@@ -439,11 +441,9 @@
         if(s.id==='recipes'){
           s.name='Recipes & Cooking Challenges';s.fields=[choice('kind','Type',['Recipe','Cooking challenge']),input('cuisine','Cuisine'),input('url','Recipe link','url')];
         }
-        if(s.id==='yearlyRecaps')s.fields=s.fields.filter(f=>f.key!=='favouriteMoment');
-        if(s.id==='cuisines')s.fields=s.fields.filter(f=>!['cuisine','dishesTried'].includes(f.key));
       }
       c.sections=c.sections.filter(s=>!retired.has(s.id)&&!merged[s.id]);
-      if(c.id==='gifts')c.description='Wishlists and special occasions for Anya and Brian.';
+      if(c.id==='gifts')c.description='A shared gift wishlist for Anya and Brian.';
     }
     const calendar={id:'calendar',name:'Calendar',icon:'▦',sections:[{id:'events',name:'Calendar'}]};
     function eventDate(e){return e.plannedDate||e.data?.eventDate||e.data?.dueDate||e.data?.targetDate||e.data?.startDate||e.data?.achievedDate||e.data?.visitDate||''}
@@ -603,13 +603,11 @@
       const reviews = entriesFor('food','reviews');
       const restaurantNames = new Set([...restaurants, ...reviews].filter(entry => done(entry)&&!['Dish','Drink'].includes(entry.data?.kind)).map(entry => entry.item.trim().toLowerCase()).filter(Boolean));
       const movies = sectionCount('watchlist','movies');
-      const shows = sectionCount('watchlist','tv');
       const games = sectionCount('watchlist','games');
       const giftCount = state.entries.filter(entry => entry.categoryId === 'gifts' && !archived(entry)).length;
-      const bucketDone = sectionCount('activities','bucketList');
       const incomplete = state.entries.filter(entry => !events(entry) && !archived(entry) && !done(entry)).length;
       const today = todayISO();
-      const upcoming = state.entries.filter(entry => ['calendar','activities'].includes(entry.categoryId) && !entry.completed && entry.plannedDate && entry.plannedDate >= today)
+      const upcoming = state.entries.filter(entry => !archived(entry) && ['calendar','activities'].includes(entry.categoryId) && !entry.completed && entry.plannedDate && entry.plannedDate >= today)
         .sort((a,b) => a.plannedDate.localeCompare(b.plannedDate)).slice(0,5);
       const recent = sortEntries(state.entries.filter(entry => !archived(entry)&&done(entry))).slice(0,4);
 
@@ -620,10 +618,8 @@
           ${statCard('Activities completed',activitiesDone,'across your activity lists','✦')}
           ${statCard('Restaurants visited',restaurantNames.size,'unique restaurants','🍓')}
           ${statCard('Movies watched',movies,'from your movie list','🎬')}
-          ${statCard('TV shows completed',shows,'from your TV list','▣')}
           ${statCard('Games played',games,'from your games list','♟')}
-          ${statCard('Gifts recorded',giftCount,'ideas and gifts saved','🎁')}
-          ${statCard('Bucket-list experiences',bucketDone,'completed together','🏆')}
+          ${statCard('Gifts recorded',giftCount,'on your wishlist','🎁')}
           ${statCard('Still on the list',incomplete,'incomplete entries','♡')}
         </div>
         <div class="dashboard-grid">
