@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#9279B4">
+  <title>Our Little World — Couple's Relationship Tracker</title>
+  <style>
+    :root {
+      --blue: #7F9DC0;
+      --lavender: #9279B4;
+      --wisteria: #A188C0;
+      --thistle: #C0ACDA;
+      --ink: #27242d;
+      --muted: #706b78;
+      --line: #e9e4ef;
+      --paper: #ffffff;
+      --canvas: #f7f5fa;
+      --blue-pale: #eef3f8;
+      --lavender-pale: #f2eef7;
+      --thistle-pale: #f7f3fa;
+      --green: #4f8068;
+      --green-pale: #edf5f0;
+      --red: #a64d59;
+      --red-pale: #fbf0f1;
+      --shadow: 0 12px 35px rgba(56, 41, 75, .08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--canvas); color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px; line-height: 1.5;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      height: 72px; padding: 0 28px; background: rgba(255,255,255,.92);
+      border-bottom: 1px solid var(--line); display: flex; align-items: center;
+      justify-content: space-between; gap: 18px; position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(14px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 220px; }
+    .brand-mark {
+      width: 40px; height: 40px; display: grid; place-items: center; border-radius: 14px;
+      color: #fff; font-size: 20px; background: linear-gradient(135deg, var(--blue), var(--lavender));
+      box-shadow: 0 6px 16px rgba(146,121,180,.25);
+    }
+    .brand-title { font-family: Georgia, "Times New Roman", serif; font-size: 21px; letter-spacing: -.4px; }
+    .brand-sub { color: var(--muted); font-size: 11px; margin-top: -2px; }
+    .top-actions { display: flex; align-items: center; gap: 9px; }
+    .save-state { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .btn {
+      border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 11px;
+      padding: 9px 13px; font-weight: 650; transition: .16s ease; display: inline-flex;
+      align-items: center; justify-content: center; gap: 7px; text-decoration: none;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 5px 13px rgba(43,32,55,.08); }
+    .btn-primary { background: var(--lavender); border-color: var(--lavender); color: #fff; }
+    .btn-primary:hover { background: #8065a7; }
+    .btn-soft { background: var(--lavender-pale); border-color: transparent; color: #604c7a; }
+    .btn-danger { color: var(--red); background: #fff; border-color: #f0dadd; }
+    .btn-small { padding: 6px 9px; font-size: 12px; border-radius: 9px; }
+    .app-shell { display: grid; grid-template-columns: 258px minmax(0, 1fr); min-height: calc(100vh - 72px); }
+    .sidebar {
+      background: #fff; border-right: 1px solid var(--line); padding: 24px 15px;
+      position: sticky; top: 72px; height: calc(100vh - 72px); overflow-y: auto;
+    }
+    .side-label { padding: 0 12px; color: #958d9e; font-size: 10px; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; margin: 5px 0 10px; }
+    .nav-btn {
+      width: 100%; border: 0; background: transparent; padding: 11px 12px; margin: 2px 0;
+      border-radius: 12px; display: flex; align-items: center; gap: 11px; color: #5d5765;
+      text-align: left; font-weight: 600; transition: .15s ease;
+    }
+    .nav-btn:hover { background: #f7f4fa; color: var(--ink); }
+    .nav-btn.active { background: var(--lavender-pale); color: #5e477b; }
+    .nav-icon { width: 25px; text-align: center; font-size: 17px; }
+    .sidebar-note { margin: 25px 8px 5px; background: linear-gradient(135deg, #eef3f8, #f5eff8); border-radius: 14px; padding: 15px; color: #625970; font-size: 12px; }
+    .sidebar-note strong { display: block; color: var(--ink); margin-bottom: 5px; }
+    main { min-width: 0; padding: 34px clamp(18px, 4vw, 54px) 60px; max-width: 1600px; width: 100%; margin: 0 auto; }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn .22s ease; }
+    @keyframes fadeIn { from { opacity: .45; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .eyebrow { color: var(--lavender); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 800; }
+    .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 25px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-size: clamp(29px, 4vw, 40px); letter-spacing: -.8px; margin: 4px 0 7px; }
+    h2 { font-size: 19px; letter-spacing: -.25px; margin-bottom: 5px; }
+    h3 { font-size: 14px; margin-bottom: 7px; }
+    .subheading { color: var(--muted); max-width: 700px; margin: 0; }
+    .hero {
+      position: relative; overflow: hidden; border-radius: 24px; padding: 32px;
+      background: linear-gradient(115deg, #eaf0f7 0%, #f0eaf6 60%, #f6f0fa 100%);
+      margin-bottom: 24px; min-height: 172px;
+    }
+    .hero:after { content: "♡"; position: absolute; right: 45px; top: 4px; color: rgba(146,121,180,.17); font-size: 150px; line-height: 1; font-family: Georgia,serif; transform: rotate(-12deg); }
+    .hero-content { position: relative; z-index: 1; max-width: 680px; }
+    .hero h1 { font-size: clamp(32px, 5vw, 47px); }
+    .hero p { color: #655d70; margin-bottom: 0; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 18px 0 28px; }
+    .stat-card { padding: 18px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 5px 18px rgba(55,40,70,.035); }
+    .stat-label { color: var(--muted); font-size: 12px; font-weight: 650; }
+    .stat-value { font-family: Georgia,serif; font-size: 31px; margin: 7px 0 2px; color: #514365; line-height: 1.15; }
+    .stat-foot { color: #948b9c; font-size: 11px; }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .9fr); gap: 17px; }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 21px; box-shadow: 0 5px 18px rgba(55,40,70,.035); min-width: 0; }
+    .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .panel-heading p { color: var(--muted); font-size: 12px; margin: 3px 0 0; }
+    .duration-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin: 17px 0; }
+    .duration-box { background: var(--lavender-pale); border-radius: 13px; padding: 14px; text-align: center; }
+    .duration-box strong { display: block; font-family: Georgia,serif; font-size: 29px; font-weight: 500; color: #5f4b78; }
+    .duration-box span { color: #766b80; font-size: 11px; }
+    .setting-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 14px; margin-top: 12px; }
+    .setting-row label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    input, select, textarea {
+      width: 100%; border: 1px solid #ded8e6; background: #fff; color: var(--ink);
+      border-radius: 10px; padding: 10px 11px; outline: none; transition: border .15s, box-shadow .15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--wisteria); box-shadow: 0 0 0 3px rgba(161,136,192,.15); }
+    input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--lavender); cursor: pointer; }
+    input[type="date"] { min-width: 145px; }
+    textarea { min-height: 84px; resize: vertical; }
+    .setting-row input { width: auto; }
+    .quick-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+    .quick-link { border: 1px solid var(--line); background: #fff; border-radius: 12px; text-align: left; padding: 12px; display: flex; align-items: center; gap: 9px; font-weight: 650; color: #554a62; }
+    .quick-link:hover { border-color: var(--thistle); background: var(--thistle-pale); }
+    .upcoming-list, .recent-list { display: grid; gap: 9px; }
+    .mini-entry { border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .mini-entry strong { display: block; font-size: 13px; }
+    .mini-entry small { color: var(--muted); font-size: 11px; }
+    .empty-state { padding: 34px 15px; text-align: center; color: var(--muted); border: 1px dashed #dcd4e5; border-radius: 15px; background: #fcfbfd; }
+    .empty-icon { font-size: 30px; margin-bottom: 8px; }
+    .category-top { padding: 25px; background: linear-gradient(120deg, var(--category-pale), #fff); border: 1px solid var(--line); border-radius: 21px; margin-bottom: 20px; }
+    .category-top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+    .category-top h1 { margin-top: 3px; }
+    .category-counter { min-width: 105px; text-align: right; color: #6e6578; }
+    .category-counter strong { display: block; font-family: Georgia,serif; font-size: 31px; font-weight: 500; color: #59496c; }
+    .subnav { display: flex; overflow-x: auto; gap: 8px; padding: 2px 0 14px; margin-bottom: 13px; scrollbar-width: thin; }
+    .subnav-btn { flex: 0 0 auto; border: 1px solid var(--line); background: #fff; color: #675e70; border-radius: 999px; padding: 9px 14px; font-size: 12px; font-weight: 700; }
+    .subnav-btn.active { background: var(--lavender); color: #fff; border-color: var(--lavender); }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 15px; margin: 8px 0 15px; }
+    .section-head p { color: var(--muted); font-size: 12px; margin: 2px 0 0; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .toolbar .search { flex: 1 1 210px; }
+    .toolbar select { width: auto; min-width: 130px; }
+    .entry-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px; }
+    .entry-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; min-width: 0; box-shadow: 0 4px 14px rgba(55,40,70,.025); }
+    .entry-card.is-complete { background: #fbfafc; }
+    .entry-card.is-complete .entry-title { color: #837b89; text-decoration: line-through; text-decoration-color: #b6a9c4; }
+    .entry-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .entry-title { font-size: 15px; font-weight: 750; overflow-wrap: anywhere; margin: 0 0 7px; }
+    .entry-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+    .pill { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 8px; font-size: 10px; font-weight: 750; background: var(--lavender-pale); color: #68547f; }
+    .pill.priority-high { background: #fbefef; color: #9b4b54; }
+    .pill.priority-medium { background: #f7f2e8; color: #8b6b30; }
+    .pill.priority-low { background: var(--blue-pale); color: #537291; }
+    .entry-details { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px 12px; margin: 8px 0 11px; }
+    .detail-item { min-width: 0; }
+    .detail-item span { display: block; color: #978e9d; text-transform: uppercase; letter-spacing: .6px; font-size: 9px; font-weight: 800; }
+    .detail-item strong { display: block; font-size: 11px; font-weight: 650; overflow-wrap: anywhere; }
+    .entry-notes { font-size: 12px; color: #6c6472; background: #faf8fc; border-radius: 9px; padding: 9px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 9px 0; }
+    .entry-controls { border-top: 1px solid #f0edf3; margin-top: 12px; padding-top: 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .complete-control { display: flex; align-items: center; gap: 7px; color: #62596b; font-size: 12px; font-weight: 700; }
+    .completion-date { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10px; }
+    .completion-date input { width: 135px; min-width: 0; padding: 6px 7px; font-size: 11px; }
+    .card-actions { display: flex; gap: 5px; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(33,25,41,.42); padding: 18px; overflow-y: auto; }
+    .modal-backdrop.open { display: grid; place-items: center; }
+    .modal { width: min(680px,100%); max-height: calc(100vh - 36px); overflow-y: auto; background: #fff; border-radius: 20px; padding: 23px; box-shadow: 0 25px 80px rgba(23,14,33,.25); }
+    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; margin-bottom: 18px; }
+    .modal-header h2 { font-family: Georgia,serif; font-size: 25px; font-weight: 500; }
+    .close-btn { border: 0; background: #f3f0f6; border-radius: 50%; width: 34px; height: 34px; font-size: 19px; color: #63596d; }
+    .form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px; }
+    .field { min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { display: block; font-size: 11px; font-weight: 750; color: #61586b; margin-bottom: 6px; }
+    .field .hint { display: block; color: #9b93a2; font-size: 10px; margin-top: 4px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--line); }
+    .toast { position: fixed; bottom: 22px; right: 22px; z-index: 80; background: #30283a; color: #fff; border-radius: 12px; padding: 12px 16px; box-shadow: var(--shadow); opacity: 0; transform: translateY(10px); pointer-events: none; transition: .2s; max-width: min(360px,calc(100vw - 44px)); }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .mobile-menu { display: none; }
+    .footnote { color: #938a9a; font-size: 11px; margin-top: 18px; }
+    .hidden { display: none !important; }
+    @media (max-width: 1100px) {
+      .stats-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .topbar { height: 64px; padding: 0 14px; }
+      .brand { min-width: 0; }
+      .brand-title { font-size: 18px; }
+      .brand-sub, .save-state, .top-actions .optional-action { display: none; }
+      .app-shell { display: block; min-height: calc(100vh - 64px); }
+      .sidebar { position: fixed; z-index: 30; top: 64px; bottom: 0; left: 0; width: 270px; height: auto; transform: translateX(-105%); transition: transform .2s ease; box-shadow: 10px 0 25px rgba(0,0,0,.08); }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu { display: inline-flex; }
+      main { padding: 23px 15px 45px; }
+      .page-heading { align-items: flex-start; flex-direction: column; }
+      .page-heading > .btn { align-self: stretch; }
+      .hero { padding: 24px; }
+      .hero:after { right: 8px; font-size: 110px; }
+      .stats-grid { gap: 9px; }
+      .stat-card { padding: 13px; }
+      .stat-value { font-size: 26px; }
+      .entry-grid { grid-template-columns: 1fr; }
+      .category-top { padding: 19px; }
+      .category-top-row { display: block; }
+      .category-counter { text-align: left; margin-top: 10px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .quick-links { grid-template-columns: 1fr; }
+    }
+
+    .sync-strip { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 24px; background:#f2eef7; border-bottom:1px solid var(--line); }
+    .sync-strip strong { color:#5e477b; }
+    .sync-strip small { color:var(--muted); }
+    .sync-strip [data-kind="error"] { color:var(--red); }
+    .login-screen { position:fixed; inset:0; z-index:60; background:var(--canvas); display:grid; place-items:center; padding:18px; overflow:auto; }
+    .login-card { width:min(420px,100%); padding:28px; }
+    .login-card h1 { font-size:32px; }
+    .login-card .field { margin:14px 0; }
+    .login-card .btn-primary { width:100%; }
+    #loginError { color:var(--red); font-size:12px; margin:12px 0; }
+    @media(max-width:760px) { .sync-strip { padding:10px 14px; } .brand-mark { display:none; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <button class="btn btn-small mobile-menu" id="menuToggle" aria-label="Open navigation">☰</button>
+      <div class="brand-mark">♡</div>
+      <div><div class="brand-title">Our Little World</div><div class="brand-sub">a shared place for our story</div></div>
+    </div>
+    <div class="top-actions">
+      <span class="save-state" id="saveState">Saved on this device</span>
+      <button class="btn btn-small optional-action" id="exportBtn" title="Download a backup">↓ Export</button>
+      <button class="btn btn-small optional-action" id="importBtn" title="Restore from a backup">↑ Import</button>
+      <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+    </div>
+  </header>
+
+  <div class="sync-strip">
+    <div><strong id="syncStatus">Local mode</strong> <small id="syncDetail">Supabase has not been configured.</small></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-small mobile-menu" id="mobileExport">Export</button><button class="btn btn-small mobile-menu" id="mobileImport">Import</button><button class="btn btn-small hidden" id="logoutBtn">Sign out</button></div>
+  </div>
+  <div class="login-screen hidden" id="loginScreen">
+    <section class="panel login-card">
+      <div class="brand-mark" style="display:grid">♡</div>
+      <h1>Our Little World</h1>
+      <p class="subheading">Sign in to your private shared space.</p>
+      <form id="loginForm">
+        <div class="field"><label for="loginEmail">Email</label><input type="email" id="loginEmail" autocomplete="username" required></div>
+        <div class="field"><label for="loginPassword">Password</label><input type="password" id="loginPassword" autocomplete="current-password" required></div>
+        <button class="btn btn-primary" type="submit" id="loginBtn" disabled>Sign in</button>
+      </form>
+      <p id="loginError" role="status" aria-live="polite">Connecting…</p>
+      <button class="btn btn-small hidden" id="logoutLoginBtn">Sign out and try another account</button>
+      <p class="footnote">Only the two accounts authorized in Supabase can access this space.</p>
+    </section>
+  </div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="side-label">Our space</div>
+      <button class="nav-btn active" data-view="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>
+      <div class="side-label" style="margin-top:22px">Collections</div>
+      <div id="categoryNav"></div>
+      <div class="sidebar-note"><strong>A little reminder</strong>Collect the small moments, make room for new experiences, and keep building your story together.</div>
+    </aside>
+
+    <main>
+      <section class="view active" id="dashboardView"></section>
+      <section class="view" id="categoryView"></section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="entryModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div><div class="eyebrow" id="modalEyebrow">New entry</div><h2 id="modalTitle">Add something to your list</h2><p class="subheading" id="modalSubtitle">Keep track of an idea or memory.</p></div>
+        <button class="close-btn" id="closeModal" aria-label="Close">×</button>
+      </div>
+      <form id="entryForm">
+        <div class="form-grid" id="formFields"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="cancelModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveEntryBtn">Save entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    // Paste your Supabase project URL and publishable key here.
+    const SUPABASE_URL = '';
+    const SUPABASE_KEY = '';
+    const CLOUD_ENABLED = Boolean(SUPABASE_URL || SUPABASE_KEY);
+    const STORAGE_KEY = 'ourLittleWorld.relationshipTracker.v1';
+    const CATEGORIES = [
+      {
+        id: 'activities', name: 'Activities & Experiences', icon: '✦', description: 'Ideas for dates, places to explore, and things to experience together.', color: '#7F9DC0', pale: '#eef3f8',
+        sections: [
+          { id: 'dateIdeas', name: 'Date Ideas', fields: [{key:'setting',label:'Setting',type:'select',options:['Indoor','Outdoor','Either']},{key:'location',label:'Location / venue',type:'text'},{key:'budget',label:'Estimated budget',type:'text',placeholder:'e.g. $40 per person'}] },
+          { id: 'places', name: 'Places to Visit', fields: [{key:'location',label:'Location / address',type:'text'},{key:'placeType',label:'Place type',type:'select',options:['City','Attraction','Park / Nature','Museum','Neighbourhood','Other' ]},{key:'budget',label:'Estimated budget',type:'text'}] },
+          { id: 'tryThings', name: 'Things to Try', fields: [{key:'setting',label:'Setting',type:'select',options:['Indoor','Outdoor','Either']},{key:'difficulty',label:'Difficulty',type:'select',options:['Easy','Moderate','Challenging']},{key:'budget',label:'Estimated budget',type:'text'}] },
+          { id: 'seasonal', name: 'Seasonal Activities', fields: [{key:'season',label:'Season',type:'select',options:['Spring','Summer','Autumn','Winter']},{key:'year',label:'Year',type:'number'},{key:'location',label:'Location',type:'text'}] },
+          { id: 'atHome', name: 'At-Home Activities', fields: [{key:'activityType',label:'Activity type',type:'select',options:['Cooking','Movie night','Games','Creative','Relaxing','Other']},{key:'budget',label:'Estimated budget',type:'text'}] },
+          { id: 'outdoor', name: 'Outdoor Adventures', fields: [{key:'activityType',label:'Activity type',type:'select',options:['Hiking','Cycling','Camping','Water','Sports','Walking','Other']},{key:'season',label:'Best season',type:'select',options:['Spring','Summer','Autumn','Winter','Any']},{key:'location',label:'Location',type:'text'}] },
+          { id: 'bucketList', name: 'Bucket List', fields: [{key:'location',label:'Where?',type:'text'},{key:'targetDate',label:'Target date',type:'date'},{key:'budget',label:'Estimated budget',type:'text'}] },
+          { id: 'spontaneous', name: 'Spontaneous Ideas', fields: [{key:'setting',label:'Setting',type:'select',options:['Indoor','Outdoor','Either']},{key:'timeNeeded',label:'Time needed',type:'select',options:['Under 1 hour','1–3 hours','Half day','Full day','Flexible']}] }
+        ]
+      },
+      {
+        id: 'goals', name: 'Goals & Accomplishments', icon: '🏆', description: 'Celebrate milestones, set shared goals, and keep track of progress.', color: '#9279B4', pale: '#f2eef7',
+        sections: [
+          { id: 'milestones', name: 'Relationship Milestones', fields: [{key:'milestoneType',label:'Milestone type',type:'select',options:['First date','Became official','First trip','First holiday','First celebration','First time doing something','Other']},{key:'eventDate',label:'Milestone date',type:'date'},{key:'who',label:'Related to',type:'select',options:['Me','Girlfriend','Both']}] },
+          { id: 'dayCounter', name: 'Day Counter', fields: [{key:'targetDays',label:'Target number of days',type:'number',placeholder:'e.g. 100'},{key:'targetDate',label:'Target date',type:'date'},{key:'milestoneType',label:'Milestone',type:'select',options:['100 days','200 days','6 months','1 year','2 years','3 years','5 years','Custom']}] },
+          { id: 'monthlyGoals', name: 'Monthly Goals', fields: [{key:'month',label:'Month',type:'month'},{key:'goalArea',label:'Goal area',type:'select',options:['Experiences','Communication','Health','Learning','Travel','Other']},{key:'targetDate',label:'Target date',type:'date'}] },
+          { id: 'todos', name: 'To-Do & Reminders', fields: [{key:'taskType',label:'Task type',type:'select',options:['Something to arrange','Shopping','Reservation / booking','Conversation','Promise / favour','Reminder','Other']},{key:'responsible',label:'Who is responsible?',type:'select',options:['Me','Girlfriend','Both']},{key:'dueDate',label:'Due date',type:'date'},{key:'recurrence',label:'Repeat',type:'select',options:['Does not repeat','Weekly','Monthly','Yearly']}] },
+          { id: 'challenges', name: 'Shared Challenges', fields: [{key:'startDate',label:'Start date',type:'date'},{key:'endDate',label:'End date',type:'date'},{key:'durationDays',label:'Duration (days)',type:'number'},{key:'who',label:'Participants',type:'select',options:['Me','Girlfriend','Both']}] },
+          { id: 'achievements', name: 'Achievements', fields: [{key:'achievedDate',label:'Achievement date',type:'date'},{key:'achievementType',label:'Achievement type',type:'select',options:['Relationship','Personal','Shared goal','Experience','Other']}] },
+          { id: 'personalGoals', name: 'Personal Goals', fields: [{key:'responsible',label:'For whom?',type:'select',options:['Me','Girlfriend','Both']},{key:'targetDate',label:'Target date',type:'date'},{key:'goalArea',label:'Goal area',type:'text'}] },
+          { id: 'yearlyRecaps', name: 'Yearly Recaps', fields: [{key:'year',label:'Year',type:'number'},{key:'highlight',label:'Best memory / highlight',type:'textarea'},{key:'favouriteMoment',label:'Favourite moment',type:'text'}] }
+        ]
+      },
+      {
+        id: 'watchlist', name: 'Watchlist & Entertainment', icon: '🎬', description: 'Movies, shows, music, videos, and games to enjoy together.', color: '#A188C0', pale: '#f5f0fa',
+        sections: [
+          { id: 'movies', name: 'Movies', fields: [{key:'genre',label:'Genre',type:'select',options:['Action','Adventure','Animation','Comedy','Crime','Documentary','Drama','Fantasy','Horror','Mystery','Romance','Sci-Fi','Thriller','Other']},{key:'platform',label:'Streaming / platform',type:'text'},{key:'runtime',label:'Runtime (minutes)',type:'number'}] },
+          { id: 'tv', name: 'TV Shows', fields: [{key:'genre',label:'Genre',type:'select',options:['Action','Comedy','Crime','Documentary','Drama','Fantasy','Horror','Mystery','Reality','Romance','Sci-Fi','Thriller','Other']},{key:'platform',label:'Streaming / platform',type:'text'},{key:'seasons',label:'Number of seasons',type:'number'}] },
+          { id: 'anime', name: 'Anime', fields: [{key:'genre',label:'Genre',type:'select',options:['Action','Adventure','Comedy','Drama','Fantasy','Romance','Sci-Fi','Slice of Life','Sports','Other']},{key:'platform',label:'Streaming / platform',type:'text'},{key:'episodes',label:'Episodes',type:'number'}] },
+          { id: 'youtube', name: 'YouTube', fields: [{key:'channel',label:'Channel / creator',type:'text'},{key:'url',label:'Video or channel URL',type:'url'},{key:'topic',label:'Topic',type:'text'}] },
+          { id: 'documentaries', name: 'Documentaries', fields: [{key:'topic',label:'Topic',type:'text'},{key:'platform',label:'Streaming / platform',type:'text'},{key:'genre',label:'Type',type:'select',options:['Nature','History','Science','Culture','Biography','True Crime','Other']}] },
+          { id: 'music', name: 'Music', fields: [{key:'musicType',label:'What is it?',type:'select',options:['Song','Album','Artist']},{key:'genre',label:'Genre',type:'text'},{key:'platform',label:'Platform / link',type:'text'}] },
+          { id: 'games', name: 'Games', fields: [{key:'gameType',label:'Game type',type:'select',options:['Video Game','Board Game']},{key:'platform',label:'Platform',type:'text'},{key:'players',label:'Players',type:'text'}] }
+        ]
+      },
+      {
+        id: 'food', name: 'Food & Restaurants', icon: '🍓', description: 'Restaurants to visit, dishes to try, and recipes to make together.', color: '#7F9DC0', pale: '#eef3f8',
+        sections: [
+          { id: 'restaurants', name: 'Restaurants', fields: [{key:'cuisine',label:'Cuisine',type:'select',options:['Japanese','Korean','Chinese','Italian','Mexican','Thai','Indian','French','American','Canadian','Other']},{key:'location',label:'Location / address',type:'text'},{key:'priceRange',label:'Price range',type:'select',options:['$','$$','$$$','$$$$']}] },
+          { id: 'reviews', name: 'Restaurant Reviews', fields: [{key:'cuisine',label:'Cuisine',type:'text'},{key:'location',label:'Location',type:'text'},{key:'visitDate',label:'Visit date',type:'date'},{key:'cost',label:'Total cost',type:'text'}] },
+          { id: 'foodToTry', name: 'Food to Try', fields: [{key:'cuisine',label:'Cuisine',type:'select',options:['Japanese','Korean','Chinese','Italian','Mexican','Thai','Indian','French','American','Other']},{key:'foodType',label:'Food type',type:'select',options:['Main dish','Dessert','Snack','Drink','Ingredient','Other']},{key:'whereToFind',label:'Where to try it',type:'text'}] },
+          { id: 'recipes', name: 'Recipes', fields: [{key:'cuisine',label:'Cuisine',type:'select',options:['Japanese','Korean','Chinese','Italian','Mexican','Thai','Indian','French','Other']},{key:'difficulty',label:'Difficulty',type:'select',options:['Easy','Medium','Hard']},{key:'prepTime',label:'Preparation time (minutes)',type:'number'},{key:'url',label:'Recipe URL',type:'url'}] },
+          { id: 'favourites', name: 'Favourite Foods', fields: [{key:'cuisine',label:'Cuisine',type:'text'},{key:'favouriteOf',label:'Favourite of',type:'select',options:['Me','Girlfriend','Both']},{key:'whereFrom',label:'Best place to get it',type:'text'}] },
+          { id: 'cuisines', name: 'Cuisine Tracker', fields: [{key:'country',label:'Country / region',type:'text'},{key:'cuisine',label:'Cuisine',type:'text'},{key:'dishesTried',label:'Dishes tried',type:'text'}] },
+          { id: 'cookingChallenges', name: 'Cooking Challenges', fields: [{key:'cuisine',label:'Cuisine',type:'select',options:['Japanese','Korean','Chinese','Italian','Mexican','Thai','Indian','French','Other']},{key:'difficulty',label:'Difficulty',type:'select',options:['Easy','Medium','Hard']},{key:'targetDate',label:'Cooking date',type:'date'}] }
+        ]
+      },
+      {
+        id: 'gifts', name: 'Gifts & Surprises', icon: '🎁', description: 'Save gift ideas, little hints, surprises, and thoughtful occasions.', color: '#9279B4', pale: '#f2eef7',
+        sections: [
+          { id: 'giftWishlist', name: 'Gift Wishlist', fields: [{key:'recipient',label:'Recipient',type:'select',options:['Me','Girlfriend','Both']},{key:'occasion',label:'Occasion',type:'select',options:['Birthday','Anniversary','Christmas',"Valentine's Day",'Just Because','Other']},{key:'budget',label:'Estimated price',type:'text'},{key:'url',label:'Product link',type:'url'}] },
+          { id: 'giftIdeas', name: 'Gift Ideas', fields: [{key:'recipient',label:'Recipient',type:'select',options:['Me','Girlfriend','Both']},{key:'occasion',label:'Occasion',type:'select',options:['Birthday','Anniversary','Christmas',"Valentine's Day",'Just Because','Other']},{key:'budget',label:'Estimated price',type:'text'},{key:'url',label:'Product link',type:'url'}] },
+          { id: 'mentioned', name: 'Things Mentioned', fields: [{key:'recipient',label:'For whom?',type:'select',options:['Me','Girlfriend']},{key:'mentionedDate',label:'Mentioned on',type:'date'},{key:'occasion',label:'Possible occasion',type:'text'},{key:'budget',label:'Estimated price',type:'text'}] },
+          { id: 'surprises', name: 'Surprise Ideas', fields: [{key:'recipient',label:'Recipient',type:'select',options:['Me','Girlfriend','Both']},{key:'occasion',label:'Occasion',type:'select',options:['Birthday','Anniversary','Christmas',"Valentine's Day",'Just Because','Other']},{key:'targetDate',label:'Ideal date',type:'date'},{key:'budget',label:'Budget',type:'text'}] },
+          { id: 'occasions', name: 'Special Occasions', fields: [{key:'recipient',label:'Who is it for?',type:'select',options:['Me','Girlfriend','Both']},{key:'occasion',label:'Occasion',type:'select',options:['Birthday','Anniversary','Christmas',"Valentine's Day",'Graduation','Holiday','Other']},{key:'eventDate',label:'Date',type:'date'},{key:'budget',label:'Budget',type:'text'}] },
+          { id: 'pastGifts', name: 'Past Gifts', fields: [{key:'recipient',label:'Recipient',type:'select',options:['Me','Girlfriend','Both']},{key:'occasion',label:'Occasion',type:'text'},{key:'purchaseDate',label:'Given / received date',type:'date'},{key:'price',label:'Actual price',type:'text'}] }
+        ]
+      }
+    ];
+
+    const COMMON_FIELDS = [
+      { key: 'item', label: 'Name / item', type: 'text', required: true, full: true, placeholder: 'What would you like to remember?' },
+      { key: 'priority', label: 'Priority', type: 'select', options: ['High','Medium','Low'], default: 'Medium' },
+      { key: 'suggestedBy', label: 'Who suggested it?', type: 'select', options: ['Me','Girlfriend','Both'], default: 'Both' },
+      { key: 'plannedDate', label: 'Planned / target date', type: 'date' },
+      { key: 'notes', label: 'Notes', type: 'textarea', full: true, placeholder: 'Details, links to remember, or anything else...' },
+      { key: 'rating', label: 'Rating (1–5)', type: 'select', options: ['','1','2','3','4','5'], default: '' }
+    ];
+
+    let state = CLOUD_ENABLED ? emptyState() : loadState();
+    let cloud = null, cloudUser = null, cloudReady = false, cloudConnected = false;
+    let cloudBaseline = emptyState(), pendingWrites = 0, cloudError = '';
+    let sessionGeneration = 0;
+    let editingSnapshot = null;
+    function emptyState() { return {relationshipStartDate:'', entries:[]}; }
+    function clone(value) { return JSON.parse(JSON.stringify(value)); }
+    let currentCategoryId = null;
+    let currentSectionId = null;
+    let editingId = null;
+    let toastTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { relationshipStartDate: '', entries: [] };
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.entries)) return { relationshipStartDate: '', entries: [] };
+        return { relationshipStartDate: parsed.relationshipStartDate || '', entries: parsed.entries };
+      } catch (error) {
+        console.warn('Could not load saved data:', error);
+        return { relationshipStartDate: '', entries: [] };
+      }
+    }
+
+    function saveState(message = 'Saved on this device') {
+      if (CLOUD_ENABLED) { saveCloud(); return; }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        document.getElementById('saveState').textContent = message;
+      } catch (error) {
+        document.getElementById('saveState').textContent = 'Save failed';
+        showToast('Could not save. Your browser storage may be full or unavailable.');
+      }
+    }
+
+    function todayISO() {
+      const now = new Date();
+      const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function makeId() {
+      return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    }
+
+    function formatDate(value) {
+      if (!value) return '—';
+      const date = new Date(value + 'T12:00:00');
+      if (Number.isNaN(date.getTime())) return String(value);
+      return date.toLocaleDateString(undefined, {year:'numeric',month:'short',day:'numeric'});
+    }
+
+    function getCategory(id) { return CATEGORIES.find(category => category.id === id); }
+    function getSection(categoryId, sectionId) {
+      const category = getCategory(categoryId);
+      return category ? category.sections.find(section => section.id === sectionId) : null;
+    }
+    function entriesFor(categoryId, sectionId) {
+      return state.entries.filter(entry => entry.categoryId === categoryId && entry.sectionId === sectionId);
+    }
+    function allSectionEntries(categoryId, sectionId) { return entriesFor(categoryId, sectionId); }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function navigate(view, categoryId = null, sectionId = null) {
+      currentCategoryId = categoryId;
+      currentSectionId = sectionId;
+      document.querySelectorAll('.view').forEach(element => element.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(element => element.classList.remove('active'));
+      if (view === 'dashboard') {
+        document.getElementById('dashboardView').classList.add('active');
+        document.querySelector('[data-view="dashboard"]').classList.add('active');
+        renderDashboard();
+      } else {
+        document.getElementById('categoryView').classList.add('active');
+        const nav = document.querySelector(`[data-category="${categoryId}"]`);
+        if (nav) nav.classList.add('active');
+        renderCategory();
+      }
+      document.getElementById('sidebar').classList.remove('open');
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function renderNavigation() {
+      const nav = document.getElementById('categoryNav');
+      nav.innerHTML = CATEGORIES.map(category => `
+        <button class="nav-btn" data-category="${category.id}"><span class="nav-icon">${category.icon}</span>${escapeHTML(category.name)}</button>
+      `).join('');
+      nav.querySelectorAll('[data-category]').forEach(button => {
+        button.addEventListener('click', () => {
+          const category = getCategory(button.dataset.category);
+          navigate('category', category.id, category.sections[0].id);
+        });
+      });
+      document.querySelector('[data-view="dashboard"]').addEventListener('click', () => navigate('dashboard'));
+    }
+
+    function countCompleted(categoryId, sectionId) {
+      return entriesFor(categoryId, sectionId).filter(entry => entry.completed).length;
+    }
+
+    function sortEntries(entries) {
+      return [...entries].sort((a,b) => {
+        if (Boolean(a.completed) !== Boolean(b.completed)) return a.completed ? 1 : -1;
+        if (!a.completed) return (a.createdAt || 0) - (b.createdAt || 0);
+        const dateCompare = String(b.completionDate || '').localeCompare(String(a.completionDate || ''));
+        return dateCompare || (a.createdAt || 0) - (b.createdAt || 0);
+      });
+    }
+
+    function renderDashboard() {
+      const totalDays = durationDays(state.relationshipStartDate);
+      const weeks = totalDays === null ? '—' : Math.floor(totalDays / 7).toLocaleString();
+      const months = totalDays === null ? '—' : completedMonths(state.relationshipStartDate).toLocaleString();
+      const days = totalDays === null ? '—' : totalDays.toLocaleString();
+      const sectionCount = (categoryId, sectionId) => countCompleted(categoryId, sectionId);
+      const activitySections = getCategory('activities').sections;
+      const activitiesDone = activitySections.reduce((sum, section) => sum + sectionCount('activities', section.id), 0);
+      const restaurants = entriesFor('food','restaurants');
+      const reviews = entriesFor('food','reviews');
+      const restaurantNames = new Set([...restaurants, ...reviews].filter(entry => entry.completed || entry.sectionId === 'reviews' && entry.data?.visitDate).map(entry => entry.item.trim().toLowerCase()).filter(Boolean));
+      const movies = sectionCount('watchlist','movies');
+      const shows = sectionCount('watchlist','tv');
+      const games = sectionCount('watchlist','games');
+      const giftCount = state.entries.filter(entry => entry.categoryId === 'gifts').length;
+      const bucketDone = sectionCount('activities','bucketList');
+      const incomplete = state.entries.filter(entry => !entry.completed).length;
+      const today = todayISO();
+      const upcoming = state.entries.filter(entry => entry.categoryId === 'activities' && !entry.completed && entry.plannedDate && entry.plannedDate >= today)
+        .sort((a,b) => a.plannedDate.localeCompare(b.plannedDate)).slice(0,5);
+      const recent = sortEntries(state.entries.filter(entry => entry.completed)).slice(0,4);
+
+      document.getElementById('dashboardView').innerHTML = `
+        <div class="hero"><div class="hero-content"><div class="eyebrow">A collection of us</div><h1>Our little world.</h1><p>A place for the plans we're making, the things we're trying, and the moments we want to remember.</p></div></div>
+        <div class="page-heading"><div><div class="eyebrow">Your shared dashboard</div><h2>At a glance</h2><p class="subheading">A living snapshot of what you've planned and experienced together.</p></div></div>
+        <div class="stats-grid">
+          ${statCard('Activities completed',activitiesDone,'across your activity lists','✦')}
+          ${statCard('Restaurants visited',restaurantNames.size,'unique restaurants','🍓')}
+          ${statCard('Movies watched',movies,'from your movie list','🎬')}
+          ${statCard('TV shows completed',shows,'from your TV list','▣')}
+          ${statCard('Games played',games,'from your games list','♟')}
+          ${statCard('Gifts recorded',giftCount,'ideas and gifts saved','🎁')}
+          ${statCard('Bucket-list experiences',bucketDone,'completed together','🏆')}
+          ${statCard('Still on the list',incomplete,'incomplete entries','♡')}
+        </div>
+        <div class="dashboard-grid">
+          <div class="panel">
+            <div class="panel-heading"><div><h2>Our time together</h2><p>Set your relationship start date to activate the counter.</p></div><span style="font-size:23px">♡</span></div>
+            <div class="duration-grid">
+              <div class="duration-box"><strong>${days}</strong><span>days</span></div>
+              <div class="duration-box"><strong>${weeks}</strong><span>weeks</span></div>
+              <div class="duration-box"><strong>${months}</strong><span>months</span></div>
+            </div>
+            <div class="setting-row"><label for="relationshipStart">Relationship start date</label><input type="date" id="relationshipStart" value="${escapeHTML(state.relationshipStartDate)}"><button class="btn btn-small btn-soft" id="saveStartDate">Save date</button></div>
+          </div>
+          <div class="panel">
+            <div class="panel-heading"><div><h2>Explore our collections</h2><p>Jump into any part of your shared space.</p></div></div>
+            <div class="quick-links">${CATEGORIES.map(category => `<button class="quick-link" data-quick-category="${category.id}"><span>${category.icon}</span>${escapeHTML(category.name)} <span style="margin-left:auto">→</span></button>`).join('')}</div>
+          </div>
+          <div class="panel">
+            <div class="panel-heading"><div><h2>Coming up</h2><p>Planned activities with a date coming up.</p></div><span>📅</span></div>
+            <div class="upcoming-list">${upcoming.length ? upcoming.map(entry => `<div class="mini-entry"><div><strong>${escapeHTML(entry.item)}</strong><small>${escapeHTML(sectionName(entry.categoryId,entry.sectionId))} · ${escapeHTML(formatDate(entry.plannedDate))}</small></div><button class="btn btn-small" data-open-entry="${escapeHTML(entry.id)}">View</button></div>`).join('') : emptyMini('No upcoming activities yet. Add a planned date to an activity and it will appear here.')}</div>
+          </div>
+          <div class="panel">
+            <div class="panel-heading"><div><h2>Recently completed</h2><p>A few things you've checked off.</p></div><span>✧</span></div>
+            <div class="recent-list">${recent.length ? recent.map(entry => `<div class="mini-entry"><div><strong>${escapeHTML(entry.item)}</strong><small>${escapeHTML(sectionName(entry.categoryId,entry.sectionId))} · ${escapeHTML(formatDate(entry.completionDate))}</small></div><span class="pill">Done</span></div>`).join('') : emptyMini('Your completed memories will show up here.')}</div>
+          </div>
+        </div>
+        <p class="footnote">${CLOUD_ENABLED ? 'Changes sync to both authorized accounts after saving. Export a backup whenever you like.' : 'Your entries are saved in this browser on this device. Use Export to keep a backup or move your data to another device.'}</p>
+      `;
+      document.getElementById('saveStartDate').addEventListener('click', () => {
+        if (!canEdit()) return;
+        const value = document.getElementById('relationshipStart').value;
+        if (value && value > todayISO()) { showToast('Choose a start date that is not in the future.'); return; }
+        state.relationshipStartDate = value;
+        saveState(); renderDashboard(); showToast(CLOUD_ENABLED ? 'Syncing relationship start date…' : 'Relationship start date saved.');
+      });
+      document.querySelectorAll('[data-quick-category]').forEach(button => button.addEventListener('click', () => {
+        const category = getCategory(button.dataset.quickCategory);
+        navigate('category', category.id, category.sections[0].id);
+      }));
+      document.querySelectorAll('[data-open-entry]').forEach(button => button.addEventListener('click', () => {
+        const entry = state.entries.find(item => item.id === button.dataset.openEntry);
+        if (entry) { navigate('category', entry.categoryId, entry.sectionId); setTimeout(() => openEntryModal(entry.id), 0); }
+      }));
+    }
+
+    function statCard(label, value, foot, icon) {
+      return `<div class="stat-card"><div style="display:flex;justify-content:space-between;gap:8px"><span class="stat-label">${escapeHTML(label)}</span><span>${icon}</span></div><div class="stat-value">${Number(value).toLocaleString()}</div><div class="stat-foot">${escapeHTML(foot)}</div></div>`;
+    }
+    function emptyMini(message) { return `<div class="empty-state" style="padding:18px 12px;font-size:12px">${escapeHTML(message)}</div>`; }
+    function sectionName(categoryId, sectionId) { return getSection(categoryId,sectionId)?.name || 'Collection'; }
+    function durationDays(startDate) {
+      if (!startDate) return null;
+      const start = new Date(startDate + 'T00:00:00');
+      const today = new Date(todayISO() + 'T00:00:00');
+      if (Number.isNaN(start.getTime()) || start > today) return null;
+      return Math.floor((today - start) / 86400000) + 1;
+    }
+    function completedMonths(startDate) {
+      const start = new Date(startDate + 'T00:00:00');
+      const today = new Date(todayISO() + 'T00:00:00');
+      let months = (today.getFullYear() - start.getFullYear()) * 12 + today.getMonth() - start.getMonth();
+      if (today.getDate() < start.getDate()) months--;
+      return Math.max(0, months);
+    }
+
+    function renderCategory() {
+      const category = getCategory(currentCategoryId);
+      if (!category) return navigate('dashboard');
+      const section = getSection(category.id,currentSectionId) || category.sections[0];
+      currentSectionId = section.id;
+      const allCategoryEntries = state.entries.filter(entry => entry.categoryId === category.id);
+      const completed = allCategoryEntries.filter(entry => entry.completed).length;
+      const total = allCategoryEntries.length;
+      const sectionEntries = sortEntries(entriesFor(category.id,section.id));
+      document.getElementById('categoryView').innerHTML = `
+        <div class="category-top" style="--category-pale:${category.pale}">
+          <div class="category-top-row"><div><div class="eyebrow">Our collections</div><h1>${category.icon} ${escapeHTML(category.name)}</h1><p class="subheading">${escapeHTML(category.description)}</p></div><div class="category-counter"><strong>${completed}/${total}</strong><span style="font-size:11px">completed in this collection</span></div></div>
+        </div>
+        <div class="subnav" role="tablist" aria-label="${escapeHTML(category.name)} sections">${category.sections.map(item => `<button class="subnav-btn ${item.id === section.id ? 'active' : ''}" data-section="${item.id}" role="tab" aria-selected="${item.id === section.id}">${escapeHTML(item.name)} <span style="opacity:.7">${entriesFor(category.id,item.id).length || ''}</span></button>`).join('')}</div>
+        <div class="section-head"><div><h2>${escapeHTML(section.name)}</h2><p>${sectionDescription(section.id)}</p></div><button class="btn btn-primary" id="addEntryButton">＋ Add entry</button></div>
+        <div class="toolbar">
+          <input class="search" id="entrySearch" type="search" placeholder="Search this list..." aria-label="Search this list">
+          <select id="statusFilter" aria-label="Filter by status"><option value="all">All status</option><option value="open">Incomplete</option><option value="done">Completed</option></select>
+          <select id="priorityFilter" aria-label="Filter by priority"><option value="all">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select>
+        </div>
+        <div class="entry-grid" id="entryGrid"></div>
+        <p class="footnote">Entries stay here until you delete them. Incomplete items sort oldest-first; completed items sort newest completion first.</p>
+      `;
+      document.querySelectorAll('[data-section]').forEach(button => button.addEventListener('click', () => {
+        currentSectionId = button.dataset.section; renderCategory();
+      }));
+      document.getElementById('addEntryButton').addEventListener('click', () => openEntryModal());
+      ['entrySearch','statusFilter','priorityFilter'].forEach(id => document.getElementById(id).addEventListener(id === 'entrySearch' ? 'input' : 'change', renderEntryCards));
+      renderEntryCards();
+    }
+
+    function sectionDescription(sectionId) {
+      const descriptions = {
+        dateIdeas:'Date-night ideas, from casual outings to special plans.', places:'Places and destinations you would like to explore.', tryThings:'New experiences, skills, and activities to try.', seasonal:'Ideas tied to a season or time of year.', atHome:'Simple activities and cozy plans at home.', outdoor:'Outdoor plans and adventures.', bucketList:'Bigger experiences you want to complete together.', spontaneous:'Quick ideas for when you want to do something on a whim.',
+        milestones:'Important firsts and moments in your relationship.', dayCounter:'Personal day-count targets and relationship milestones.', monthlyGoals:'Small shared goals for each month.', challenges:'Challenges you want to complete together.', achievements:'Things you have accomplished and want to celebrate.', personalGoals:'Individual goals you are supporting each other with.', yearlyRecaps:'A place to collect highlights from each year.',
+        movies:'Films you want to watch or have watched.', tv:'Series you want to start or finish.', anime:'Anime watchlist and viewing progress.', youtube:'Videos and channels to come back to.', documentaries:'Documentaries and topics to explore.', music:'Songs, albums, and artists to listen to together.', games:'Video games and board games to play.',
+        restaurants:'Places you want to eat at. Mark one complete after visiting.', reviews:'A record of restaurants you have tried and what you thought.', foodToTry:'Dishes, snacks, desserts, and drinks to try.', recipes:'Recipes you want to cook together.', favourites:'Foods that are favourites for one or both of you.', cuisines:'Cuisine types and regions you have explored.', cookingChallenges:'Cooking projects and challenges to take on.',
+        giftWishlist:'Things one or both of you would love to receive.', giftIdeas:'Gift possibilities for upcoming occasions.', mentioned:'Little hints and things one of you has mentioned liking.', surprises:'Surprises and thoughtful gestures to plan.', occasions:'Birthdays, anniversaries, holidays, and other dates.', pastGifts:'A history of gifts you have exchanged.'
+      };
+      return descriptions[sectionId] || 'Keep track of the things you want to remember.';
+    }
+
+    function renderEntryCards() {
+      const category = getCategory(currentCategoryId);
+      const section = getSection(currentCategoryId,currentSectionId);
+      if (!category || !section) return;
+      const search = (document.getElementById('entrySearch')?.value || '').trim().toLowerCase();
+      const status = document.getElementById('statusFilter')?.value || 'all';
+      const priority = document.getElementById('priorityFilter')?.value || 'all';
+      let entries = sortEntries(entriesFor(category.id,section.id));
+      entries = entries.filter(entry => {
+        const searchText = [entry.item,entry.notes,entry.priority,entry.suggestedBy,...Object.values(entry.data || {})].join(' ').toLowerCase();
+        return (!search || searchText.includes(search)) && (status === 'all' || (status === 'open' && !entry.completed) || (status === 'done' && entry.completed)) && (priority === 'all' || entry.priority === priority);
+      });
+      const grid = document.getElementById('entryGrid');
+      if (!entries.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">♡</div><h3>${search || status !== 'all' || priority !== 'all' ? 'No matching entries' : 'Nothing here just yet'}</h3><p>${search || status !== 'all' || priority !== 'all' ? 'Try changing your search or filters.' : 'Add your first idea and start filling this collection.'}</p>${!search && status === 'all' && priority === 'all' ? '<button class="btn btn-primary" id="emptyAddButton">＋ Add first entry</button>' : ''}</div>`;
+        document.getElementById('emptyAddButton')?.addEventListener('click', () => openEntryModal());
+        return;
+      }
+      grid.innerHTML = entries.map(entry => entryCardHTML(entry,section)).join('');
+      grid.querySelectorAll('[data-complete]').forEach(input => input.addEventListener('change', () => toggleComplete(input.dataset.complete,input.checked)));
+      grid.querySelectorAll('[data-completion-date]').forEach(input => input.addEventListener('change', () => setCompletionDate(input.dataset.completionDate,input.value)));
+      grid.querySelectorAll('[data-edit]').forEach(button => button.addEventListener('click', () => openEntryModal(button.dataset.edit)));
+      grid.querySelectorAll('[data-delete]').forEach(button => button.addEventListener('click', () => deleteEntry(button.dataset.delete)));
+    }
+
+    function entryCardHTML(entry,section) {
+      const details = (section.fields || []).filter(field => entry.data && entry.data[field.key] !== undefined && entry.data[field.key] !== '').map(field => {
+        let value = entry.data[field.key];
+        if (field.type === 'date' || field.type === 'month') value = formatDate(value.length === 7 ? value + '-01' : value);
+        if (field.type === 'url') return `<div class="detail-item"><span>${escapeHTML(field.label)}</span><strong><a href="${escapeHTML(safeUrl(value))}" target="_blank" rel="noopener noreferrer">Open link ↗</a></strong></div>`;
+        return `<div class="detail-item"><span>${escapeHTML(field.label)}</span><strong>${escapeHTML(value)}</strong></div>`;
+      }).join('');
+      const priorityClass = 'priority-' + (['High','Medium','Low'].includes(entry.priority) ? entry.priority.toLowerCase() : 'medium');
+      return `<article class="entry-card ${entry.completed ? 'is-complete' : ''}">
+        <div class="entry-top"><div style="min-width:0"><h3 class="entry-title">${escapeHTML(entry.item)}</h3><div class="entry-meta"><span class="pill ${priorityClass}">${escapeHTML(entry.priority || 'Medium')} priority</span><span class="pill">${escapeHTML(entry.suggestedBy || 'Both')}</span>${entry.plannedDate ? `<span class="pill">Planned ${escapeHTML(formatDate(entry.plannedDate))}</span>` : ''}</div></div><span style="color:#b5a8c4;font-size:19px">${entry.completed ? '✓' : '♡'}</span></div>
+        ${details ? `<div class="entry-details">${details}</div>` : ''}
+        ${entry.notes ? `<div class="entry-notes">${escapeHTML(entry.notes)}</div>` : ''}
+        ${entry.rating ? `<div style="font-size:12px;color:#9479aa;margin-top:5px">${'★'.repeat(Math.max(0,Math.min(5,Math.floor(Number(entry.rating)||0))))}${'☆'.repeat(5-Math.max(0,Math.min(5,Math.floor(Number(entry.rating)||0))))}</div>` : ''}
+        <div class="entry-controls"><label class="complete-control"><input type="checkbox" data-complete="${escapeHTML(entry.id)}" ${entry.completed ? 'checked' : ''}> Completed</label>
+          <label class="completion-date">Date <input type="date" data-completion-date="${escapeHTML(entry.id)}" value="${escapeHTML(entry.completionDate || '')}" ${entry.completed ? '' : 'disabled'} title="Completion date (editable)"></label>
+          <div class="card-actions"><button class="btn btn-small" data-edit="${escapeHTML(entry.id)}">Edit</button><button class="btn btn-small btn-danger" data-delete="${escapeHTML(entry.id)}">Delete</button></div>
+        </div>
+      </article>`;
+    }
+
+    function safeUrl(value) {
+      try { const url = new URL(value); return ['http:','https:'].includes(url.protocol) ? url.href : '#'; }
+      catch { return '#'; }
+    }
+
+    function toggleComplete(id, checked) {
+      if (!canEdit()) { renderCategory(); return; }
+      const entry = state.entries.find(item => item.id === id);
+      if (!entry) return;
+      entry.completed = checked;
+      entry.completionDate = checked ? (entry.completionDate || todayISO()) : '';
+      saveState(); renderCategory(); showToast(checked ? 'Marked as completed.' : 'Moved back to your incomplete list.');
+    }
+
+    function setCompletionDate(id, value) {
+      if (!canEdit()) { renderCategory(); return; }
+      const entry = state.entries.find(item => item.id === id);
+      if (!entry) return;
+      if (!entry.completed && value) {
+        entry.completed = true;
+        entry.completionDate = value;
+      } else if (entry.completed) {
+        entry.completionDate = value;
+      }
+      saveState(); renderCategory(); showToast('Completion date updated.');
+    }
+
+    function deleteEntry(id) {
+      if (!canEdit()) return;
+      const entry = state.entries.find(item => item.id === id);
+      if (!entry || !confirm(`Delete “${entry.item}”? This cannot be undone unless you have an exported backup.`)) return;
+      state.entries = state.entries.filter(item => item.id !== id);
+      saveState(); renderCategory(); showToast('Entry deleted.');
+    }
+
+    function buildField(field, value) {
+      const id = 'field-' + field.key;
+      const required = field.required ? 'required' : '';
+      const full = field.full ? 'full' : '';
+      let control = '';
+      if (field.type === 'select') {
+        const options = (field.options || []).map(option => `<option value="${escapeHTML(option)}" ${String(value ?? field.default ?? '') === option ? 'selected' : ''}>${escapeHTML(option || 'Select...')}</option>`).join('');
+        control = `<select id="${id}" name="${field.key}" ${required}>${field.options?.[0] === '' ? '' : '<option value="">Select...</option>'}${options}</select>`;
+      } else if (field.type === 'textarea') {
+        control = `<textarea id="${id}" name="${field.key}" placeholder="${escapeHTML(field.placeholder || '')}" ${required}>${escapeHTML(value ?? '')}</textarea>`;
+      } else {
+        const inputType = ['text','number','date','month','url'].includes(field.type) ? field.type : 'text';
+        control = `<input id="${id}" name="${field.key}" type="${inputType}" value="${escapeHTML(value ?? '')}" placeholder="${escapeHTML(field.placeholder || '')}" ${required} ${field.type === 'number' ? 'min="0" step="1"' : ''}>`;
+      }
+      return `<div class="field ${full}"><label for="${id}">${escapeHTML(field.label)}${field.required ? ' *' : ''}</label>${control}</div>`;
+    }
+
+    function openEntryModal(entryId = null) {
+      const category = getCategory(currentCategoryId);
+      const section = getSection(currentCategoryId,currentSectionId);
+      if (!category || !section) return;
+      if (!canEdit()) return;
+      editingId = entryId;
+      const entry = entryId ? state.entries.find(item => item.id === entryId) : null;
+      if (entryId && !entry) { showToast('This entry was deleted.'); return; }
+      editingSnapshot = entry ? clone(entry) : null;
+      document.getElementById('modalEyebrow').textContent = entry ? 'Edit entry' : 'New entry · ' + section.name;
+      document.getElementById('modalTitle').textContent = entry ? 'Update your entry' : 'Add to ' + section.name;
+      document.getElementById('modalSubtitle').textContent = 'Keep the details that will help you remember or plan it.';
+      const fields = [...COMMON_FIELDS, ...(section.fields || [])];
+      document.getElementById('formFields').innerHTML = fields.map(field => buildField(field, field.key === 'item' ? entry?.item : field.key === 'notes' || field.key === 'rating' || field.key === 'priority' || field.key === 'suggestedBy' || field.key === 'plannedDate' ? (entry?.[field.key] ?? field.default ?? '') : (entry?.data?.[field.key] ?? field.default ?? ''))).join('');
+      document.getElementById('saveEntryBtn').textContent = entry ? 'Save changes' : 'Save entry';
+      document.getElementById('entryModal').classList.add('open');
+      document.getElementById('field-item').focus();
+    }
+
+    function closeModal() {
+      document.getElementById('entryModal').classList.remove('open');
+      document.getElementById('entryForm').reset();
+      editingId = null;
+      editingSnapshot = null;
+    }
+
+    document.getElementById('entryForm').addEventListener('submit', event => {
+      event.preventDefault();
+      if (!canEdit()) return;
+      const category = getCategory(currentCategoryId);
+      const section = getSection(currentCategoryId,currentSectionId);
+      if (!category || !section) return;
+      const formData = new FormData(event.currentTarget);
+      const value = key => String(formData.get(key) ?? '').trim();
+      const item = value('item');
+      if (!item) { showToast('Please enter a name for this item.'); return; }
+      const data = {};
+      (section.fields || []).forEach(field => { data[field.key] = value(field.key); });
+      const existing = editingId ? state.entries.find(entry => entry.id === editingId) : null;
+      if (editingId && (!existing || JSON.stringify(existing) !== JSON.stringify(editingSnapshot))) {
+        showToast('Your partner changed this entry. Copy any draft text, then reopen the entry to see the latest version.');
+        return;
+      }
+      if (existing) {
+        existing.item = item;
+        existing.priority = value('priority') || 'Medium';
+        existing.suggestedBy = value('suggestedBy') || 'Both';
+        existing.plannedDate = value('plannedDate');
+        existing.notes = value('notes');
+        existing.rating = value('rating');
+        existing.data = data;
+        existing.updatedAt = Date.now();
+      } else {
+        state.entries.push({
+          id: makeId(), categoryId: category.id, sectionId: section.id, item,
+          priority: value('priority') || 'Medium', suggestedBy: value('suggestedBy') || 'Both',
+          plannedDate: value('plannedDate'), completed: false, completionDate: '',
+          notes: value('notes'), rating: value('rating'), data,
+          createdAt: Date.now(), updatedAt: Date.now()
+        });
+      }
+      saveState(); closeModal(); renderCategory(); showToast(CLOUD_ENABLED ? 'Syncing entry…' : (existing ? 'Changes saved.' : 'Entry added.'));
+    });
+
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    document.getElementById('cancelModal').addEventListener('click', closeModal);
+    document.getElementById('entryModal').addEventListener('click', event => { if (event.target.id === 'entryModal') closeModal(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
+
+    function exportData() {
+      const payload = { app: 'Our Little World', version: 1, exportedAt: new Date().toISOString(), relationshipStartDate: state.relationshipStartDate, entries: state.entries };
+      const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url; anchor.download = 'our-little-world-backup-' + todayISO() + '.json';
+      document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+      showToast('Backup downloaded. Keep it somewhere safe.');
+    }
+
+    async function importData(file) {
+      if (!file || !canEdit()) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || !Array.isArray(parsed.entries)) throw new Error('This file does not look like a valid tracker backup.');
+        const validEntries = parsed.entries.filter(entry => entry && typeof entry.id === 'string' && getCategory(entry.categoryId) && getSection(entry.categoryId,entry.sectionId) && typeof entry.item === 'string');
+        if (validEntries.length !== parsed.entries.length) throw new Error('The backup contains unknown or invalid records. No data was imported.');
+        if (validEntries.some(entry => !validRecord(entry)) || new Set(validEntries.map(e => e.id)).size !== validEntries.length) throw new Error('Backup has invalid or duplicate entry IDs or fields.');
+        if (!confirm(`Import ${validEntries.length} entries? This will replace the current ${CLOUD_ENABLED ? 'shared entries for both partners' : 'local entries in this browser'}.`)) return;
+        if (!canEdit()) return;
+        state = { relationshipStartDate: parsed.relationshipStartDate || '', entries: validEntries };
+        saveState();
+        navigate('dashboard');
+        showToast(CLOUD_ENABLED ? 'Syncing imported backup…' : 'Backup imported successfully.');
+      } catch (error) {
+        showToast(error.message || 'Could not read that backup file.');
+      }
+      document.getElementById('importFile').value = '';
+    }
+
+    document.getElementById('exportBtn').addEventListener('click', exportData);
+    document.getElementById('mobileExport').addEventListener('click', exportData);
+    document.getElementById('mobileImport').addEventListener('click', () => document.getElementById('importFile').click());
+    document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+    document.getElementById('importFile').addEventListener('change', event => importData(event.target.files[0]));
+    document.getElementById('menuToggle').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+    window.addEventListener('storage', event => {
+      if (!CLOUD_ENABLED && event.key === STORAGE_KEY) { state = loadState(); refreshView(); }
+    });
+
+    // Realtime sync: separate entry keys prevent unrelated edits overwriting each other.
+    function validRecord(entry) {
+      return entry && typeof entry.id === 'string' && /^[A-Za-z0-9_-]{1,150}$/.test(entry.id)
+        && !!getSection(entry.categoryId,entry.sectionId) && typeof entry.item === 'string'
+        && (entry.data == null || (typeof entry.data === 'object' && !Array.isArray(entry.data)))
+        && (entry.rating == null || ['', '1','2','3','4','5'].includes(String(entry.rating)));
+    }
+    function patchFor(before,after) {
+      const changes = {};
+      if (before.relationshipStartDate !== after.relationshipStartDate) changes.relationshipStartDate = after.relationshipStartDate;
+      const old = new Map(before.entries.map(e => [e.id,e]));
+      const next = new Map(after.entries.map(e => [e.id,e]));
+      for (const [id,e] of next) {
+        if (!old.has(id)) changes['entries/'+id] = e;
+        else if (JSON.stringify(old.get(id)) !== JSON.stringify(e)) changes['entries/'+id] = e;
+      }
+      for (const id of old.keys()) if (!next.has(id)) changes['entries/'+id] = null;
+      return changes;
+    }
+    function refreshView() {
+      if (currentCategoryId) {
+        const ids = ['entrySearch','statusFilter','priorityFilter'];
+        const saved = ids.map(id => document.getElementById(id)?.value);
+        const focus = document.activeElement?.id;
+        const oldSearch = document.getElementById('entrySearch');
+        const selection = focus === 'entrySearch' ? [oldSearch?.selectionStart,oldSearch?.selectionEnd] : null;
+        renderCategory();
+        ids.forEach((id,i) => { if(saved[i] != null) document.getElementById(id).value = saved[i]; });
+        renderEntryCards();
+        if (ids.includes(focus)) {
+          const target = document.getElementById(focus); target.focus();
+          if(selection && selection[0] != null) target.setSelectionRange(...selection);
+        }
+      } else {
+        const date = document.getElementById('relationshipStart');
+        const draft = date && date.value !== date.defaultValue ? date.value : null;
+        renderDashboard();
+        if (draft !== null) document.getElementById('relationshipStart').value = draft;
+      }
+    }
+    function canEdit() {
+      if (!CLOUD_ENABLED) return true;
+      if (pendingWrites) { showToast('Please wait for the previous save.'); return false; }
+      if (cloudUser && cloudReady && navigator.onLine && !cloudError) return true;
+      showToast('Not connected to the shared space. Please reconnect before making changes.');
+      return false;
+    }
+    function paintCloudStatus() {
+      const status = document.getElementById('syncStatus');
+      const detail = document.getElementById('syncDetail');
+      const ready = !!cloudUser && cloudReady;
+      let label = 'Connecting…', description = 'Connecting to your private shared space.';
+      if (cloudError) { label = 'Sync error'; description = cloudError; }
+      else if (!cloudUser) { label = 'Sign in required'; description = 'Use one of your authorized accounts.'; }
+      else if (pendingWrites) { label = navigator.onLine ? 'Syncing…' : 'Offline · changes pending'; description = 'Keep this page open until your changes are synced.'; }
+      else if (ready && cloudConnected) { label = '● Live sync'; description = 'Shared changes are saved in the cloud.'; }
+      else if (ready && navigator.onLine) { label = 'Periodic sync'; description = 'Checking for updates every 15 seconds.'; }
+      else if (ready) { label = 'Offline'; description = 'Reconnect to make changes.'; }
+      status.textContent = label; detail.textContent = description;
+      status.dataset.kind = cloudError ? 'error' : '';
+      document.getElementById('saveState').textContent = label;
+    }
+    let channel, poll, lastRevision = -1, reading = false;
+    function unpack(row) {
+      const entries = Object.entries(row.items).filter(([k])=>k.startsWith('entries/')).map(([key,e])=>{
+        if(!validRecord(e) || key !== 'entries/'+e.id) throw Error('Invalid shared record');
+        return e;
+      });
+      return {entries,relationshipStartDate:row.items.relationshipStartDate || ''};
+    }
+    function mergeChanges(row,base,changes) {
+      const items = {...row.items};
+      const expected = patchFor(emptyState(),base);
+      for(const [key,value] of Object.entries(changes)) {
+        const current = items[key] ?? null;
+        const previous = expected[key] ?? null;
+        if(JSON.stringify(current)!==JSON.stringify(previous) && JSON.stringify(current)!==JSON.stringify(value))
+          throw Error('Conflict');
+        if(value===null || value==='') delete items[key]; else items[key]=value;
+      }
+      return items;
+    }
+    function applyRow(row) {
+      if(row.revision < lastRevision) return;
+      const next = unpack(row);
+      lastRevision=row.revision; state=next; cloudBaseline=clone(next);
+      cloudReady=true; cloudError=''; refreshView(); loginScreen(false); paintCloudStatus();
+    }
+    async function readRow() {
+      const {data,error}=await cloud.from('our_world').select('*').eq('id',1).single();
+      if(error) throw error;
+      return data;
+    }
+    async function reloadShared(generation) {
+      if(generation!==sessionGeneration || pendingWrites || reading || !cloudUser) return;
+      reading=true;
+      try {
+        const row=await readRow();
+        if(generation===sessionGeneration && !pendingWrites) applyRow(row);
+      } catch(e) {
+        if(generation!==sessionGeneration) return;
+        cloudError='Cannot read shared data. Check connection, setup and account access.';
+        if(!cloudReady || e.code==='PGRST116' || e.code==='42501') {
+          closeModal(); cloudReady=false; state=emptyState(); navigate('dashboard');
+          loginScreen(true,cloudError);
+        }
+        paintCloudStatus();
+      } finally { if(generation===sessionGeneration) reading=false; }
+    }
+    async function saveCloud() {
+      const generation=sessionGeneration, base=cloudBaseline;
+      const changes=patchFor(base,state);
+      if(!Object.keys(changes).length) return;
+      pendingWrites++; paintCloudStatus();
+      try {
+        for(let n=0;n<5;n++) {
+          const row=await readRow();
+          if(generation!==sessionGeneration) return;
+          const items=mergeChanges(row,base,changes);
+          const {data,error}=await cloud.from('our_world').update({items,revision:row.revision+1})
+            .eq('id',1).eq('revision',row.revision).select('*').maybeSingle();
+          if(generation!==sessionGeneration) return;
+          if(error) throw error;
+          if(data) { applyRow(data); showToast('Saved to your shared space.'); return; }
+        }
+        throw Error('Conflict');
+      } catch(e) {
+        if(generation!==sessionGeneration) return;
+        state=clone(base); refreshView();
+        alert(e.message==='Conflict' ? 'The same record changed. Your edit was not saved. Review the latest version and try again.' : 'Save could not be confirmed. Check the shared record after reconnecting.');
+      } finally {
+        if(generation===sessionGeneration) { pendingWrites--; paintCloudStatus(); reloadShared(generation); }
+      }
+    }
+    function loginScreen(show,message = '') {
+      document.getElementById('loginScreen').classList.toggle('hidden',!show);
+      document.querySelector('.app-shell').classList.toggle('hidden',show);
+      document.querySelector('.topbar').classList.toggle('hidden',show);
+      document.querySelector('.sync-strip').classList.toggle('hidden',show);
+      document.getElementById('loginError').textContent = message;
+      document.getElementById('logoutLoginBtn').classList.toggle('hidden',!cloudUser);
+      document.getElementById('logoutBtn').classList.toggle('hidden',!cloudUser);
+    }
+    function connect(user) {
+      if(user && user.id===cloudUser?.id) return;
+      const generation=++sessionGeneration;
+      clearInterval(poll);
+      if(channel) cloud.removeChannel(channel);
+      channel=null; cloudUser=user; cloudReady=false; cloudConnected=false;
+      reading=false; pendingWrites=0; lastRevision=-1; cloudError='';
+      cloudBaseline=emptyState(); state=emptyState(); closeModal();
+      document.getElementById('formFields').replaceChildren();
+      document.getElementById('categoryView').replaceChildren();
+      navigate('dashboard'); loginScreen(true,user?'Checking access…':'');
+      document.getElementById('loginForm').classList.toggle('hidden',!!user);
+      if(!user) return;
+      const load=()=>reloadShared(generation);
+      channel=cloud.channel('our-world-'+generation)
+        .on('postgres_changes',{event:'UPDATE',schema:'public',table:'our_world'},({new:row})=>{
+          if(generation===sessionGeneration && !pendingWrites && row.items) applyRow(row);
+        }).subscribe(status=>{
+          if(generation!==sessionGeneration) return;
+          cloudConnected=status==='SUBSCRIBED'; paintCloudStatus(); if(cloudConnected) load();
+        });
+      load(); poll=setInterval(load,15000);
+    }
+    async function startCloud() {
+      loginScreen(true,'Connecting to Supabase…');
+      try {
+        if(!SUPABASE_URL || !SUPABASE_KEY || SUPABASE_KEY.startsWith('sb_secret_')) throw Error();
+        const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+        cloud=createClient(SUPABASE_URL,SUPABASE_KEY);
+        const button=document.getElementById('loginBtn');
+        button.disabled=false;
+        document.getElementById('loginForm').onsubmit=async ev=>{
+          ev.preventDefault(); button.disabled=true;
+          const password=document.getElementById('loginPassword');
+          try {
+            const {error}=await cloud.auth.signInWithPassword({email:document.getElementById('loginEmail').value.trim(),password:password.value});
+            if(error) throw error;
+          } catch { document.getElementById('loginError').textContent='Sign-in failed. Check your email and password.'; }
+          finally { password.value=''; button.disabled=false; }
+        };
+        const logout=async()=>{
+          if(pendingWrites) return showToast('Wait for your changes to save.');
+          const {error}=await cloud.auth.signOut({scope:'local'});
+          if(error) alert('Could not sign out. Check your connection.');
+        };
+        document.getElementById('logoutBtn').onclick=logout;
+        document.getElementById('logoutLoginBtn').onclick=logout;
+        cloud.auth.onAuthStateChange((event,session)=>setTimeout(()=>connect(session?.user || null),0));
+        window.addEventListener('online',()=>reloadShared(sessionGeneration));
+        window.addEventListener('offline',()=>{cloudConnected=false;paintCloudStatus();});
+      } catch { loginScreen(true,'Check your Supabase URL, publishable key and internet connection, then reload.'); }
+    }
+    window.addEventListener('beforeunload',event => {
+      if (pendingWrites > 0) { event.preventDefault(); event.returnValue = ''; }
+    });
+
+    renderNavigation();
+    renderDashboard();
+    if (CLOUD_ENABLED) startCloud();
+  </script>
+</body>
+</html>
