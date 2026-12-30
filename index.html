@@ -694,6 +694,48 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 #calendarContent .caltools .pix,.btn .pix:not(#options .pix):not(#calendarOpen .pix),a .pix{width:16px;height:16px}
 #room .purpose .pix{width:24px;height:24px;margin-right:6px}
 #syncStatus[data-live=true]::before{content:"";display:inline-block;background:#a6de6b;width:8px;height:8px;box-shadow:inset -2px -2px #56883b,0 0 0 1px #3d432d;margin-right:6px}
+#settings #syncStatus{color:#215731}#settings #syncDetail{color:#54361f}
+#settings #syncStatus[data-kind=error]{color:#882e20}
+#settings #historyButton{margin-top:18px}
+#roster{width:min(530px,94vw)}
+#roster .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#roster .pair button{display:grid;grid-template-columns:64px minmax(0,1fr);gap:5px 10px;align-items:center;text-align:left;white-space:normal;min-width:0;padding:10px}
+.pair canvas{grid-row:1/3}
+.pair small{font-size:14px;line-height:1.35}
+.pair strong{align-self:end}
+.pair i{display:inline-block;width:12px;height:12px;border:2px solid #514831;border-radius:50%;background:#999797;margin-right:6px}
+.pair i.here{background:#48ae43}
+@media(max-width:600px),(max-height:480px) and (pointer:coarse){#roster .pair{grid-template-columns:1fr}}
+#calendarContent .day.outside img{filter:brightness(.46) saturate(.6)}
+#calendarContent .caltools{flex-wrap:wrap;justify-content:center}
+#calendarContent #jump{max-width:155px;min-width:115px}
+#formFields textarea[rows="5"]{height:auto;line-height:1.4;min-height:calc(7em + 28px)}
+#agenda p,#counterBody p{white-space:pre-wrap;overflow-wrap:anywhere}
+#agenda .actions{justify-content:space-between;gap:16px}
+#agenda .featured{border:2px solid #548147;background:#fff2c6}
+.featurePick{display:flex;align-items:center;gap:7px;color:#28502b;cursor:pointer;font-size:15px;margin-bottom:8px}
+.featurePick input{width:17px;height:17px;accent-color:#406425}
+#calendarContent .annual{grid-column:1/-1;overflow:auto;min-height:0}
+.almanac{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(218px,100%),1fr));gap:12px;padding:5px}
+.almanac section{background:#fff0c6;border:2px solid #bf8948;padding:7px;text-align:center}
+.almanac h3{margin:0 0 5px}
+.almanac div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;font-size:14px}
+.almanac button{padding:0;font:inherit;min-height:25px;color:#412716;background:none;border:0;cursor:pointer}
+.almanac .marked,.swatch{background:#457044;color:#fff9da}
+.swatch{display:inline-block;width:12px;height:12px}
+.almanac button:hover,.almanac .now{outline:2px solid #c06a2d;outline-offset:-2px}
+#counterDialog{width:min(480px,94vw);text-align:center}
+#counterDialog h2{padding:0 30px;margin:8px 0 12px}
+.counterRow{display:grid;grid-template-columns:1fr auto;align-items:stretch;gap:8px;width:100%;margin:12px 0;padding:0;background:#fff2ca;color:#492813;border:2px solid #724220;box-shadow:0 3px #975526;font:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.counterRow:hover{outline:2px solid #b57333}
+.counterRow span{padding:12px;align-self:center}
+.counterRow small{display:block;margin-top:5px;font-size:14px}
+.counterRow b,.ticker{background:#ae5329;color:#fff6d5;text-align:center;padding:12px;display:grid;align-content:center;min-width:98px;font-size:23px}
+.counterRow b.ahead,.ticker.ahead{background:#296760}
+.ticker{font-size:clamp(24px,6vw,37px);gap:8px;border:3px solid #653b20}
+.ticker small{font-size:17px}
+#counterBody .actions{justify-content:space-between;margin:18px 0}
+#counterBody .quick-link{display:block;width:100%;margin:6px 0;white-space:normal}
 </style>
 </head>
 <body>
@@ -734,16 +776,16 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 <div class="controls">
 <div class="toolset"><button class="btn" id="islanders">Islanders</button></div>
 <div class="toolset"><button id="minus" class="btn" aria-label="Zoom out"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-minus"/></svg></button><button id="fit" class="btn">Fit</button><button id="plus" class="btn" aria-label="Zoom in"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-plus"/></svg></button></div></div>
+<dialog class="modal" id="counterDialog" aria-label="Counter details"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><div id="counterBody"></div></dialog>
 <dialog class="modal" id="roster" aria-label="Islanders"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button>
 <h2>Islanders</h2><div class="pair">
-<button class="btn" id="anyaLook"><canvas id="previewAnya" width="20" height="26"></canvas>Anya<small id="statusAnya"></small></button>
-<button class="btn" id="brianLook"><canvas id="previewBrian" width="20" height="26"></canvas>Brian<small id="statusBrian"></small></button>
+<button class="btn" id="anyaLook"><canvas id="previewAnya" width="20" height="26"></canvas><strong><i role="img" id="dotAnya"></i>Anya</strong><small id="statusAnya"></small></button>
+<button class="btn" id="brianLook"><canvas id="previewBrian" width="20" height="26"></canvas><strong><i role="img" id="dotBrian"></i>Brian</strong><small id="statusBrian"></small></button>
 </div><p id="rosterNote">Choose your look and companion.</p></dialog>
 <dialog id="settings" class="modal" aria-label="Island settings"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><h2>Island settings</h2>
 <p>Drag to explore. Pinch or scroll to zoom. Tab through the landmarks, or use the arrow keys to move. Select Our Little World for your journal. Visit Harbourfront to sign out.</p>
 <span hidden id="saveState"></span>  <div class="sync-strip">
     <div role="status"><strong id="syncStatus">Connecting…</strong> <small id="syncDetail">Checking Supabase access</small></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-small hidden" id="logoutBtn">Sign out</button></div>
   </div>
   <button id="historyButton" class="btn hidden" aria-haspopup="dialog" aria-controls="historyDialog" title="Version history">
     <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-journal"/></svg>History
@@ -1318,6 +1360,7 @@ document.querySelectorAll('dialog').forEach(d=>{
    (stack.at(-1)||document.body).append($('toast'));
    if(d.id==='entryModal'){releasePreviews();releasePreviews=()=>{};$('entryForm').onsubmit=null;$('formFields').replaceChildren()}
    if(d.id==='room'){clearInterval(filmTimer);origin=null;currentCategoryId=currentSectionId=null;$('categoryView').replaceChildren()}
+   if(d.id==='counterDialog')$('counterBody').replaceChildren();
    if(d.id==='calendarPopup')$('calendarContent').replaceChildren();
  });
 });
@@ -1334,7 +1377,7 @@ function ask(message){
 function navigate(){currentCategoryId=currentSectionId=null;renderDashboard()}
 function journal(){renderDashboard();show($('journal'))}
 function enter(p){
- if(!p.sections.length)return ask('Harbourfront · Sign out on this device?').then(ok=>{if(ok)$('logoutBtn').click()});
+ if(!p.sections.length)return ask('Harbourfront · Sign out on this device?').then(ok=>{if(ok)$('logoutLoginBtn').click()});
  currentCategoryId=p.category;currentSectionId=p.sections[0];renderCategory();show($('room'));
 }
 function showCalendar(date){if(date)selected=date;show($('calendarPopup'));renderCalendar()}
@@ -1581,7 +1624,7 @@ function drawActors(){
    const a=profile(name);
    sprite($(name),a);wildlifeSprite($(name+'Pet'),a.pet.toLowerCase(),a.coat,a.collar);
    $(name).hidden=$(name+'Pet').hidden=!online.has(name);
-   $('status'+name).textContent=online.has(name)?'Online':'Offline';
+   paintVisitor(name);
    sprite($('preview'+name),a);
  });
  if(calm.matches)moveActors(0)
@@ -1592,10 +1635,32 @@ function startAnimals(){
  for(const [x,y,w,h] of [[0,12,4,2],[3,9,3,4],[5,7,4,4],[7,6,9,5],[10,4,3,3],[13,7,5,4],[17,9,3,2],[13,10,2,3],[16,13,3,2],[18,12,2,1]])r(x,y,w,h,'#274e68');
  r(7,7,8,2,'#75acc9');r(11,9,6,1,'#c3e4da');r(7,8,1,1,bark);moveActors(0)
 }
-$('islanders').onclick=()=>{drawActors();show($('roster'))};
+$('islanders').onclick=()=>{drawActors();visit();show($('roster'))};
 
 // Realtime Presence is independent of our_world. It never records a visit as a revision.
 const accounts={'54516948-239b-4212-aa45-03b195d32b20':'Anya','d027f3ac-41b4-4001-b8b9-3729000594af':'Brian'};
+const seen={};
+function paintVisitor(name){
+ const active=online.has(name), dot=$('dot'+name);
+ dot.classList.toggle('here',active);
+ dot.setAttribute('aria-label',active?'Online':'Offline');
+ $('status'+name).textContent=active?'Here now':seen[name]?'Last seen '+new Date(seen[name]).toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'Last seen unknown';
+}
+// Keep heartbeats outside the shared document and its revision history.
+async function visit(){
+ if(!guests||document.hidden||!cloudReady||!navigator.onLine)return;
+ const session=sessionGeneration;
+ try{
+  const {data,error}=await cloud.rpc('island_visit');
+  if(error||session!==sessionGeneration)return;
+  for(const row of data){
+    const name=accounts[row.person_id];
+    if(name)seen[name]=Math.max(seen[name]||0,Date.parse(row.last_seen));
+  }
+  residents.forEach(paintVisitor);
+ }catch{}
+}
+setInterval(visit,60000);
 let guests=null;
 function stopPresence(){
  const old=guests;guests=null;
@@ -1611,6 +1676,7 @@ function startPresence(){
  function sync(){
    if(guests!==room)return;
    const members=room.presenceState();
+   for(const n of online)seen[n]=Date.now();
    online.clear();online.add(person);
    residents.forEach(n=>{if(members[n]?.length)online.add(n)});
    $('rosterNote').textContent='Pick an islander to change their look and companion.';drawActors();
@@ -1620,7 +1686,7 @@ function startPresence(){
    online.clear();online.add(person);drawActors();
    $('rosterNote').textContent='Only your character is visible. Check the connection and presence.sql in Supabase.';
  }
- room.on('presence',{event:'sync'},sync).subscribe(async status=>{
+ visit();room.on('presence',{event:'sync'},sync).subscribe(async status=>{
    if(guests!==room)return;
    if(status!=='SUBSCRIBED'){unavailable();return}
    try{if(await room.track({here:true})!=='ok')unavailable();else sync()}catch{unavailable()}
@@ -1763,7 +1829,6 @@ function distances(){
               <label for="relationshipStart" style="width:100%">Relationship start date</label>
               <input type="text" id="relationshipStart" autocomplete="off" placeholder="YYYY-MM-DD" aria-describedby="dateHint" style="width:145px" value="${escapeHTML(state.relationshipStartDate)}">
               <button class="btn btn-small btn-primary" id="saveStartDate">Save date</button>
-              ${state.relationshipStartDate ? '<button class="btn btn-small btn-danger" id="clearDate">Clear date</button>' : ''}
               <div id="dateHint" role="status" style="width:100%;font-size:12px;color:var(--muted)">${state.relationshipStartDate ? 'Current date: '+escapeHTML(state.relationshipStartDate) : 'Enter your start date in YYYY-MM-DD format.'}</div>
             </div>
           </div>
@@ -1793,10 +1858,10 @@ function distances(){
       field.addEventListener('keydown',event=>{
         if(event.key==='Enter') {event.preventDefault();saveButton.click();}
       });
-      async function submitDate(clear=false) {
+      async function submitDate() {
         if (!canEdit()) return;
-        if (!clear && !previewDate()) {field.focus();return;}
-        const value=clear ? '' : field.value.trim();
+        if (!previewDate()) {field.focus();return;}
+        const value=field.value.trim();
         if (CLOUD_ENABLED && value===cloudBaseline.relationshipStartDate) {
           if(value) await verifyDate(value);
           return;
@@ -1811,15 +1876,13 @@ function distances(){
         if(!saved && !CLOUD_ENABLED) state.relationshipStartDate=previous;
         if(!currentCategoryId||$('journal').open) {
           renderDashboard();
-          if(!saved && !clear && state.relationshipStartDate===previous) {
+          if(!saved && state.relationshipStartDate===previous) {
             document.getElementById('relationshipStart').value=value;
             document.getElementById('dateHint').textContent='Save unconfirmed. Review the date before retrying.';
           }
         }
       }
       saveButton.onclick=()=>submitDate();
-      const clearButton=document.getElementById('clearDate');
-if(clearButton)clearButton.onclick=async()=>{if(await ask('Clear the start date for both partners?'))submitDate(true)};
       document.querySelectorAll('[data-open-entry]').forEach(button => button.addEventListener('click', () => {
         const entry = state.entries.find(item => item.id === button.dataset.openEntry);
 if(entry)openEntryModal(entry.id);
@@ -1864,6 +1927,98 @@ if(entry)openEntryModal(entry.id);
  recipes:'Gather recipes and cooking challenges to try in your kitchen.',
  giftWishlist:'Keep a wishlist of gifts for Anya, Brian or both of you.'
 };
+// Keep the original two record types and identifiers. Only the list is combined.
+function isCounter(e){return ['dayCounter','milestones'].includes(e?.sectionId)}
+function anchor(e){
+ const n=Number(e.data?.targetDays);
+ return e.data?.eventDate||e.data?.targetDate||eventDate(e)||e.completionDate||
+ (state.relationshipStartDate&&Number.isInteger(n)&&n>0&&n<100000?shift(state.relationshipStartDate,n-1):'');
+}
+function counters(){
+ const all=state.entries.filter(isCounter), start=state.relationshipStartDate;
+ if(start)all.unshift({auto:true,item:'Our anniversary',data:{eventDate:start,repeat:'Yearly'}});
+ return all;
+}
+const dayDiff=(a,b)=>Math.round((utc(b)-utc(a))/86400000);
+function monthDiff(a,b){return (Number(b.slice(0,4))-Number(a.slice(0,4)))*12+Number(b.slice(5,7))-Number(a.slice(5,7))}
+function occurrence(e,on=todayISO()){
+ const a=anchor(e), repeat=e.data?.repeat;
+ if(!a||on<a)return a;
+ if(repeat==='Weekly')return shift(a,7*Math.ceil(dayDiff(a,on)/7));
+ const step=repeat==='Yearly'?12:repeat==='Monthly'?1:0;
+ if(!step)return a;
+ // Always advance from the original date so leap days recover in leap years.
+ const n=Math.floor(monthDiff(a,on)/step)*step;
+ const d=moveMonth(a,n);
+ return d<on||e.auto&&d===a?moveMonth(a,n+step):d;
+}
+function recurring(e){return ['Weekly','Monthly','Yearly'].includes(e.data?.repeat)}
+function counterForm(e){
+ const old=e?clone(e):null;
+ const spec=[{...input('item','Counter name'),required:true,full:true},{...input('date','Start or end date','date'),required:true},
+ {...choice('repeat','Repeat',['Never','Weekly','Monthly','Yearly']),required:true},
+ {...input('notes','Notes','textarea'),full:true}];
+ const vals={item:e?.item,date:e?anchor(e):todayISO(),repeat:e?.data?.repeat||'Never',notes:e?.notes};
+ modal(e?'Edit counter':'Add counter','Clock Tower',spec.map(f=>buildField(f,vals[f.key])).join(''),'Save counter',form=>{
+  const f=new FormData(form),next=old?clone(old):newEntry('goals','dayCounter');
+  next.item=f.get('item').trim();if(!next.item)return showToast('Give this counter a name.');
+  next.data??={};next.data[next.sectionId==='milestones'?'eventDate':'targetDate']=f.get('date');
+  next.data.repeat=f.get('repeat');next.plannedDate=f.get('date');next.notes=f.get('notes').trim();
+  return commit(form,old,next);
+ });
+}
+let focusCounter=null,towerDay='';
+function towerList(){
+ towerDay=todayISO();
+ const all=counters().sort((a,b)=>(occurrence(a)||'9999').localeCompare(occurrence(b)||'9999'));
+ $('towerList').innerHTML=all.map(e=>{
+  const d=occurrence(e),n=d?dayDiff(towerDay,d):0;
+  return `<button class="counterRow"><span>${esc(e.item)}<small>${d?esc(formatDate(d)):'Choose a date'}${recurring(e)?' · '+e.data.repeat:''}</small></span><b class="${n>0?'ahead':''}">${d?Math.abs(n):'—'}<small>${!d?'Set date':n===0?'Today':(Math.abs(n)===1?'day':'days')+(n>0?' left':' ago')}</small></b></button>`;
+ }).join('')||'<p>Add a date to count down to a plan or count up from a memory.</p>';
+ $('towerList').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>openCounter(all[i]));
+}
+function openCounter(e){
+ if(!anchor(e))return counterForm(e);
+ focusCounter=e.auto?'':e.id;
+ show($('counterDialog'));counterDetail();
+}
+function counterDetail(){
+ const e=counters().find(x=>x.auto?focusCounter==='':x.id===focusCounter);
+ if(!e||!anchor(e))return dismiss($('counterDialog'));
+ const d=occurrence(e),a=anchor(e),today=todayISO(),future=d>today;
+ towerDay=today;
+ const [lo,hi]=[d,today].sort();
+ const months=monthDiff(lo,hi)-(moveMonth(lo,monthDiff(lo,hi))>hi?1:0);
+ const memories=state.entries.filter(x=>events(x)&&eventDate(x)&&
+ (recurring(e)?eventDate(x)>=a&&occurrence({...e,auto:false},eventDate(x))===eventDate(x):eventDate(x)===a))
+ .sort((x,y)=>eventDate(y).localeCompare(eventDate(x)));
+ $('counterBody').innerHTML=`<h2>${esc(e.item)}</h2>
+ <div class="ticker ${future?'ahead':''}"><small>${future?'Until':d===today?'Today':'Since'} · ${esc(formatDate(d))}</small><strong id="elapsed"></strong></div>
+ <p>${dayDiff(lo,hi)} calendar days · ${months} full months · ${Math.floor(months/12)} full years</p>
+ ${recurring(e)?'<p>'+e.data.repeat+' from '+esc(formatDate(a))+'</p>':''}
+ <p>${esc([e.data?.milestoneType,e.data?.who,e.notes].filter(Boolean).join(' · '))}</p>
+ ${e.auto?'<button class="btn" id="startEdit">Change relationship date</button>':'<div class="actions"><button class="btn btn-danger" id="removeCounter">Delete</button><button class="btn" id="editCounter">Edit</button></div>'}
+ ${memories.length?'<h3>Calendar entries</h3>':''}
+ ${memories.map(x=>`<button class="quick-link" data-memory="${esc(eventDate(x))}">${esc(formatDate(eventDate(x)))} · ${esc(x.item)}</button>`).join('')}`;
+ if(e.auto)$('startEdit').onclick=journal;
+ else{
+  $('editCounter').onclick=()=>counterForm(e);
+  $('removeCounter').onclick=()=>deleteEntry(e.id);
+ }
+ $('counterBody').querySelectorAll('[data-memory]').forEach(b=>b.onclick=()=>{yearly=false;if($('calendarPopup').open)dismiss($('counterDialog'));showCalendar(b.dataset.memory)});
+ $('elapsed').dataset.date=d;tickTower();
+}
+function tickTower(){
+ const out=$('elapsed');if(!out)return;
+ const secs=Math.floor(Math.abs(new Date(out.dataset.date+'T00:00:00')-Date.now())/1000);
+ const clock=[3600,60,1].map((k,i)=>String(Math.floor(secs/k)%(i?60:24)).padStart(2,'0')).join(':');
+ out.textContent=Math.floor(secs/86400)+'d '+clock;
+}
+setInterval(()=>{
+ if(!$('towerList')&&!$('counterDialog').open)return;
+ if(towerDay!==todayISO()){towerDay=todayISO();if($('towerList'))towerList();if($('counterDialog').open)counterDetail()}
+ else if($('counterDialog').open)tickTower();
+},1000);
     function renderCategory(){
       clearInterval(filmTimer);
       if(currentCategoryId==='archive'){
@@ -1873,10 +2028,14 @@ if(entry)openEntryModal(entry.id);
       const c=getCategory(currentCategoryId),s=getSection(c.id,currentSectionId)||c.sections[0];
       currentSectionId=s.id;
       const place=places.find(p=>p.sections.includes(s.id));
-      const tabs=place.sections.length>1;
+      if(c.id==='goals'){
+ $('categoryView').innerHTML=`<div class="interior" style="--pan:100% 0%"><i class="starscape"></i><div class="exposure"><canvas class="fixtures" id="sceneLights" width="480" height="160"></canvas></div><h1>Clock Tower</h1></div>
+ <div class="section-head"><p class="purpose">${pixelIcon('clock')} Count down to plans and count up from memories.</p><button class="btn btn-primary" id="newCounter">Add counter</button></div><div id="towerList"></div>`;
+ lightScene($('sceneLights'),place.index);$('newCounter').onclick=()=>counterForm();towerList();return;
+}
+const tabs=place.sections.length>1;
 
       $('categoryView').innerHTML=`<div class="interior ${place.index<2?'outdoors':place.index===3?'theatre':place.index===5?'gamesRoom':''}" style="--pan:${place.index%3*50}% ${Math.floor(place.index/3)*50}%"><i class="starscape" aria-hidden="true"></i><div class="exposure" aria-hidden="true"><canvas class="fixtures" id="sceneLights" width="480" height="160"></canvas>${place.index===3?'<canvas id="projector" width="92" height="41"></canvas>':''}</div><h1>${esc(place.name)}</h1></div>
-        ${place.sections.includes('dayCounter')?'<button class="btn" id="timeTogether">Our time together · '+(durationDays(state.relationshipStartDate)?durationDays(state.relationshipStartDate)+' days':'Set date')+'</button>':''}
         ${tabs?`<div class="subnav">${c.sections.filter(t=>place.sections.includes(t.id)).map(t=>`<button class="subnav-btn ${t===s?'active':''}" data-tab="${t.id}">${pixelIcon(sectionIcons[t.id])}${esc(t.name)} <small id="count-${t.id}"></small></button>`).join('')}</div>`:''}
 
         <div class="section-head"><p class="purpose">${pixelIcon(sectionIcons[s.id])}${esc(purposes[place.sections[0]])}</p><button class="btn btn-primary" id="addEntryButton"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-plus"/></svg> Add entry</button></div>
@@ -1886,7 +2045,6 @@ if(entry)openEntryModal(entry.id);
       if(place.index===3)project($('projector'));
       $('categoryView').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{currentSectionId=b.dataset.tab;renderCategory()});
 
-      if($('timeTogether'))$('timeTogether').onclick=()=>{journal();$('relationshipStart').scrollIntoView({block:'center'})};
       if(s.id==='restaurants')distances();
       $('addEntryButton').onclick=()=>openEntryModal();
       $('entrySearch').oninput=renderEntryCards;
@@ -1948,6 +2106,7 @@ if(entry)openEntryModal(entry.id);
     function openEntryModal(id=null){
       const e=id?state.entries.find(t=>t.id===id):null;
       if(id&&!e)return;
+      if(isCounter(e))return counterForm(e);
       if(e&&events(e))return eventForm(e.plannedDate,e);
       const c=e?.categoryId||currentCategoryId,s=getSection(c,e?group(e):currentSectionId);
       const snapshot=e?clone(e):null;
@@ -2018,7 +2177,7 @@ if(entry)openEntryModal(entry.id);
       if($('stars'))stars();
     }
     $('closeModal').onclick=$('cancelModal').onclick=closeModal;
-    let selected=todayISO(),weekly=false,uploading=false;
+    let selected=todayISO(),yearly=false,uploading=false;
     const iso=d=>d.toISOString().slice(0,10);
     const utc=s=>new Date(s+'T12:00:00Z');
     function shift(s,n){const d=utc(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)}
@@ -2095,41 +2254,74 @@ if(entry)openEntryModal(entry.id);
       renderCalendar();await saveState();
     }
 
+function yearGrid(days){
+ const year=selected.slice(0,4);
+ return '<div class="annual"><div><i class="swatch"></i> Recorded event · Select a day to open it</div><div class="almanac">'+Array.from({length:12},(_,i)=>{
+  const first=year+'-'+String(i+1).padStart(2,'0')+'-01',start=utc(first);
+  const count=dayDiff(first,moveMonth(first,1));
+  return '<section><h3>'+start.toLocaleString('en',{month:'long',timeZone:'UTC'})+'</h3><div>'+
+   [...'MTWTFSS'].map(w=>'<strong>'+w+'</strong>').join('')+
+   '<i></i>'.repeat((start.getUTCDay()+6)%7)+Array.from({length:count},(_,j)=>{
+    const d=shift(first,j),has=days.get(d)?.some(events);
+    return `<button data-day="${d}" aria-label="${esc(formatDate(d))}${has?', event':''}" class="${has?'marked':''} ${d===todayISO()?'now':''}">${j+1}</button>`;
+   }).join('')+'</div></section>';
+ }).join('')+'</div></div>';
+}
+function featured(items){
+ return items.filter(events).sort((a,b)=>(b.data?.highlightAt||0)-(a.data?.highlightAt||0)||
+ (a.data?.time||'').localeCompare(b.data?.time||'')||a.createdAt-b.createdAt||a.id.localeCompare(b.id))[0];
+}
+async function pickEvent(ev){
+ if(!canEdit())return renderCalendar();
+ const e=state.entries.find(x=>x.id===ev.target.value&&events(x)&&eventDate(x)===selected);
+ if(!e)return renderCalendar();
+ e.data??={};e.data.highlightAt=Math.max(Date.now(),(featured(state.entries.filter(x=>eventDate(x)===selected))?.data?.highlightAt||0)+1);
+ e.updatedAt=Date.now();renderCalendar();await saveState();
+}
     function renderCalendar(){
-      const first=weekly?selected:selected.slice(0,8)+'01',start=shift(first,-((utc(first).getUTCDay()+6)%7));
-      const heading=weekly?formatDate(start)+' – '+formatDate(shift(start,6)):utc(first).toLocaleString('en',{month:'long',year:'numeric',timeZone:'UTC'});
+      const first=selected.slice(0,8)+'01',start=shift(first,-((utc(first).getUTCDay()+6)%7));
+      const heading=yearly?selected.slice(0,4):utc(first).toLocaleString('en',{month:'long',year:'numeric',timeZone:'UTC'});
       const days=new Map();
-      for(const e of state.entries.filter(e=>!archived(e))){
+      for(const e of state.entries.filter(e=>!archived(e)&&!(isCounter(e)&&recurring(e)))){
         const date=eventDate(e);if(!date)continue;
         if(!days.has(date))days.set(date,[]);
         days.get(date).push(e);
       }
-      const rows=days.get(selected)||[],cover=dayCover(selected,rows);
+      const rows=days.get(selected)||[],cover=dayCover(selected,rows),top=featured(rows),multiple=rows.filter(events).length>1;
+      const links=rows.some(events)?counters().filter(e=>recurring(e)&&anchor(e)&&selected>=anchor(e)&&occurrence({...e,auto:false},selected)===selected):[];
       // Only include weeks that contain at least one day of the displayed month.
       const firstDay=utc(first);
       const monthLength=new Date(Date.UTC(firstDay.getUTCFullYear(),firstDay.getUTCMonth()+1,0)).getUTCDate();
-      const size=weekly?7:7*Math.ceil(((firstDay.getUTCDay()+6)%7+monthLength)/7);
+      const size=7*Math.ceil(((firstDay.getUTCDay()+6)%7+monthLength)/7);
       $('calendarContent').innerHTML=`<div class="dayhead cal-top"><h1>${esc(heading)}</h1>
        <div class="caltools"><button class="btn btn-small" id="prev" aria-label="Previous"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-prev"/></svg></button><button class="btn btn-small" id="next" aria-label="Next"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-next"/></svg></button>
-       <button class="btn btn-small ${weekly?'':'btn-soft'}" id="month">Month</button><button class="btn btn-small ${weekly?'btn-soft':''}" id="week">Week</button>
+       <button class="btn btn-small ${yearly?'':'btn-soft'}" id="month">Month</button><button class="btn btn-small ${yearly?'btn-soft':''}" id="year">Year</button><button class="btn btn-small" id="goToday">Today</button>
        <input type="date" aria-label="Go to date" style="width:auto" id="jump" value="${selected}"></div></div>
-       <div class="calendar-body"><div class="dates"><div style="--n:${size/7}" class="calgrid ${weekly?'week':''}">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(t=>'<div class="weekday">'+t+'</div>').join('')}
+       ${yearly?yearGrid(days):`<div class="calendar-body"><div class="dates"><div style="--n:${size/7}" class="calgrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(t=>'<div class="weekday">'+t+'</div>').join('')}
        ${Array.from({length:size},(_,i)=>{
-         const d=shift(start,i),items=days.get(d)||[],limit=2,photo=dayCover(d,items);
-         return `<button data-day="${d}" aria-label="${esc(formatDate(d))}, ${items.length} events" class="day ${photo?'has-cover':''} ${d===selected?'selected':''} ${d===todayISO()?'today':''} ${!weekly&&d.slice(0,7)!==first.slice(0,7)?'outside':''}">
+         const d=shift(start,i),items=[...(days.get(d)||[])],pick=featured(items),limit=2,photo=dayCover(d,items);if(pick)items.unshift(...items.splice(items.indexOf(pick),1));
+         return `<button data-day="${d}" aria-label="${esc(formatDate(d))}, ${items.length} events${pick?', '+esc(pick.item):''}"  class="day ${photo?'has-cover':''} ${d===selected?'selected':''} ${d===todayISO()?'today':''} ${d.slice(0,7)!==first.slice(0,7)?'outside':''}">
          ${photo?imageTag(photo):''}<b>${Number(d.slice(-2))}</b>${photo?'':items.slice(0,limit).map(e=>`<span class="${e.data?.kind==='Video call'?'call':''}">${esc(e.item)}</span>`).join('')}${!photo&&items.length>limit?'<small>+'+(items.length-limit)+'</small>':''}</button>`;
        }).join('')}</div>
        </div><section class="agenda-pane" aria-label="Selected day"><div class="dayhead"><h2>${esc(formatDate(selected))}</h2><button class="btn btn-primary" id="addEvent"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-plus"/></svg> Add event</button></div>
-       <div id="agenda">${rows.sort((a,b)=>(a.data?.time||'').localeCompare(b.data?.time||'')).map(e=>events(e)?
-        `<article class="listrow" data-row="${esc(e.id)}"><div class="grow"><small>${esc([e.data?.kind,e.data?.time].filter(Boolean).join(' · '))}</small><h3>${esc(e.item)}</h3><p>${esc(e.data?.description)}</p><p>${esc(e.notes)}</p>${gallery(e,cover)}</div><div class="actions"><button class="btn btn-small" data-act="edit">Edit</button><button class="btn btn-danger btn-small" data-act="delete">Delete</button></div></article>`:
-        `<button class="quick-link" style="margin-top:10px;width:100%" data-plan="${esc(e.id)}">${esc(e.item)} · ${esc(getSection(e.categoryId,group(e)).name)} <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-next"/></svg></button>`).join('')||'<p class="muted">No events or plans on this day.</p>'}</div></section></div>`;
+       <div id="agenda">${links.map(e=>`<button class="quick-link" data-linked="${esc(e.id||'')}">${pixelIcon('clock')} ${esc(e.item)}</button>`).join('')}${rows.sort((a,b)=>Number(b===top)-Number(a===top)||(a.data?.time||'').localeCompare(b.data?.time||'')).map(e=>events(e)?
+        `<article class="listrow ${multiple&&e===top?'featured':''}" data-row="${esc(e.id)}"><div class="grow">${multiple?`<label class="featurePick"><input type="radio" name="featureEvent" value="${esc(e.id)}" ${e===top?'checked':''}>${e===top?'Highlighted event':'Highlight event'}</label>`:''}<small>${esc([e.data?.kind,e.data?.time,e.data?.location].filter(Boolean).join(' · '))}</small><h3>${esc(e.item)}</h3><p>${esc(e.data?.description)}</p><p>${esc(e.notes)}</p>${['Anya','Brian'].map(n=>e.data?.['notes'+n]?`<p><strong>${n}</strong> · ${esc(e.data['notes'+n])}</p>`:'').join('')}${gallery(e,cover)}</div><div class="actions"><button class="btn btn-danger btn-small" data-act="delete">Delete</button><button class="btn btn-small" data-act="edit">Edit</button></div></article>`:
+        `<button class="quick-link" style="margin-top:10px;width:100%" data-plan="${esc(e.id)}">${esc(e.item)} · ${esc(getSection(e.categoryId,group(e)).name)} <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-next"/></svg></button>`).join('')||'<p class="muted">No events or plans on this day.</p>'}</div></section></div>`}`;
       $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
-      function move(n){selected=weekly?shift(selected,n*7):moveMonth(selected,n);renderCalendar()}
-      $('month').onclick=()=>{weekly=false;renderCalendar()};$('week').onclick=()=>{weekly=true;renderCalendar()};
-      $('jump').onchange=ev=>{if(ev.target.value){selected=ev.target.value;renderCalendar()}};
-      $('calendarContent').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selected=b.dataset.day;renderCalendar()});
+      function jumpTo(d){selected=d;yearly=false;renderCalendar()}
+      function move(n){selected=moveMonth(selected,n*(yearly?12:1));renderCalendar()}
+      $('month').onclick=()=>jumpTo(selected);$('year').onclick=()=>{yearly=true;renderCalendar()};
+      $('goToday').onclick=()=>jumpTo(todayISO());
+      $('jump').onchange=ev=>{if(ev.target.value)jumpTo(ev.target.value)};
+      $('calendarContent').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>jumpTo(b.dataset.day));
+      if(yearly)return;
+      $('agenda').querySelectorAll('[data-linked]').forEach((b,i)=>b.onclick=()=>{
+        if($('counterDialog').open){dismiss($('calendarPopup'));openCounter(links[i])}
+        else openCounter(links[i])
+      });
       $('addEvent').onclick=()=>eventForm(selected);
       bindRows($('agenda'));
+      $('agenda').querySelectorAll('[name=featureEvent]').forEach(f=>f.onchange=pickEvent);
       $('agenda').querySelectorAll('input[name=dayCover]').forEach(f=>f.onchange=chooseCover);
       $('agenda').querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>openEntryModal(b.dataset.plan));
       $('agenda').querySelectorAll('[data-act=photo]').forEach(b=>b.onclick=()=>{
@@ -2175,14 +2367,17 @@ if(entry)openEntryModal(entry.id);
       const current=dayCover(date,state.entries.filter(e=>eventDate(e)===date));
       let picked=choices.find(x=>x.path===current),explicit=false;
       releasePreviews=()=>{for(const c of choices)if(c.url)URL.revokeObjectURL(c.url)};
-      const spec=[{...input('date','Date','date'),required:true},choice('kind','Event type',['Meet up','Date','Video call','Phone call','Date night','Anniversary','Trip','Birthday','Other']),input('title','Title (optional)'),input('time','Time (optional)','time'),{...input('description','Description','textarea'),full:true},{...input('memo','Notes','textarea'),full:true}];
-      if(orig?.data?.kind&&!spec[1].options.includes(orig.data.kind))spec[1].options.push(orig.data.kind);
-      const values={date,kind:orig?.data?.kind||'Meet up',title:orig?.item,time:orig?.data?.time,description:orig?.data?.description,memo:orig?.notes};
+      const spec=[{...input('date','Date','date'),required:true},choice('kind','Event type',['Meet up','Date','Video call','Phone call','Study session','With friends','Eats','Special occasion','Anniversary','Trip','Birthday','Other']),input('title','Title (optional)'),input('time','Time (optional)','time'),{...input('description','Description','textarea'),full:true},{...input('location','Location'),full:true},...(orig?.notes?[{...input('memo','Shared notes','textarea'),full:true}]:[]),...['Anya','Brian'].map(n=>({...input('notes'+n,n+'’s notes','textarea'),full:true}))];
+      if(orig?.data?.kind&&!spec[1].options.includes(orig.data.kind))spec[1].options.push(orig.data.kind); // Preserve legacy event types on edits.
+      const values={date,kind:orig?.data?.kind||'Meet up',title:orig?.item,time:orig?.data?.time,description:orig?.data?.description,memo:orig?.notes,location:orig?.data?.location,notesAnya:orig?.data?.notesAnya,notesBrian:orig?.data?.notesBrian};
       modal(orig?'Edit event':'New event','Calendar',spec.map(f=>buildField(f,values[f.key])).join('')+
         `<div class="field full"><label for="photo">Photos (optional)</label><input id="photo" type="file" accept="image/*" multiple><div class="photo-grid" id="photoChoices"></div><p id="photoStatus" style="overflow-wrap:anywhere;color:var(--red);margin:8px 0" role="status"></p></div>`,
         'Save event',async form=>{
           const session=sessionGeneration,values=new FormData(form),next=orig?clone(orig):newEntry('calendar','events');
-          next.data??={};next.plannedDate=values.get('date');next.data.kind=values.get('kind')||'Other';next.data.time=values.get('time');next.data.description=values.get('description').trim();next.notes=values.get('memo').trim();next.item=values.get('title').trim()||next.data.kind;
+          next.data??={};next.plannedDate=values.get('date');next.data.kind=values.get('kind')||'Other';next.data.time=values.get('time');next.data.description=values.get('description').trim();next.notes=(values.get('memo')||'').trim();
+          for(const k of ['location','notesAnya','notesBrian'])next.data[k]=values.get(k).trim();
+          if(orig&&date!==next.plannedDate)delete next.data.highlightAt;
+          next.item=values.get('title').trim()||next.data.kind;
           uploading=true;form.inert=true;
           try{
             for(const [i,c] of choices.entries()){
@@ -2241,7 +2436,7 @@ if(entry)openEntryModal(entry.id);
         const options = (field.options || []).map(option => `<option value="${escapeHTML(option)}" ${String(value ?? field.default ?? '') === option ? 'selected' : ''}>${escapeHTML(option || 'Select...')}</option>`).join('');
         control = `<select id="${id}" name="${field.key}" ${required}>${field.options?.[0] === '' ? '' : '<option value="">Select...</option>'}${options}</select>`;
       } else if (field.type === 'textarea') {
-        control = `<textarea id="${id}" name="${field.key}" placeholder="${escapeHTML(field.placeholder || '')}" ${required}>${escapeHTML(value ?? '')}</textarea>`;
+        control = `<textarea ${['notesAnya','notesBrian','memo'].includes(field.key)?'rows="5"':''} id="${id}" name="${field.key}" placeholder="${escapeHTML(field.placeholder || '')}" ${required}>${escapeHTML(value ?? '')}</textarea>`;
       } else {
         const inputType = ['text','number','date','month','url','time'].includes(field.type) ? field.type : 'text';
         control = `<input id="${id}" name="${field.key}" type="${inputType}" value="${escapeHTML(value ?? '')}" placeholder="${escapeHTML(field.placeholder || '')}" ${required} ${field.type === 'number' ? 'min="0" step="1"' : ''}>`;
@@ -2289,12 +2484,14 @@ if(entry)openEntryModal(entry.id);
     }
     function refreshView() {
       drawActors();
-      if($('timeTogether'))$('timeTogether').textContent='Our time together · '+(durationDays(state.relationshipStartDate)?durationDays(state.relationshipStartDate)+' days':'Set date');
+      
       
       if($('calendarPopup').open)renderCalendar();
+      if($('counterDialog').open)counterDetail();
       $('archiveBtn').classList.toggle('hidden',!state.entries.some(archived));
       if(currentCategoryId){
-        if(['calendar','archive'].includes(currentCategoryId))renderCategory();
+        if(currentCategoryId==='goals')towerList();
+        else if(['calendar','archive'].includes(currentCategoryId))renderCategory();
         else renderEntryCards();
       }
       if(!currentCategoryId||$('journal').open){
@@ -2505,7 +2702,7 @@ if(entry)openEntryModal(entry.id);
         $('historyCount').textContent='Previous versions ('+historyIndex.length+')';
         $('historyAll').textContent='Download all previous versions ('+historyIndex.length+')';
         for(const r of historyIndex)$('historyRows').append(historyRecord(r));
-        $('historyStatus').textContent=historyIndex.length?'Newest first · Up to 100 prior saves.':'No earlier snapshots yet. Your next change will archive the current version.';
+        $('historyStatus').textContent=historyIndex.length?'Latest 100 previous saves, newest first. Each new save replaces the oldest once full.':'No earlier snapshots yet. Your next change will archive the current version.';
       }catch(e){if(token===historyToken)historyError(e)}
       finally{if(token===historyToken)historyBusy(false)}
     }
@@ -2553,7 +2750,6 @@ if(entry)openEntryModal(entry.id);
       document.querySelector('.sync-strip').classList.toggle('hidden',show);
       document.getElementById('loginError').textContent = message;
       document.getElementById('logoutLoginBtn').classList.toggle('hidden',!cloudUser);
-      document.getElementById('logoutBtn').classList.toggle('hidden',!cloudUser);
     }
     function connect(user) {
       if(user && user.id===cloudUser?.id) return;
@@ -2603,7 +2799,6 @@ if(entry)openEntryModal(entry.id);
           stopPresence();const {error}=await cloud.auth.signOut({scope:'local'});
           if(error){startPresence();notice('Could not sign out. Check your connection.')}
         };
-        document.getElementById('logoutBtn').onclick=logout;
         document.getElementById('logoutLoginBtn').onclick=logout;
         cloud.auth.onAuthStateChange((event,session)=>setTimeout(()=>connect(session?.user || null),0));
         window.addEventListener('online',()=>reloadShared(sessionGeneration));
