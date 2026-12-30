@@ -241,7 +241,7 @@
   </header>
 
   <div class="sync-strip">
-    <div><strong id="syncStatus">Local mode</strong> <small id="syncDetail">Supabase has not been configured.</small></div>
+    <div role="status"><strong id="syncStatus">Connecting…</strong> <small id="syncDetail">Checking Supabase access</small></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-small mobile-menu" id="mobileExport">Export</button><button class="btn btn-small mobile-menu" id="mobileImport">Import</button><button class="btn btn-small hidden" id="logoutBtn">Sign out</button></div>
   </div>
   <div class="login-screen" id="loginScreen">
@@ -398,10 +398,11 @@
     }
 
     function saveState(message = 'Saved on this device') {
-      if (CLOUD_ENABLED) { saveCloud(); return; }
+      if (CLOUD_ENABLED) return saveCloud();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         document.getElementById('saveState').textContent = message;
+        return true;
       } catch (error) {
         document.getElementById('saveState').textContent = 'Save failed';
         showToast('Could not save. Your browser storage may be full or unavailable.');
@@ -557,6 +558,9 @@
         if (!canEdit()) return;
         const value = document.getElementById('relationshipStart').value;
         if (value && value > todayISO()) { showToast('Choose a start date that is not in the future.'); return; }
+        if (CLOUD_ENABLED && value === cloudBaseline.relationshipStartDate) {
+          verifyDate(value); return;
+        }
         state.relationshipStartDate = value;
         saveState(); renderDashboard(); showToast(CLOUD_ENABLED ? 'Syncing relationship start date…' : 'Relationship start date saved.');
       });
@@ -577,8 +581,8 @@
     function sectionName(categoryId, sectionId) { return getSection(categoryId,sectionId)?.name || 'Collection'; }
     function durationDays(startDate) {
       if (!startDate) return null;
-      const start = new Date(startDate + 'T00:00:00');
-      const today = new Date(todayISO() + 'T00:00:00');
+      const start = new Date(startDate + 'T00:00:00Z');
+      const today = new Date(todayISO() + 'T00:00:00Z');
       if (Number.isNaN(start.getTime()) || start > today) return null;
       return Math.floor((today - start) / 86400000) + 1;
     }
@@ -688,7 +692,7 @@
       if (!entry) return;
       entry.completed = checked;
       entry.completionDate = checked ? (entry.completionDate || todayISO()) : '';
-      saveState(); renderCategory(); showToast(checked ? 'Marked as completed.' : 'Moved back to your incomplete list.');
+      saveState(); renderCategory(); showToast(CLOUD_ENABLED ? 'Saving status…' : (checked ? 'Marked as completed.' : 'Moved back to your incomplete list.'));
     }
 
     function setCompletionDate(id, value) {
@@ -701,7 +705,7 @@
       } else if (entry.completed) {
         entry.completionDate = value;
       }
-      saveState(); renderCategory(); showToast('Completion date updated.');
+      saveState(); renderCategory(); showToast(CLOUD_ENABLED ? 'Saving completion date…' : 'Completion date updated.');
     }
 
     function deleteEntry(id) {
@@ -709,7 +713,7 @@
       const entry = state.entries.find(item => item.id === id);
       if (!entry || !confirm(`Delete “${entry.item}”? This cannot be undone unless you have an exported backup.`)) return;
       state.entries = state.entries.filter(item => item.id !== id);
-      saveState(); renderCategory(); showToast('Entry deleted.');
+      saveState(); renderCategory(); showToast(CLOUD_ENABLED ? 'Saving deletion…' : 'Entry deleted.');
     }
 
     function buildField(field, value) {
@@ -749,13 +753,14 @@
     }
 
     function closeModal() {
+      if (pendingWrites && document.getElementById('entryForm').inert) return;
       document.getElementById('entryModal').classList.remove('open');
       document.getElementById('entryForm').reset();
       editingId = null;
       editingSnapshot = null;
     }
 
-    document.getElementById('entryForm').addEventListener('submit', event => {
+    document.getElementById('entryForm').addEventListener('submit', async event => {
       event.preventDefault();
       if (!canEdit()) return;
       const category = getCategory(currentCategoryId);
@@ -768,7 +773,7 @@
       const data = {};
       (section.fields || []).forEach(field => { data[field.key] = value(field.key); });
       const existing = editingId ? state.entries.find(entry => entry.id === editingId) : null;
-      if (editingId && (!existing || JSON.stringify(existing) !== JSON.stringify(editingSnapshot))) {
+      if (editingId && (!existing || !sameValue(existing,editingSnapshot))) {
         showToast('Your partner changed this entry. Copy any draft text, then reopen the entry to see the latest version.');
         return;
       }
@@ -790,7 +795,16 @@
           createdAt: Date.now(), updatedAt: Date.now()
         });
       }
-      saveState(); closeModal(); renderCategory(); showToast(CLOUD_ENABLED ? 'Syncing entry…' : (existing ? 'Changes saved.' : 'Entry added.'));
+      const generation = sessionGeneration;
+      const form = event.currentTarget;
+      form.inert = true;
+      try {
+        if (await saveState() && generation === sessionGeneration) {
+          closeModal();
+          renderCategory();
+          if (!CLOUD_ENABLED) showToast(existing ? 'Changes saved.' : 'Entry added.');
+        }
+      } finally { form.inert = false; }
     });
 
     document.getElementById('closeModal').addEventListener('click', closeModal);
@@ -810,8 +824,11 @@
 
     async function importData(file) {
       if (!file || !canEdit()) return;
+      const importingSession=sessionGeneration;
       try {
         const parsed = JSON.parse(await file.text());
+        if(importingSession!==sessionGeneration) return;
+        if(parsed?.relationshipStartDate && (typeof parsed.relationshipStartDate!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(parsed.relationshipStartDate))) throw Error('Invalid relationship date.');
         if (!parsed || !Array.isArray(parsed.entries)) throw new Error('This file does not look like a valid tracker backup.');
         const validEntries = parsed.entries.filter(entry => entry && typeof entry.id === 'string' && getCategory(entry.categoryId) && getSection(entry.categoryId,entry.sectionId) && typeof entry.item === 'string');
         if (validEntries.length !== parsed.entries.length) throw new Error('The backup contains unknown or invalid records. No data was imported.');
@@ -845,6 +862,14 @@
         && (entry.data == null || (typeof entry.data === 'object' && !Array.isArray(entry.data)))
         && (entry.rating == null || ['', '1','2','3','4','5'].includes(String(entry.rating)));
     }
+    // JSONB and Realtime can return identical object properties in different orders.
+    function sameValue(a,b) {
+      if (a === b) return true;
+      if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a)!==Array.isArray(b)) return false;
+      const keys = Object.keys(a);
+      return keys.length === Object.keys(b).length &&
+        keys.every(key => Object.prototype.hasOwnProperty.call(b,key) && sameValue(a[key],b[key]));
+    }
     function patchFor(before,after) {
       const changes = {};
       if (before.relationshipStartDate !== after.relationshipStartDate) changes.relationshipStartDate = after.relationshipStartDate;
@@ -852,7 +877,7 @@
       const next = new Map(after.entries.map(e => [e.id,e]));
       for (const [id,e] of next) {
         if (!old.has(id)) changes['entries/'+id] = e;
-        else if (JSON.stringify(old.get(id)) !== JSON.stringify(e)) changes['entries/'+id] = e;
+        else if (!sameValue(old.get(id),e)) changes['entries/'+id] = e;
       }
       for (const id of old.keys()) if (!next.has(id)) changes['entries/'+id] = null;
       return changes;
@@ -875,7 +900,8 @@
         const date = document.getElementById('relationshipStart');
         const draft = date && date.value !== date.defaultValue ? date.value : null;
         renderDashboard();
-        if (draft !== null) document.getElementById('relationshipStart').value = draft;
+        if (draft !== null && date.defaultValue === state.relationshipStartDate) document.getElementById('relationshipStart').value = draft;
+        else if(draft !== null && draft!==state.relationshipStartDate) showToast('The shared date changed. Showing the latest saved date.');
       }
     }
     function canEdit() {
@@ -893,15 +919,31 @@
       if (cloudError) { label = 'Sync error'; description = cloudError; }
       else if (!cloudUser) { label = 'Sign in required'; description = 'Use one of your authorized accounts.'; }
       else if (pendingWrites) { label = navigator.onLine ? 'Syncing…' : 'Offline · changes pending'; description = 'Keep this page open until your changes are synced.'; }
-      else if (ready && cloudConnected) { label = '● Live sync'; description = 'Shared changes are saved in the cloud.'; }
+      else if (writeWarning) { label = 'Check last save'; description = writeWarning; }
+      else if (ready && cloudConnected && navigator.onLine) { label = '● Live sync'; description = 'Connected to Supabase'; }
       else if (ready && navigator.onLine) { label = 'Periodic sync'; description = 'Checking for updates every 15 seconds.'; }
       else if (ready) { label = 'Offline'; description = 'Reconnect to make changes.'; }
+      if(ready && lastRevision>=0) description+=' · Revision '+lastRevision;
       status.textContent = label; detail.textContent = description;
-      status.dataset.kind = cloudError ? 'error' : '';
+      status.dataset.kind = cloudError || writeWarning ? 'error' : '';
       document.getElementById('saveState').textContent = label;
     }
-    let channel, poll, lastRevision = -1, reading = false;
+    let channel, poll, lastRevision = -1, reading = false, writeWarning = '';
+    async function requestWithTimeout(start, milliseconds = 15000) {
+      const controller = new AbortController();
+      let timer;
+      const timeout = new Promise((_,reject) => {
+        timer = setTimeout(() => {
+          reject(Object.assign(new Error('Request timed out. Check the latest revision before retrying.'), {code:'TIMEOUT'}));
+          controller.abort();
+        },milliseconds);
+      });
+      try { return await Promise.race([timeout, start(controller.signal)]); }
+      finally { clearTimeout(timer); }
+    }
     function unpack(row) {
+      if(!Number.isSafeInteger(row.revision) || !row.items || typeof row.items!=='object' || Array.isArray(row.items))
+        throw Error('Invalid database row');
       const entries = Object.entries(row.items).filter(([k])=>k.startsWith('entries/')).map(([key,e])=>{
         if(!validRecord(e) || key !== 'entries/'+e.id) throw Error('Invalid shared record');
         return e;
@@ -914,7 +956,7 @@
       for(const [key,value] of Object.entries(changes)) {
         const current = items[key] ?? null;
         const previous = expected[key] ?? null;
-        if(JSON.stringify(current)!==JSON.stringify(previous) && JSON.stringify(current)!==JSON.stringify(value))
+        if(!sameValue(current,previous) && !sameValue(current,value))
           throw Error('Conflict');
         if(value===null || value==='') delete items[key]; else items[key]=value;
       }
@@ -922,12 +964,14 @@
     }
     function applyRow(row) {
       if(row.revision < lastRevision) return;
+      if(row.revision===lastRevision && cloudReady && !pendingWrites && !cloudError) return;
       const next = unpack(row);
       lastRevision=row.revision; state=next; cloudBaseline=clone(next);
       cloudReady=true; cloudError=''; refreshView(); loginScreen(false); paintCloudStatus();
     }
     async function readRow() {
-      const {data,error}=await cloud.from('our_world').select('*').eq('id',1).single();
+      const {data,error}=await requestWithTimeout(signal =>
+        cloud.from('our_world').select('*').eq('id',1).abortSignal(signal).single());
       if(error) throw error;
       return data;
     }
@@ -939,7 +983,7 @@
         if(generation===sessionGeneration && !pendingWrites) applyRow(row);
       } catch(e) {
         if(generation!==sessionGeneration) return;
-        cloudError='Cannot read shared data. Check connection, setup and account access.';
+        cloudError='Cannot read shared data. Check connection and access · '+(e.code || 'network error');
         if(!cloudReady || e.code==='PGRST116' || e.code==='42501') {
           closeModal(); cloudReady=false; state=emptyState(); navigate('dashboard');
           loginScreen(true,cloudError);
@@ -947,27 +991,45 @@
         paintCloudStatus();
       } finally { if(generation===sessionGeneration) reading=false; }
     }
+    async function verifyDate(value) {
+      const generation=sessionGeneration;
+      pendingWrites++; paintCloudStatus();
+      try {
+        const row=await readRow();
+        if(generation!==sessionGeneration) return;
+        applyRow(row);
+        renderDashboard();
+        showToast(state.relationshipStartDate===value ? 'Already saved in Supabase · revision '+lastRevision : 'The date changed on another device. Loaded the latest date.');
+      } catch(error) {
+        if(generation===sessionGeneration) cloudError='Cannot verify date · '+(error.code || 'connection error');
+      } finally {
+        if(generation===sessionGeneration) {pendingWrites--; paintCloudStatus();}
+      }
+    }
     async function saveCloud() {
       const generation=sessionGeneration, base=cloudBaseline;
       const changes=patchFor(base,state);
-      if(!Object.keys(changes).length) return;
+      if(!Object.keys(changes).length) { queueMicrotask(()=>showToast('No changes to save.')); return true; }
       pendingWrites++; paintCloudStatus();
       try {
         for(let n=0;n<5;n++) {
           const row=await readRow();
           if(generation!==sessionGeneration) return;
           const items=mergeChanges(row,base,changes);
-          const {data,error}=await cloud.from('our_world').update({items,revision:row.revision+1})
-            .eq('id',1).eq('revision',row.revision).select('*').maybeSingle();
+          const {data,error}=await requestWithTimeout(signal =>
+            cloud.from('our_world').update({items,revision:row.revision+1})
+              .eq('id',1).eq('revision',row.revision).select('*').abortSignal(signal).maybeSingle());
           if(generation!==sessionGeneration) return;
           if(error) throw error;
-          if(data) { applyRow(data); showToast('Saved to your shared space.'); return; }
+          if(data) { applyRow(data); writeWarning=''; showToast('Saved to Supabase · revision '+lastRevision); return true; }
         }
         throw Error('Conflict');
       } catch(e) {
         if(generation!==sessionGeneration) return;
+        writeWarning = e.message==='Conflict' ? 'Conflicting change. Review the latest version.' :
+          'Save unconfirmed ('+(e.code || 'network error')+'). Check the latest data before retrying.';
         state=clone(base); refreshView();
-        alert(e.message==='Conflict' ? 'The same record changed. Your edit was not saved. Review the latest version and try again.' : 'Save could not be confirmed. Check the shared record after reconnecting.');
+        alert(e.message==='Conflict' ? 'The same record changed. Your edit was not saved. Review the latest version and try again.' : 'Save not confirmed ('+(e.code || 'network error')+'). '+String(e.message || 'Check your connection.').slice(0,160));
       } finally {
         if(generation===sessionGeneration) { pendingWrites--; paintCloudStatus(); reloadShared(generation); }
       }
@@ -987,7 +1049,7 @@
       clearInterval(poll);
       if(channel) cloud.removeChannel(channel);
       channel=null; cloudUser=user; cloudReady=false; cloudConnected=false;
-      reading=false; pendingWrites=0; lastRevision=-1; cloudError='';
+      reading=false; pendingWrites=0; lastRevision=-1; cloudError=''; writeWarning='';
       cloudBaseline=emptyState(); state=emptyState(); closeModal();
       document.getElementById('formFields').replaceChildren();
       document.getElementById('categoryView').replaceChildren();
@@ -997,7 +1059,9 @@
       const load=()=>reloadShared(generation);
       channel=cloud.channel('our-world-'+generation)
         .on('postgres_changes',{event:'UPDATE',schema:'public',table:'our_world'},({new:row})=>{
-          if(generation===sessionGeneration && !pendingWrites && row.items) applyRow(row);
+          if(generation!==sessionGeneration || pendingWrites) return;
+          if(!row.items || row.id!==1 || !Number.isSafeInteger(row.revision)) { load(); return; }
+          try { applyRow(row); } catch { load(); }
         }).subscribe(status=>{
           if(generation!==sessionGeneration) return;
           cloudConnected=status==='SUBSCRIBED'; paintCloudStatus(); if(cloudConnected) load();
@@ -1033,6 +1097,7 @@
         window.addEventListener('offline',()=>{cloudConnected=false;paintCloudStatus();});
       } catch { loginScreen(true,'Check your Supabase URL, publishable key and internet connection, then reload.'); }
     }
+    document.addEventListener('visibilitychange',()=>{ if(!document.hidden && cloudUser) reloadShared(sessionGeneration); });
     window.addEventListener('beforeunload',event => {
       if (pendingWrites > 0) { event.preventDefault(); event.returnValue = ''; }
     });
@@ -1040,6 +1105,11 @@
     renderNavigation();
     renderDashboard();
     if (CLOUD_ENABLED) startCloud();
+    else {
+      loginScreen(false);
+      document.getElementById('syncStatus').textContent='Local mode';
+      document.getElementById('syncDetail').textContent='Saved in this browser only.';
+    }
   </script>
 </body>
 </html>
