@@ -1078,6 +1078,16 @@
       showToast('Not connected to the shared space. Please reconnect before making changes.');
       return false;
     }
+    let lastEditLabel = '';
+    function describeEdit(row) {
+      if (!Object.hasOwn(row,'last_edited_at')) return 'Run last-editor.sql to enable editor tracking.';
+      if (!row.last_edited_at || !row.last_editor) return 'Editor details will appear after the next change.';
+      const date = new Date(row.last_edited_at);
+      if (!Number.isFinite(date.getTime())) return 'Last edited by '+row.last_editor;
+      const day = date.toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'});
+      const time = date.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});
+      return 'Last edited by '+row.last_editor+' · '+day+' at '+time;
+    }
     function paintCloudStatus() {
       const status = document.getElementById('syncStatus');
       const detail = document.getElementById('syncDetail');
@@ -1087,10 +1097,10 @@
       else if (!cloudUser) { label = 'Sign in required'; description = 'Use one of your authorized accounts.'; }
       else if (pendingWrites) { label = navigator.onLine ? 'Syncing…' : 'Offline · changes pending'; description = 'Keep this page open until your changes are synced.'; }
       else if (writeWarning) { label = 'Check last save'; description = writeWarning; }
-      else if (ready && cloudConnected && navigator.onLine) { label = '● Live sync'; description = 'Connected to Supabase'; }
-      else if (ready && navigator.onLine) { label = 'Periodic sync'; description = 'Checking for updates every 15 seconds.'; }
+      else if (ready && cloudConnected && navigator.onLine) { label = '● Live sync'; description = lastEditLabel; }
+      else if (ready && navigator.onLine) { label = 'Periodic sync'; description = lastEditLabel; }
       else if (ready) { label = 'Offline'; description = 'Reconnect to make changes.'; }
-      if(ready && lastRevision>=0) description+=' · Revision '+lastRevision;
+
       status.textContent = label; detail.textContent = description;
       status.dataset.kind = cloudError || writeWarning ? 'error' : '';
       document.getElementById('saveState').textContent = label;
@@ -1133,6 +1143,7 @@
       if(row.revision < lastRevision) return;
       if(row.revision===lastRevision && cloudReady && !pendingWrites && !cloudError) return;
       const next = unpack(row);
+      lastEditLabel=describeEdit(row);
       lastRevision=row.revision; state=next; cloudBaseline=clone(next);
       cloudReady=true; cloudError=''; refreshView(); loginScreen(false); paintCloudStatus();
     }
@@ -1167,7 +1178,7 @@
         if(generation!==sessionGeneration) return;
         applyRow(row);
         if(!currentCategoryId) renderDashboard();
-        showToast(row.items.relationshipStartDate===value && state.relationshipStartDate===value ? 'Confirmed in Supabase: '+value+' · revision '+lastRevision : 'The date changed on another device. Loaded the latest date.');
+        showToast(row.items.relationshipStartDate===value && state.relationshipStartDate===value ? 'Confirmed in Supabase: '+value : 'The date changed on another device. Loaded the latest date.');
       } catch(error) {
         if(generation===sessionGeneration) cloudError='Cannot verify date · '+(error.code || 'connection error');
       } finally {
@@ -1192,7 +1203,7 @@
           if(data) {
             if (Object.hasOwn(changes,'relationshipStartDate') && (data.items.relationshipStartDate || '')!==changes.relationshipStartDate)
               throw Error('The returned date did not match your selection.');
-            applyRow(data); writeWarning=''; showToast('Saved to Supabase · revision '+lastRevision); return true; }
+            applyRow(data); writeWarning=''; showToast('Saved to Supabase'); return true; }
         }
         throw Error('Conflict');
       } catch(e) {
@@ -1312,7 +1323,7 @@
       clearInterval(poll);
       if(channel) cloud.removeChannel(channel);
       channel=null; cloudUser=user; cloudReady=false; cloudConnected=false;
-      reading=false; pendingWrites=0; lastRevision=-1; cloudError=''; writeWarning='';
+      reading=false; pendingWrites=0; lastRevision=-1; lastEditLabel=''; cloudError=''; writeWarning='';
       busy=false;uploading=false;media.clear();$('photoView').close();$('largePhoto').removeAttribute('src');
       cloudBaseline=emptyState(); state=emptyState(); closeModal();
       document.getElementById('formFields').replaceChildren();
