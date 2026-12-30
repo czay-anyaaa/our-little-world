@@ -736,6 +736,53 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 .ticker small{font-size:17px}
 #counterBody .actions{justify-content:space-between;margin:18px 0}
 #counterBody .quick-link{display:block;width:100%;margin:6px 0;white-space:normal}
+#doors .hot,#doors .hot:is(:hover,:focus-visible){z-index:2}
+#world #lights{z-index:3}
+#doors .hot span{white-space:nowrap;max-width:none;font-size:clamp(15px,4.8vw,21px)}
+#doors .dock{pointer-events:none}
+#doors .dock i{position:absolute;left:27.59%;top:38.78%;width:44.83%;height:61.22%;pointer-events:auto}
+#world #dolphin{animation:none;opacity:0;pointer-events:none}
+#flock{position:fixed;z-index:6;pointer-events:none;image-rendering:pixelated;width:clamp(110px,16vw,260px);left:0;top:17%;display:none}
+#room .movingArt{width:100%;height:100%;inset:0}
+#room .outdoors .starscape{display:none}
+#room .museum::before{background:url(rom.png) center/cover no-repeat}
+#room .museum h1,#room .outdoors h1{white-space:nowrap;font-size:clamp(14px,4vw,30px);padding:3px 6px}
+#books{display:flex;align-items:stretch;justify-content:center;gap:clamp(8px,4vw,40px);margin:18px auto}
+#books button,.miniBook{background:none;color:#492b1e;border:none;cursor:pointer;font:inherit}
+#books button{width:42%;padding:5px}
+#books svg,.miniBook svg{width:min(100%,116px);display:block;margin:0 auto 12px;filter:drop-shadow(3px 5px #68351e40)}
+#books button:hover svg,.miniBook:hover svg{transform:translateY(-4px)}
+#books small{display:block;font-size:15px;margin-top:7px;color:#705033}
+#folio{width:min(720px,96vw);background:#6e382c;border:4px solid #41241b;padding:10px;overflow:auto}
+#folio [hidden]{display:none!important}
+#folio header{color:#ffe5aa;padding:9px 45px 14px 10px;font-size:21px}
+#folio nav{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f3d39b;padding:10px}
+#folio h2{font-size:clamp(16px,4vw,24px);margin:0}
+#leaf{background:linear-gradient(90deg,#d6ac70,#ffedc0 5%,#fff2ce 85%,#f0d39e);border:3px double #ac7846;padding:18px;min-height:240px;color:#4d3024;box-shadow:0 3px #d6ad71;transform-origin:left}
+#leaf.turn{animation:turn .24s steps(5)}
+@keyframes turn{0%{transform:perspective(900px) rotateY(-78deg);filter:brightness(.6)}100%{transform:perspective(900px) rotateY(0);filter:none}}
+#leaf h3{margin:9px 0;font-size:19px;color:#80452a}
+#leaf p{margin:10px 0;line-height:1.4}
+#leaf .totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 16px}
+.totals span{display:flex;justify-content:space-between;border-bottom:2px dotted #bd965e;padding:4px 0;gap:8px}
+.totals b{color:#2e6559}
+#leaf .miniBook{display:flex;align-items:center;gap:12px;margin:18px auto 0}
+.miniBook svg{width:40px;margin:0}
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(128px,100%),1fr));gap:14px}
+.plates button{cursor:pointer;padding:5px;background:#fff9e5;border:1px solid #bea275;color:#4d3024;box-shadow:2px 3px #88573347;font:inherit;font-size:14px;overflow-wrap:anywhere}
+.plates img{width:100%;aspect-ratio:1;object-fit:cover;display:block;margin-bottom:5px}
+#basket{width:min(520px,94vw);background:#e7bd79;overflow:auto}
+.roll{margin:22px 4px;background:#fff0c9;color:#533323;border:2px solid #995a30;padding:0 12px 8px;box-shadow:inset 0 0 15px #ae68285e}
+.roll:before,.roll:after{content:'';display:block;height:19px;background:linear-gradient(#bf8141,#ffe7a4 32%,#f5cc83 62%,#b77236);border:2px solid #61381d;box-shadow:2px 3px #77412166;margin:-12px -22px 14px;border-radius:5px}
+.roll:after{margin:16px -22px -18px}
+#shopping,.gLine{display:grid;grid-template-columns:auto 1fr auto;gap:7px;align-items:center;padding:8px 0;border-bottom:1px dashed #bb905d}
+#shopping{grid-template-columns:minmax(0,1fr) 23% auto}
+#shopping input{padding:8px 5px}
+.gLine input{width:21px;height:21px;accent-color:#366750}
+.gLine:has(:checked) span{text-decoration:line-through;color:#796443}
+.gLine span{overflow-wrap:anywhere}
+.gLine button{border:0;background:none;color:#754330;cursor:pointer;padding:6px}
+@media(prefers-reduced-motion:reduce){#leaf.turn{animation:none}}
 </style>
 </head>
 <body>
@@ -770,8 +817,7 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 
 <button class="btn" id="options" aria-label="Settings and backups"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-gear"/></svg></button></div></header>
 <main class="app-shell hidden" id="viewport" aria-label="Island. Drag to move, plus or minus to zoom, Tab to explore.">
-<div id="sea"></div><div id="world">
-<div id="terrain"><canvas id="ground" width="400" height="250"></canvas></div><div id="wash"></div><div id="lights" aria-hidden="true"><canvas width="400" height="250" id="litTown"></canvas></div>
+<div id="sea"></div><canvas id="flock" width="110" height="52" aria-hidden="true"></canvas><div id="world"><div id="terrain"><canvas id="ground" width="400" height="250"></canvas></div><div id="wash"></div><div id="lights" aria-hidden="true"><canvas width="400" height="250" id="litTown"></canvas></div>
 <div id="doors"></div><canvas id="Anya" class="walker  " width="20" height="26" aria-label="Anya" hidden></canvas><canvas id="Brian" class="walker  " width="20" height="26" aria-label="Brian" hidden></canvas><canvas id="AnyaPet" class="walker animal small" width="20" height="26" aria-label="AnyaPet" hidden></canvas><canvas id="BrianPet" class="walker animal small" width="20" height="26" aria-label="BrianPet" hidden></canvas><canvas id="dog" class="walker animal " width="20" height="26" aria-label="dog" ></canvas><canvas id="cat" class="walker animal " width="20" height="26" aria-label="cat" ></canvas><canvas id="bear" class="walker animal " width="20" height="26" aria-label="bear" ></canvas><canvas id="llama" class="walker animal " width="20" height="26" aria-label="llama" ></canvas><canvas id="squirrel" class="walker animal small" width="20" height="26" aria-label="squirrel" ></canvas><canvas id="rabbit" class="walker animal small" width="20" height="26" aria-label="rabbit" ></canvas><canvas id="raccoon" class="walker animal " width="20" height="26" aria-label="raccoon" ></canvas><canvas id="dolphin" width="20" height="18" aria-hidden="true"></canvas></div></main>
 <div class="controls">
 <div class="toolset"><button class="btn" id="islanders">Islanders</button></div>
@@ -794,6 +840,8 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 <button class="btn hidden" id="archiveBtn">Archived records</button></dialog>
 <dialog class="modal" id="notice" aria-labelledby="noticeText"><p id="noticeText"></p><button data-exit class="btn">Close</button></dialog>
 <dialog class="modal" id="question" aria-labelledby="promptText"><h2 id="promptText"></h2><div class="modal-footer"><button class="btn" data-exit>Cancel</button><button class="btn btn-danger" id="yes">Confirm</button></div></dialog>
+<dialog class="modal" id="folio" aria-labelledby="folioTitle"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><header id="folioTitle"></header><nav><button id="earlier" class="btn btn-small" aria-label="Previous month">&lt;</button><h2 id="bookDate"></h2><button id="later" class="btn btn-small" aria-label="Next month">&gt;</button></nav><button id="backBook" class="btn btn-small" hidden>Back to recap</button><section id="leaf"></section></dialog>
+<dialog class="modal" id="basket" aria-label="Grocery list"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><h2>Grocery list</h2><div class="roll"><form id="shopping"><input id="gName" aria-label="Grocery" placeholder="Item" required maxlength="100"><input id="gQty" placeholder="Qty" aria-label="Quantity" maxlength="30"><button class="btn btn-small">Add</button></form><div id="groceries"></div></div></dialog>
 <dialog class="modal" id="room" aria-label="Island collection"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><div id="categoryView"></div></dialog>
 <dialog class="modal" id="journal" aria-label="Our journal"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><div id="dashboardView"></div></dialog>
   <div class="login-screen" id="loginScreen">
@@ -1055,7 +1103,7 @@ const places=[
  ['Torishi Izakaya',122,193,'restaurants'],
  ['Loblaws',227,184,'recipes'],
  ['Gift Shop',290,199,'giftWishlist'],
- ['Harbourfront',304,239]
+ ['Harbourfront',304,239],['Royal Ontario Museum',249,140]
 ].map(([name,u,v,...sections],index)=>({name,u,v,index,x:(u-29)/4,y:(v-49)/2.5,w:14.5,h:19.6,sections,category:legacy.get(sections[0])?.category}));
 
 // A small palette and integer rectangles keep the ground and storefronts aligned.
@@ -1093,10 +1141,7 @@ function terrain(canvas){
    }
  }
 
- for(const [x,y,w,h] of [[230,108,37,31],[220,115,57,17],[237,132,18,12]]){r(x-2,y-2,w+4,h+4,'#7dac6e')}
- for(const [x,y,w,h] of [[230,108,37,31],[220,115,57,17],[237,132,18,12]])r(x,y,w,h,'#529baa');
- for(const [x,y] of [[224,121],[244,136],[255,115],[242,118],[263,126]])r(x,y,7,1,'#b8e8d2');
- for(const [x,y] of [[232,128],[239,126],[256,131]]){r(x,y,5,3,pine);r(x,y,4,2,grass);r(x+2,y-1,2,2,'#ffb6b8')}
+ r(245,138,8,15,road);r(197,147,56,7,road);
  function tree(x,y,t){
    r(x-7,y-1,15,3,'#81ab69');r(x-2,y-12,4,13,bark);r(x-1,y-11,2,11,oak);
    const [a,b,c]=t===2?['#a86167','#e59899','#ffd0b6']:t===1?['#305c50','#447960','#79a365']:[pine,leaf,'#99c763'];
@@ -1104,7 +1149,7 @@ function terrain(canvas){
    else{r(x-8,y-18,16,11,a);r(x-5,y-22,10,16,a);r(x-6,y-19,12,10,b);r(x-4,y-21,9,10,b);r(x-7,y-17,7,6,c);r(x-4,y-20,6,5,c);r(x+2,y-16,2,2,c)}
  }
  [[54,78,1],[124,59,0],[150,71,2],[167,55,1],[219,49,0],[253,63,1],[267,76,0],[331,71,2],[349,107,0],[39,112,1],[101,127,2],[118,114,0],[209,121,1],[282,117,1],[351,160,1],[60,177,0],[85,186,1],[161,180,0],[168,189,1],[247,217,2],[317,184,0],[335,177,1]].forEach(p=>tree(...p));
- for(const [x,y] of [[132,76],[207,140],[316,102],[145,209]]){
+ for(const [x,y] of [[132,76],[207,133],[316,102],[145,209]]){
    r(x,y,13,4,oak);r(x,y,13,1,sun);r(x,y+5,13,2,bark);r(x+1,y+7,2,2,bark);r(x+10,y+7,2,2,bark)
  }
  for(const [x,y] of [[88,168],[120,71],[210,99],[315,155],[261,81],[138,193],[109,142],[280,146],[214,204],[80,64],[29,139]]){
@@ -1123,6 +1168,28 @@ function facade(canvas,id){
  function door(x,y){box(x,y,9,14,oak);r(x+2,y+2,5,6,slate);r(x+6,y+9,1,1,sun)}
  function awning(y,c){for(let i=0;i<9;i++){r(7+i*5,y,5,7,bark);r(7+i*5,y,4,6,i%2?milk:c)}}
  function heart(x,y,c){r(x,y,3,2,c);r(x+4,y,3,2,c);r(x+1,y+2,5,2,c);r(x+2,y+4,3,1,c);r(x+3,y+5,1,1,c)}
+ if(id===10){
+   // Limestone wing, arched entrance and the angular glass Crystal.
+   box(3,20,50,27,'#dbac77');box(1,17,53,5,'#f3cd94');
+   box(6,12,11,7,sand);box(5,10,13,4,oak);
+   for(const x of [6,13,20,27,34,41]){box(x,25,5,8,slate);r(x+1,26,1,5,blue);r(x-1,34,7,1,milk)}
+   for(const x of [6,13])windowPane(x,36,5);
+   function shard(x1,y1,x2,y2,x3,y3,color){
+    // Intersect each pixel row with the three sides of the prism.
+    for(let y=Math.min(y1,y2,y3);y<=Math.max(y1,y2,y3);y++){
+     const hits=[];
+     for(const [a,b,x,d] of [[x1,y1,x2,y2],[x2,y2,x3,y3],[x3,y3,x1,y1]]){
+      if(b!==d&&y>=Math.min(b,d)&&y<=Math.max(b,d))hits.push(Math.round(a+(x-a)*(y-b)/(d-b)))
+     }
+     const w=Math.max(...hits)-Math.min(...hits)+1,l=Math.min(...hits);
+     if(w>0)r(l,y,w,1,bark);if(w>2)r(l+1,y,w-2,1,color)
+    }
+   }
+   shard(15,11,40,27,31,44,'#c6e8e1');shard(49,6,26,32,41,45,'#91c6d0');
+   shard(49,6,41,45,52,32,'#588da1');shard(56,21,32,36,49,45,'#b9d6d9');
+   shard(56,21,49,45,55,42,slate);
+      box(22,33,14,14,slate);r(24,35,10,10,blue);r(28,35,2,11,bark);r(19,46,20,2,milk);return
+ }
  if(id===9){
    for(let j=0;j<9;j++){box(18,20+j*3,22,4,'#c48a58');r(20,21+j*3,18,1,'#edb875')}
    for(const x of [16,38])for(const y of [19,29,40])box(x,y,4,7,oak);
@@ -1152,20 +1219,30 @@ function facade(canvas,id){
  }
  box(9,24,40,24,milk);r(10,44,38,3,oak);
  if(id===3){
-   box(6,13,46,20,rose);box(10,9,38,15,bark);box(3,21,52,11,milk);
-   for(let i=0;i<10;i++){r(5+i*5,22,2,2,sun);r(5+i*5,29,2,2,sun)}
-   for(let i=0;i<5;i++){r(13+7*i,14,4,5,slate);r(13+7*i,12,2,1,milk);r(13+7*i,20,2,1,milk)}
-   for(let i=0;i<3;i++)heart(15+i*11,24,rose);door(20,34);door(29,34);windowPane(11,34,7);windowPane(40,34,7);return
+   box(6,13,46,20,rose);box(10,9,38,15,bark);
+   for(let i=0;i<5;i++){r(12+i*7,12,6,6,slate);r(13+i*7,12,2,2,blue)}box(3,21,52,11,milk);
+   r(4,22,50,9,'#392e38');
+   for(let x=5;x<54;x+=4){r(x,22,2,1,milk);r(x,30,2,1,milk)}
+   for(let x=6;x<53;x+=8){r(x,24,6,5,blue);r(x,27,6,2,slate);r(x+3,25,2,1,milk)}
+   door(20,34);door(29,34);windowPane(11,34,7);windowPane(40,34,7);return
  }
  const color=[pine,'#8072aa',rose,leaf,'#cd6580'][id-4];roof(5,15,48,11,color);
  if(id===7){
-   awning(25,leaf);r(11,32,36,13,bark);
-   for(let i=0;i<4;i++){box(7+11*i,39,11,9,oak);for(let j=0;j<3;j++){r(8+11*i+3*j,36+j%2,3,4,[rose,sun,grass,'#ec9148'][i]);r(9+11*i+3*j,35+j%2,1,1,leaf)}}
-   r(25,11,8,9,sun);r(23,13,12,5,sun);r(28,8,3,4,pine);r(24,7,5,3,leaf);return
+   box(3,15,52,33,'#edc490');box(2,13,54,5,'#b13c32');box(3,19,52,9,'#f4e1b1');
+   for(let i=0;i<3;i++)r(20+i*3,20+i,2,6-i,['#b73024','#ed7328',sun][i]);
+   r(29,20,2,6,bark);r(29,24,8,2,bark);
+   box(5,28,48,17,slate);
+   for(let x=7;x<52;x+=6){r(x,30,5,12,blue);r(x,30,1,10,'#dcf5e0');r(x,38,5,2,rose)}
+   box(21,29,16,19,slate);r(23,31,5,15,blue);r(30,31,5,15,blue);r(18,27,22,3,rose);
+   r(23,37,12,2,milk);r(22,46,14,1,sand);return
  }
- windowPane(12,34);windowPane(37,34);door(25,34);awning(26,color);
+  windowPane(12,34);windowPane(37,34);door(25,34);awning(26,color);
  if(id===4){r(20,11,18,9,bark);r(22,8,14,15,bark);r(25,6,8,19,bark);r(23,11,3,3,slate);r(25,9,3,2,slate);r(26,13,6,6,rose);r(28,15,2,2,milk)}
- if(id===5){box(14,10,30,13,'#ac9eda');box(12,15,8,10,'#ac9eda');box(38,15,8,10,'#ac9eda');r(17,16,8,2,bark);r(20,13,2,8,bark);r(35,16,3,3,rose);r(39,13,3,3,sun)}
+ if(id===5){
+   for(const [x,y,w,h] of [[17,9,24,12],[14,11,30,10],[12,14,34,10],[12,24,8,2],[38,24,8,2]])r(x,y,w,h,bark);
+   for(const [x,y,w,h] of [[18,11,22,9],[15,13,28,7],[14,15,30,7],[14,22,5,2],[39,22,5,2]])r(x,y,w,h,'#b7a5e0');
+   r(16,16,8,2,bark);r(19,13,2,8,bark);r(34,17,3,3,rose);r(38,14,3,3,sun);r(26,18,5,1,slate)
+ }
  if(id===6){
    roof(4,14,50,10,slate);r(7,25,45,7,bark);
    for(let x=9;x<=43;x+=7)r(x,26,6,7,'#44465b');
@@ -1177,6 +1254,179 @@ function facade(canvas,id){
 
 
 // The light layer follows the same 480 × 160 coordinates as one panel of scenes.png.
+// Draw the animated elements on the same 480 x 160 grid as the existing lighting.
+function animateRoom(id){
+ if(![0,1,2,4,5,6,8].includes(id))return;
+ const lights=$('sceneLights'),layer=document.createElement('canvas');
+ layer.width=480;layer.height=160;layer.className='movingArt';
+ lights.after(layer);
+ const c=layer.getContext('2d'),r=brush(layer);
+ c.imageSmoothingEnabled=false;
+ const atlas=new Image(),base=document.createElement('canvas');
+ base.width=480;base.height=160;
+ const src=base.getContext('2d'),sky=document.createElement('canvas');
+ sky.width=480;sky.height=160;
+ let mask,phase='',t=0;
+ function line(x,y,a,b,color,w=1){
+  const n=Math.ceil(Math.max(1,Math.abs(a-x),Math.abs(b-y)));
+  for(let j=0;j<=n;j++)r(x+(a-x)*j/n,y+(b-y)*j/n,w,w,color)
+ }
+ function disk(x,y,n,color){
+  for(let i=-n;i<=n;i++){const w=Math.round(Math.sqrt(n*n-i*i));r(x-w,y+i,w*2+1,1,color)}
+ }
+ function makeSky(){
+  const sc=sky.getContext('2d'),p=brush(sky);
+  const colors={
+   day:['#4595dd','#7cc8fa','#b5e2f6','#ffface'],
+   night:['#121937','#253565','#515988','#997392'],
+   sunset:['#674783','#cc668d','#ff9660','#ffdf83'],
+   sunrise:['#816fb4','#f1a1a0','#ffcd90','#fff5c0']
+  }[phase];
+  const g=sc.createLinearGradient(0,0,0,95);colors.forEach((k,i)=>g.addColorStop(i/3,k));
+  sc.fillStyle=g;sc.fillRect(0,0,480,160);
+  const night=phase==='night';
+  if(night)for(let i=0;i<74;i++){
+   const x=i*73%481,y=i*37%87;p(x,y,1,1,milk);
+   if(i%9===0){p(x-1,y,3,1,milk);p(x,y-1,1,3,milk)}
+  }
+  const x=id===1?297:290,y=night?24:phase==='day'?22:50;
+  for(let j=-10;j<=10;j++){
+   const w=Math.round(Math.sqrt(100-j*j));p(x-w,y+j,2*w+1,1,night?'#fff4c2':'#fff8ad')
+  }
+  for(let i=0;i<14;i++){
+   const x=(i*139+32)%490-20,y=(i*21+5)%74,w=18+i%5*5;
+   const col=night?'#8186bd4a':phase==='day'?'#ffffffaa':'#ffe3b67a';
+   p(x,y,w,2,col);p(x+6,y-3,w-13,3,col);p(x+12,y-5,6,2,col);p(x+w+4,y,6,1,col)
+  }
+  sc.globalCompositeOperation='destination-in';sc.drawImage(mask,0,0);sc.globalCompositeOperation='source-over';
+ }
+ function buildMask(){
+  mask=document.createElement('canvas');mask.width=480;mask.height=160;
+  const m=src.getImageData(0,0,480,160);
+  for(let y=0;y<160;y++)for(let x=0;x<480;x++){
+   const i=(y*480+x)*4,[red,green,b]=m.data.subarray(i,i+3);
+   let ok=y<105&&red>75&&b>196&&green>144&&b-red>64&&b-green>21;
+   if(id===0){
+    // Clear the printed wheel and pennants. Keep the treeline and ticket booths.
+    if(Math.hypot(x-204,y-53)<49&&y<90&&!(y>72&&green>red&&green>b))ok=true;
+    if((x>=100&&x<125&&y>=8&&y<30)||(x>=133&&x<=150&&y>=30&&y<46)||(x>=444&&x<=466&&y>6&&y<27))ok=true;
+   }
+   if(id===2)ok=ok&&(x<63||x>439);
+   if(id===4)ok=ok&&x<55&&y<58;
+   if(id===8)ok=ok&&x>76&&x<153&&y<56;
+   m.data[i+3]=ok?255:0;
+  }
+  mask.getContext('2d').putImageData(m,0,0)
+ }
+ function wonder(){
+  const lit=phase==='night'||phase==='sunset',steel=lit?'#ffc566':'#a63936';
+  for(const dx of [-21,21])line(203,52,203+dx,90,'#613743',3);
+  for(let i=0;i<12;i++){
+   const a=t*.014+i*Math.PI/6,x=204+42*Math.cos(a),y=53+42*Math.sin(a);
+   line(204,53,x,y,steel,1);
+   line(x,y,204+42*Math.cos(a+Math.PI/6),53+42*Math.sin(a+Math.PI/6),'#653343',2);
+  }
+  for(let i=0;i<12;i++){
+   const a=t*.014+i*Math.PI/6,x=204+42*Math.cos(a),y=53+42*Math.sin(a);
+   if(y>89)continue;
+   r(x-5,y-4,11,10,'#533041');r(x-4,y-3,9,5,lit?'#fff493':milk);r(x-4,y+2,9,3,[rose,slate,'#dd932e'][i%3]);
+   if(lit)for(let k=1;k<6;k++)r(204+7*k*Math.cos(a),53+7*k*Math.sin(a),2,2,i%2?'#fff2ac':'#f89088')
+  }
+  disk(204,53,6,bark);disk(204,53,4,rose);disk(204,53,2,milk);
+  for(const [x,y,w,col] of [[100,10,22,rose],[133,32,16,rose],[444,9,20,sun]]){
+   for(let i=0;i<w;i++){
+    const h=1+Math.floor(13*(1-i/w)),dy=2*Math.sin(i*.34-t*.53)*i/w;
+    r(x+i,y+dy+(14-h)/2,1,h,bark);if(h>2)r(x+i,y+1+dy+(14-h)/2,1,h-2,col)
+   }
+  }
+  const track=[[264,83],[280,73],[294,66],[307,67],[318,72],[326,69],[345,45],[357,35],[371,30],[384,33],[402,49]];
+  for(let i=0;i<4;i++){
+   const x=262+(t%135)*3-i*8,j=track.findIndex(p=>p[0]>=x);
+   if(j<=0)continue;
+   const [x1,y1]=track[j-1],[x2,y2]=track[j],y=y1+(y2-y1)*(x-x1)/(x2-x1);
+   r(x-3,y-5,7,5,bark);r(x-2,y-4,5,3,i%2?sun:rose);r(x-1,y-8,3,3,bark)
+  }
+ }
+ function park(){
+  for(const [i,[x,y]] of [[9,25],[23,10],[59,7],[91,14],[119,46],[144,9],[182,9],[458,65],[445,86]].entries()){
+   const dx=Math.round(1.7*Math.sin(t*.32+i));
+   r(x+dx,y,6,4,'#48662b');r(x+dx+2,y-2,5,4,phase==='night'?'#344d44':'#90ae43')
+  }
+  for(let i=0;i<6;i++){
+   const x=(t%143)*5-i*11-22,y=32+i%3*6+Math.sin(x*.04)*3;
+   if(x<88||x>443)continue;
+   const flap=Math.round(2*Math.sin(t*.9+i));
+   line(x-4,y+flap,x,y+1,'#412f42');line(x,y+1,x+4,y+flap,'#412f42')
+  }
+  for(let i=0;i<5;i++){
+   const a=(t*1.2+i*45)%123;r(42+a+4*Math.sin(a*.12),54+a*.7,3,2,i%2?'#99b844':'#638333')
+  }
+ }
+ function clockFace(){
+  const now=new Date();
+  c.save();c.beginPath();c.rect(0,0,480,121);c.clip();
+  disk(239,82,55,'#805436');disk(239,82,53,phase==='night'?'#ffdf93':'#f3d99e');
+  disk(239,82,46,phase==='night'?'#ffe7ae':'#ffedcc');
+  for(let i=0;i<60;i++){
+   const a=i*Math.PI/30;
+   r(239+50*Math.cos(a),82+50*Math.sin(a),i%5?1:2,i%5?1:2,'#754334')
+  }
+  for(const [a,n,w,col] of [[(now.getHours()+now.getMinutes()/60)*Math.PI/6,37,5,'#392836'],[now.getMinutes()*Math.PI/30,51,3,'#392836'],[now.getSeconds()*Math.PI/30,48,1,'#ae492e']]){
+   line(240-w/2,82-w/2,240-w/2+n*Math.sin(a),82-w/2-n*Math.cos(a),col,w)
+  }
+  disk(240,82,7,'#362633');disk(240,82,3,'#ac7045');c.restore()
+ }
+ function arcade(){
+  r(224,38,33,25,'#485695');r(226,40,29,2,'#7787be');
+  const x=241+Math.round(10*Math.sin(t*.08)),y=46+Math.round(Math.max(0,-Math.cos(t*.16))*12);
+  r(x-4,33,9,5,'#d7bb92');r(x,38,2,y-38,milk);r(x-2,y,6,3,'#c0d3d9');
+  for(const d of [-1,1]){line(x,y,x+d*5,y+4,blue,2);line(x+d*5,y+4,x+d*3,y+8,milk)}
+  for(const [i,[bx,by]] of [[71,113],[79,112],[121,107],[173,102],[193,100],[389,99],[426,106],[435,107]].entries()){
+   r(bx-1,by-1,4,3,['#fd6fa7','#87ffff','#ffe466','#9ded94'][(i+(t>>2))%4])
+  }
+ }
+ function grill(){
+  for(const [x,y,w] of [[24,26,22],[117,27,20],[255,29,17],[343,28,17]]){
+   const dx=Math.round(2*Math.sin(t*.15+x));
+   // Repaint the hanging shade over its original edge with a stationary cord.
+   const rad=w+4;
+   for(let j=-w;j<=w;j++){
+    const half=Math.round(rad*Math.sqrt(1-(j/w)**2));
+    if(half)c.drawImage(base,x-half,y+j,half*2,1,x-half+dx,y+j,half*2,1)
+   }
+   line(x,0,x+dx,y-w+2,bark,2);
+   for(let j=-w+2;j<=w-2;j++){
+    const half=Math.round(w*Math.sqrt(1-(j/w)**2));
+    r(x+dx-half-2,y+j,half*2+4,1,'#482530');r(x+dx-half+2,y+j,half*2-4,1,j%6===0?'#b33c26':phase==='day'?'#ee5940':'#ff8c32');
+    if(phase!=='day')r(x+dx-half/2,y+j,half,1,j%6===0?'#ed7026':'#ffcd63')
+   }
+   for(const dy of [-w,w-2])r(x+dx-8,y+dy,16,4,bark)
+  }
+  for(let i=0;i<5;i++)for(let j=0;j<15;j++){
+   const a=(t+i*9)%36+j;
+   if(a<36)r(81+i*18+Math.sin(a*.24+t*.18+i)*4,87-a,3,2,'rgba(255,249,225,'+(.56-a/70)+')')
+  }
+ }
+ function paint(){
+  if(!layer.isConnected||document.hidden)return;
+  if(!calm.matches)t++;
+  c.clearRect(0,0,480,160);
+  if(mask){
+   if(phase!==document.body.dataset.phase){phase=document.body.dataset.phase;makeSky()}
+   c.drawImage(sky,0,0)
+  }else phase=document.body.dataset.phase;
+  if(id===0)wonder();if(id===1)park();if(id===2)clockFace();if(id===5)arcade();if(id===6)grill()
+ }
+ atlas.onload=()=>{
+  if(!layer.isConnected)return;
+  const w=atlas.width/3,h=atlas.height/3;
+  src.drawImage(atlas,id%3*w,Math.floor(id/3)*h,w,h,0,0,480,160);
+  if([0,1,2,4,8].includes(id))try{buildMask()}catch{mask=null}
+  paint();filmTimer=setInterval(paint,calm.matches||[2,4,8].includes(id)?1000:100)
+ };
+ atlas.src='scenes.png'
+}
+
 function lightScene(canvas,id){
  const r=brush(canvas),gold='#ffcf48',white='#fff5b3',lemon='#fff076';
  function disc(x,y,rx,ry,c){
@@ -1200,19 +1450,6 @@ function lightScene(canvas,id){
    for(let j=0;j<11;j++)r(x-8-j*3,y+13+j*6,16+j*6,6,'#ffd8701d')
  }
  if(id===0){
-   // Two colours of bulbs trace the wheel, with warm gondolas and lit stalls.
-   for(let i=0;i<64;i++){
-     const a=i*Math.PI/32;
-     bulb(203+42*Math.cos(a),51+42*Math.sin(a),i%2?lemon:'#ffa399',2)
-   }
-   for(const [x,y] of [[161,55],[167,34],[184,18],[204,13],[225,18],[241,33],[247,55],[240,74],[169,74]]){
-     pool(x,y,8);r(x-3,y-2,6,4,white)
-   }
-   for(let i=0;i<8;i++){
-     let a=i*Math.PI/4;
-     for(let d=8;d<=36;d+=6)bulb(203+d*Math.cos(a),52+d*Math.sin(a),i%2?'#89e4ff':gold,2)
-   }
-   disc(204,52,5,5,gold);disc(204,52,2,2,white);
    for(const [l,h,y,dy] of [[4,109,61,12],[115,159,81,5],[162,199,93,6],[305,346,100,-4],[350,389,93,-7],[394,478,78,-12]]){
      for(let x=l;x<h;x+=h-l>60?9:6)bulb(x,y+dy*(x-l)/(h-l),white,3);
      const m=(l+h)>>1;
@@ -1329,7 +1566,7 @@ function townLights(canvas){
    if(id===2){r(23,18,12,12);r(28,19,2,6,bark);r(29,24,4,1,bark);r(27,36,5,6)}
    if(id===3){
      pane(11,34,7);pane(40,34,7);
-     for(let x=5;x<=50;x+=5){r(x,22,2,2,'#fff8bc');r(x,29,2,2,'#fff8bc')}
+     for(let x=5;x<54;x+=4){r(x,22,2,1,milk);r(x,30,2,1,milk)}
    }
    if(id===4||id===5||id===6||id===8){
      if(id!==8){pane(12,34);pane(37,34)}
@@ -1337,7 +1574,8 @@ function townLights(canvas){
      r(27,36,5,6,id===5?'#8af5ff':'#ffdf84')
    }
    if(id===6)for(const x of [9,44])r(x,31,5,7,'#ffc54a');
-   if(id===7){r(12,32,34,2);for(let x=13;x<=44;x+=6)r(x,34,2,1,'#fff9ca')}
+   if(id===7){for(const x of [7,13,23,30,37,43,49])r(x,31,4,5,'#fff0a5')}
+   if(id===10){pane(6,36,5);pane(13,36,5);r(24,35,4,9);r(30,35,4,9)}
    if(id===9)for(const x of [17,39])r(x,20,2,2)
  })
 }
@@ -1377,6 +1615,7 @@ function ask(message){
 function navigate(){currentCategoryId=currentSectionId=null;renderDashboard()}
 function journal(){renderDashboard();show($('journal'))}
 function enter(p){
+ if(p.index===10)return museum();
  if(!p.sections.length)return ask('Harbourfront · Sign out on this device?').then(ok=>{if(ok)$('logoutLoginBtn').click()});
  currentCategoryId=p.category;currentSectionId=p.sections[0];renderCategory();show($('room'));
 }
@@ -1418,7 +1657,7 @@ function scaleTo(z,x=innerWidth/2,y=cameraMid){
  zoom=factor;frame();
 }
 function renderNavigation(){
- $('doors').innerHTML=places.map((p,i)=>`<button class="hot" aria-label="${p.name} · ${p.sections.map(k=>legacy.get(k).name).join(', ')||'Sign out'}" aria-haspopup="dialog" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%"><span>${p.sections.length?pixelIcon(sectionIcons[p.sections[0]]):''}${p.name}<small>${p.sections.map(k=>legacy.get(k).name).join(' • ')||'Sign out'}</small></span><canvas width="58" height="49" id="shop${i}"></canvas></button>`).join('');
+ $('doors').innerHTML=places.map((p,i)=>`<button class="hot ${i===9?'dock':''}" aria-label="${p.name} · ${p.sections.map(k=>legacy.get(k).name).join(', ')||(i===10?'History book & photo album':'Sign out')}" aria-haspopup="dialog" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%"><span>${p.sections.length?pixelIcon(sectionIcons[p.sections[0]]):''}${p.name}<small>${p.sections.map(k=>legacy.get(k).name).join(' • ')||(i===10?'History book & photo album':'Sign out')}</small></span>${i===9?'<i aria-hidden="true"></i>':''}<canvas width="58" height="49" id="shop${i}"></canvas></button>`).join('');
  $('doors').querySelectorAll('button').forEach((b,i)=>{
    facade($("shop"+i),i);
    b.onclick=()=>enter(places[i]);
@@ -1462,7 +1701,7 @@ function renderNavigation(){
    if(k==='+'||k==='=')$('plus').click();else if(k==='-')$('minus').click();else if(k==='0')$('fit').click();
    else if(k.startsWith('Arrow')){e.preventDefault();cx+=({ArrowLeft:-95,ArrowRight:95}[k]||0)/mw;cy+=({ArrowUp:-95,ArrowDown:95}[k]||0)/mh;frame()}
  });
- terrain($('ground'));startAnimals();
+ terrain($('ground'));startAnimals();oceanLife();
  townLights($('litTown'));
  tick();setInterval(tick,1000);document.addEventListener('visibilitychange',tick);
 }
@@ -1606,7 +1845,7 @@ let motion=0,lastFrame=0;
 function moveActors(now){
  motion+=Math.min(100,Math.max(0,now-lastFrame))/1000;lastFrame=now;
  const time=calm.matches?0:motion;
- function put(id,[x,y]){const c=$(id);c.style.left=x/4+'%';c.style.top=y/2.5+'%'}
+ function put(id,[x,y]){const c=$(id);c.style.left=x/4+'%';c.style.top=y/2.5+'%';c.style.zIndex=places.some(p=>Math.abs(x-p.u)<29&&y<p.v-3&&y>p.v-49)?'1':'4'}
  wildlife.forEach(([name,path],i)=>put(name,follow(path,time*(1.45+i*.15)+i*8)));
  residents.forEach((name,i)=>{
    if(!online.has(name))return;
@@ -1629,11 +1868,52 @@ function drawActors(){
  });
  if(calm.matches)moveActors(0)
 }
+function oceanLife(){
+ const fish=$('dolphin'),flock=$('flock'),r=brush(flock);
+ function leap(){
+  if(document.hidden||calm.matches)return;
+  // Every point of the arc stays inside a transparent patch of terrain.
+  const dir=Math.random()<.5?-1:1;
+  let center,y,clear=false;
+  for(let i=0;i<100&&!clear;i++){
+   center=28+Math.floor(Math.random()*344);
+   y=27+Math.floor(Math.random()*218);
+   if(center>272&&center<360&&y>180)continue;
+   const pixels=$('ground').getContext('2d').getImageData(center-28,y-27,56,33).data;
+   clear=true;for(let k=3;k<pixels.length;k+=4)if(pixels[k]){clear=false;break}
+  }
+  if(!clear){center=Math.random()<.5?30:370;y=244}
+  fish.style.left=(center-10)/4+'%';fish.style.top=(y-13)/2.5+'%';
+  const frames=Array.from({length:22},(_,i)=>{
+   const a=i/21;
+   return {opacity:Math.min(1,i/3,(21-i)/3),transform:'translate('+Math.round(dir*(a-.5)*155)+'%,'+Math.round(-55*Math.sin(a*Math.PI))+'%) scaleX('+(-dir)+') rotate('+Math.round(46-92*a)+'deg)',clipPath:'inset(0 0 '+Math.max(0,65-160*Math.sin(a*Math.PI))+'% 0)'};
+  });
+  fish.animate(frames,{duration:1650,easing:'steps(24)'})
+ }
+ function fly(){
+  if(document.hidden||calm.matches)return;
+  flock.style.display='block';flock.style.top=12+Math.random()*30+'%';
+  const start=performance.now();
+  const id=setInterval(()=>{
+   const a=(performance.now()-start)/13400;
+   if(a>=1){clearInterval(id);flock.style.display='none';return}
+   flock.style.transform='translate('+Math.round(a*(innerWidth+flock.offsetWidth)-flock.offsetWidth)+'px,'+Math.round(Math.sin(a*5)*34)+'px)';
+   flock.getContext('2d').clearRect(0,0,110,52);
+   for(let i=0;i<9;i++){
+    const x=98-Math.abs(i-4)*21,y=25+(i-4)*5+Math.sin(a*14+i)*3;
+    for(let j=-5;j<=5;j++)r(x+j,y+Math.sin(a*39+i)*Math.abs(j)*.65,1,2,document.body.dataset.phase==='night'?milk:'#383342')
+   }
+  },110)
+ }
+ setInterval(fly,300000);setTimeout(leap,4500);setInterval(leap,26000)
+}
+
 function startAnimals(){
  wildlife.forEach(([name])=>wildlifeSprite($(name),name));
  const r=brush($('dolphin'));
- for(const [x,y,w,h] of [[0,12,4,2],[3,9,3,4],[5,7,4,4],[7,6,9,5],[10,4,3,3],[13,7,5,4],[17,9,3,2],[13,10,2,3],[16,13,3,2],[18,12,2,1]])r(x,y,w,h,'#274e68');
- r(7,7,8,2,'#75acc9');r(11,9,6,1,'#c3e4da');r(7,8,1,1,bark);moveActors(0)
+ // Snout and eye on the left, flukes on the right. Mirror the sprite for eastbound jumps.
+ for(const [x,y,w,h] of [[0,10,6,2],[3,7,6,5],[5,6,9,5],[8,5,4,2],[10,4,3,2],[12,3,2,2],[13,8,3,4],[15,10,2,4],[16,13,4,2],[14,14,3,2],[8,11,2,3]])r(x,y,w,h,'#254b6d');
+ r(5,7,8,2,'#75acc9');r(3,10,6,1,'#c3e4da');r(4,8,1,1,bark);r(13,9,2,1,blue);moveActors(0)
 }
 $('islanders').onclick=()=>{drawActors();visit();show($('roster'))};
 
@@ -2019,6 +2299,137 @@ setInterval(()=>{
  if(towerDay!==todayISO()){towerDay=todayISO();if($('towerList'))towerList();if($('counterDialog').open)counterDetail()}
  else if($('counterDialog').open)tickTower();
 },1000);
+// Museum pages use calendar references, never short-lived signed URLs.
+function binding(album){
+ const leather=album?'#45675b':'#914334',trim=album?'#263f39':'#562d23';
+ return `<svg viewBox="0 0 40 48" shape-rendering="crispEdges" aria-hidden="true">
+ <path fill="#42281d" d="M3 3H6V1H37V44H35V47H5V45H3Z"/>
+ <path fill="#d9aa6c" d="M6 40H35V45H6Z"/><path fill="#ffecb4" d="M8 41H35V43H8Z"/>
+ <path fill="${leather}" d="M5 3H35V39H5Z"/><path fill="${trim}" d="M5 3H10V40H5ZM11 3H12V39H11Z"/>
+ <path fill="#dfb568" d="M5 8H10V10H5ZM5 32H10V34H5ZM15 7H32V8H15ZM15 34H32V35H15Z"/>
+ ${album?'<path fill="#ffe6a9" d="M15 14H32V29H15Z"/><path fill="#8db1b0" d="M16 15H31V26H16Z"/><path fill="#ffe59a" d="M25 17H28V20H25Z"/><path fill="#46644c" d="M16 24H18V21H22V23H25V24H27V22H31V26H16Z"/>':'<path fill="#efbc64" d="M23 12H25V16H28V18H31V21H28V23H25V28H23V23H20V21H17V18H20V16H23Z"/><path fill="#7e352b" d="M22 18H26V22H22Z"/>'}
+ <path fill="#b23f34" d="M26 41H30V48L28 46L26 48Z"/></svg>`
+}
+function museum(){
+ $('categoryView').innerHTML=`<div class="interior museum"><h1>Royal Ontario Museum</h1></div>
+ <div id="books"><button id="historyBook">${binding(false)}History book<small>Monthly recaps</small></button>
+ <button id="photoBook">${binding(true)}Photo album<small>All calendar photos</small></button></div>`;
+ $('historyBook').onclick=()=>openBook('history');
+ $('photoBook').onclick=()=>openBook('photos');show($('room'))
+}
+function torontoDay(){
+ const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',day:'2-digit',year:'numeric',month:'2-digit'}).formatToParts(new Date());
+ return ['year','month','day'].map(k=>p.find(v=>v.type===k).value).join('-')
+}
+const latestMonth=()=>torontoDay().slice(0,7);
+const monthName=m=>utc(m+'-01').toLocaleString('en',{timeZone:'UTC',month:'long',year:'numeric'});
+const changeMonth=(m,n)=>moveMonth(m+'-01',n).slice(0,7);
+function calendarMonth(m){
+ return state.entries.filter(e=>events(e)&&eventDate(e).startsWith(m+'-')).sort((a,b)=>eventDate(a).localeCompare(eventDate(b))||a.id.localeCompare(b.id))
+}
+const metrics=['Calendar events','Dates enjoyed','Places visited','Movies watched','Games played','Meals tried','Recipes made','Gifts given'];
+function snapshot(m){
+ const list=calendarMonth(m),days=[...new Set(list.map(eventDate))];
+ const covers=days.map(d=>[d,dayCover(d,list.filter(e=>eventDate(e)===d))]).filter(a=>a[1]);
+ const finished=state.entries.filter(e=>done(e)&&(e.completionDate||e.data?.visitDate||eventDate(e)).startsWith(m+'-'));
+ const counts=[list.length,...['dateIdeas','places','movies','games','restaurants','recipes','giftWishlist'].map(k=>finished.filter(e=>group(e)===k).length)];
+ const kinds={};for(const e of list){const k=e.data?.kind||'Other';kinds[k]=(kinds[k]||0)+1}
+ return {counts,covers,kinds}
+}
+let bookMonth,bookMode,bookToken=0,autoDay='',autoRevision=-1,checking=false;
+async function recordPage(m,claim=false){
+ const payload=snapshot(m),fallback={page:payload};
+ if(!cloudReady||!cloud)return fallback;
+ try{
+  const {data,error}=await requestWithTimeout(signal=>cloud.rpc('rom_page',{m,payload,rev:lastRevision,claim}).abortSignal(signal));
+  if(error||!data)throw Error();
+  return {...data,page:data.page||payload}
+ }catch{return {...fallback,unavailable:true}}
+}
+async function checkRecap(){
+ if(!cloudReady||!cloudUser||checking||document.hidden)return;
+ const day=torontoDay(),m=day.slice(0,7),key=cloudUser.id+day;
+ if(shift(day,1).startsWith(m)||autoDay===key&&autoRevision===lastRevision)return;
+ const gen=sessionGeneration,rev=lastRevision;checking=true;
+ try{
+  const result=await recordPage(m,autoDay!==key);
+  if(gen!==sessionGeneration||result.unavailable)return;
+  autoDay=key;autoRevision=rev;
+  if(result.show)openBook('history',m,result)
+ }finally{checking=false}
+}
+setInterval(checkRecap,60000);
+document.addEventListener('visibilitychange',checkRecap);
+function openBook(mode,m=latestMonth(),result){
+ bookMode=mode;bookMonth=m;show($('folio'));readPage(0,result)
+}
+function album(rows){
+ $('leaf').innerHTML=rows.length?'<div class="plates">'+rows.map(([date,path,item])=>`<button>${imageTag(path,'Photo for '+formatDate(date))}${esc(formatDate(date))}${item?'<br>'+esc(item):''}</button>`).join('')+'</div>':'<p>No photographs recorded this month.</p>';
+ $('leaf').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+   if(!b.firstChild.src)return;
+   $('largePhoto').src=b.firstChild.src;show($('photoView'))
+ });
+ photos()
+}
+function activityText(data){
+ if(!data)return '<p>Activity totals are unavailable for this month.</p>';
+ const rows=Object.keys(accounts).map(id=>data[id]||[0,0,0]);
+ const fmt=(v,i)=>i!==2?v:Math.floor(v/3600)+'h '+Math.floor(v%3600/60)+'m '+v%60+'s';
+ return '<h3>Island activity</h3>'+['Updates','Visits','Time here'].map((k,i)=>{
+  const a=rows[0][i],b=rows[1][i];
+  return `<p>${k} · <${a>b?'strong':'span'}>Anya ${fmt(a,i)}</${a>b?'strong':'span'}> · <${b>a?'strong':'span'}>Brian ${fmt(b,i)}</${b>a?'strong':'span'}></p>`
+ }).join('')+'<small>Recorded since tracking began. Time is approximate. A new visit starts after five minutes away.</small>'
+}
+async function readPage(delta=0,result){
+ const token=++bookToken,leaf=$('leaf');
+ bookMonth=changeMonth(bookMonth,delta);
+ $('folioTitle').textContent=({history:'History book',photos:'Photo album',picks:'Highlighted photos'})[bookMode];
+ $('bookDate').textContent=monthName(bookMonth);$('later').disabled=bookMonth>=latestMonth();$('earlier').disabled=bookMonth<='1900-01';
+ $('folio').scrollTop=0;
+ leaf.classList.remove('turn');void leaf.offsetWidth;
+ if(delta){leaf.style.transformOrigin=delta>0?'left':'right';leaf.classList.add('turn')}
+ $('backBook').hidden=bookMode!=='picks';
+ if(bookMode==='photos')return album(calendarMonth(bookMonth).flatMap(e=>pathsOf(e).map(p=>[eventDate(e),p,e.item])));
+ function display({page,activity,unavailable}){
+  if(bookMode==='picks')return album(page.covers);
+  leaf.innerHTML=`<h3>Our month together</h3><div class="totals">${metrics.map((k,i)=>`<span>${k}<b>${Number(page.counts[i])}</b></span>`).join('')}</div>
+   <p>${Object.entries(page.kinds).map(([k,n])=>esc(k)+' × '+Number(n)).join(' · ')}</p>
+   ${activityText(activity)}
+   <button class="miniBook" id="picks">${binding(true)}Highlighted photos (${page.covers.length})</button>
+   ${unavailable?'<small>Live preview only. Check your connection and museum.sql.</small>':''}`;
+  $('picks').onclick=()=>openBook('picks',bookMonth,{page})
+ }
+ display(result||{page:snapshot(bookMonth)});
+ if(!result){const saved=await recordPage(bookMonth);if(token===bookToken&&$('folio').open)display(saved)}
+}
+$('earlier').onclick=()=>readPage(-1);$('later').onclick=()=>readPage(1);
+$('backBook').onclick=()=>openBook('history',bookMonth);
+$('folio').addEventListener('close',()=>{bookToken++;$('leaf').replaceChildren()});
+
+// Groceries use individual document keys so partners can check off different rows together.
+function fillRoll(){
+ const rows=Object.entries(state.groceries||{}).sort((a,b)=>a[1].added-b[1].added);
+ $('groceries').innerHTML=rows.map(([key,g])=>`<div class="gLine"><input type="checkbox" aria-label="Got ${esc(g.name)}" ${g.got?'checked':''}><span>${esc(g.name)}${g.qty?' · '+esc(g.qty):''}</span><button aria-label="Remove ${esc(g.name)}">${pixelIcon('close')}</button></div>`).join('')||'<p>Write your first item above.</p>';
+ $('groceries').querySelectorAll('.gLine').forEach((div,i)=>{
+  const [key,g]=rows[i];
+  div.querySelector('input').onchange=async ev=>{
+   if(!canEdit())return fillRoll();
+   g.got=ev.target.checked;await saveState();fillRoll()
+  };
+  div.querySelector('button').onclick=async()=>{
+   if(await ask('Remove '+g.name+' from the list?')&&canEdit()&&sameValue(state.groceries?.[key],g)){
+    delete state.groceries[key];await saveState();fillRoll()
+   }
+  }
+ })
+}
+$('shopping').onsubmit=async ev=>{
+ ev.preventDefault();const name=$('gName').value.trim();if(!name||!canEdit())return;
+ const form=ev.currentTarget;form.inert=true;
+ state.groceries??={};state.groceries[makeId()]={name,qty:$('gQty').value.trim(),got:false,added:Date.now()};
+ try{if(await saveState())form.reset();fillRoll()}finally{form.inert=false;$('gName').focus()}
+};
+
     function renderCategory(){
       clearInterval(filmTimer);
       if(currentCategoryId==='archive'){
@@ -2031,7 +2442,7 @@ setInterval(()=>{
       if(c.id==='goals'){
  $('categoryView').innerHTML=`<div class="interior" style="--pan:100% 0%"><i class="starscape"></i><div class="exposure"><canvas class="fixtures" id="sceneLights" width="480" height="160"></canvas></div><h1>Clock Tower</h1></div>
  <div class="section-head"><p class="purpose">${pixelIcon('clock')} Count down to plans and count up from memories.</p><button class="btn btn-primary" id="newCounter">Add counter</button></div><div id="towerList"></div>`;
- lightScene($('sceneLights'),place.index);$('newCounter').onclick=()=>counterForm();towerList();return;
+ lightScene($('sceneLights'),place.index);animateRoom(place.index);$('newCounter').onclick=()=>counterForm();towerList();return;
 }
 const tabs=place.sections.length>1;
 
@@ -2041,11 +2452,15 @@ const tabs=place.sections.length>1;
         <div class="section-head"><p class="purpose">${pixelIcon(sectionIcons[s.id])}${esc(purposes[place.sections[0]])}</p><button class="btn btn-primary" id="addEntryButton"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-plus"/></svg> Add entry</button></div>
         <div id="distance"></div>
         <div class="toolbar"><input type="search" id="entrySearch" placeholder="Search this list" aria-label="Search this list">${s.id==='milestones'?'':'<select id="priorityFilter" aria-label="Priority"><option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select>'}</div><div id="rows"></div>`;
-      lightScene($('sceneLights'),place.index);
+      lightScene($('sceneLights'),place.index);animateRoom(place.index);
       if(place.index===3)project($('projector'));
       $('categoryView').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{currentSectionId=b.dataset.tab;renderCategory()});
 
       if(s.id==='restaurants')distances();
+      if(s.id==='recipes'){
+       $('addEntryButton').insertAdjacentHTML('beforebegin','<button class="btn" id="grocer">Grocery list</button>');
+       $('grocer').onclick=()=>{fillRoll();show($('basket'));$('gName').focus()}
+      }
       $('addEntryButton').onclick=()=>openEntryModal();
       $('entrySearch').oninput=renderEntryCards;
       if($('priorityFilter'))$('priorityFilter').onchange=renderEntryCards;
@@ -2067,7 +2482,7 @@ const tabs=place.sections.length>1;
     function rowHTML(e,readOnly=false){
       const s=legacy.get(e.sectionId),id=esc(e.id), complete=done(e);
       const tags=[e.sectionId==='milestones'?'':e.priority,e.data?.recipient||e.data?.who||e.data?.responsible||(e.sectionId!=='milestones'&&e.suggestedBy),e.sectionId!=='milestones'&&e.plannedDate&&formatDate(e.plannedDate)];
-      const info=Object.entries(e.data||{}).filter(([k,v])=>v&&!['recipient','who','responsible','photo','time'].includes(k)&&!(k==='cost'&&e.spent)&&!(k==='visitDate'&&e.completionDate)).map(([k,v])=>{
+      const info=Object.entries(e.data||{}).filter(([k,v])=>v&&!['recipient','who','responsible','photo','time','coordinates'].includes(k)&&!(k==='cost'&&e.spent)&&!(k==='visitDate'&&e.completionDate)).map(([k,v])=>{
         const label=getSection(e.categoryId,group(e))?.fields.find(f=>f.key===k)?.label||s?.fields.find(f=>f.key===k)?.label||k;
         return k==='url'?`<a href="${esc(safeUrl(v))}" target="_blank" rel="noopener noreferrer">Link <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-link"/></svg></a>`:esc(label)+': '+esc(v);
       });
@@ -2075,7 +2490,7 @@ const tabs=place.sections.length>1;
       const review=[e.rating?e.rating+'/5':'',e.spent?'Spent: '+e.spent:'',e.afterthoughts].filter(Boolean).map(esc).join(' · ');
       const canReview=!readOnly&&!events(e)&&group(e)!=='milestones'&&(group(e)!=='restaurants'||complete);
       return `<article class="listrow" data-row="${id}">${readOnly||events(e)?'':`<input type="checkbox" aria-label="Complete ${esc(e.item)}" ${complete?'checked':''}>`}
-        <div class="grow"><h3>${esc(e.item)}</h3><small>${[...tags.filter(Boolean).map(esc),...info].join(' · ')}</small>
+        <div class="grow"><h3>${esc(e.item)}</h3><small>${[...tags.filter(Boolean).map(esc),...info].join(' · ')}${e.data?.coordinates?'<br>'+esc(e.data.coordinates):''}</small>
         ${e.notes?`<p>${esc(e.notes)}</p>`:''}${review?`<p class="reviewed">${e.rating?pixelIcon('star'):''}${review}</p>`:''}
         ${complete&&!readOnly?`<label class="completion-date">Completed <input type="date" value="${esc(e.completionDate||e.data?.visitDate||'')}"></label>`:''}</div>
         ${readOnly?'':`<div class="actions">${canReview?`<button class="btn btn-small btn-soft reviewBtn" data-act="review"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-unrated"/></svg> ${review?'Edit review':'Review'}</button>`:''}<button class="btn btn-small" data-act="edit">Edit</button><button class="btn btn-small btn-danger" data-act="delete">Delete</button></div>`}</article>`;
@@ -2465,6 +2880,9 @@ async function pickEvent(ev){
     }
     function patchFor(before,after) {
       const changes = {};
+      for(const id of new Set([...Object.keys(before.groceries||{}),...Object.keys(after.groceries||{})])){
+        if(!sameValue(before.groceries?.[id],after.groceries?.[id]))changes['groceries/'+id]=after.groceries?.[id]||null;
+      }
       for(const name of ['Anya','Brian']){
         const value=after.avatars?.[name];
         if(value&&!sameValue(value,before.avatars?.[name]))changes['avatars/'+name]=value;
@@ -2483,6 +2901,7 @@ async function pickEvent(ev){
       return changes;
     }
     function refreshView() {
+      if($('basket').open)fillRoll();
       drawActors();
       
       
@@ -2558,7 +2977,8 @@ async function pickEvent(ev){
       });
       const covers=Object.fromEntries(Object.entries(row.items).filter(([k,v])=>/^covers\/\d{4}-\d{2}-\d{2}$/.test(k)&&typeof v==='string').map(([k,v])=>[k.slice(7),v]));
       const avatars=Object.fromEntries(['Anya','Brian'].filter(n=>row.items['avatars/'+n]).map(n=>[n,row.items['avatars/'+n]]));
-      return {entries,covers,avatars,relationshipStartDate:row.items.relationshipStartDate || ''};
+      const groceries=Object.fromEntries(Object.entries(row.items).filter(([k,v])=>/^groceries\/[a-zA-Z0-9_-]+$/.test(k)&&v&&typeof v.name==='string').map(([k,v])=>[k.slice(10),v]));
+      return {entries,covers,avatars,groceries,relationshipStartDate:row.items.relationshipStartDate || ''};
     }
     function mergeChanges(row,base,changes) {
       const items = {...row.items};
@@ -2578,7 +2998,7 @@ async function pickEvent(ev){
       const next = unpack(row);
       lastEditLabel=describeEdit(row);
       lastRevision=row.revision; state=next; cloudBaseline=clone(next);
-      cloudReady=true; startPresence(); cloudError=''; refreshView(); loginScreen(false); paintCloudStatus();
+      cloudReady=true; startPresence(); cloudError=''; refreshView(); loginScreen(false); paintCloudStatus();checkRecap();
     }
     async function readRow() {
       const {data,error}=await requestWithTimeout(signal =>
@@ -2740,7 +3160,7 @@ async function pickEvent(ev){
     $('historyReload').onclick=loadHistory;
     $('historyAll').onclick=()=>fetchVersions(historyIndex.map(r=>r.revision),true);
     function loginScreen(show,message = '') {
-      if(show){stopPresence();for(const d of [...stack].reverse())d.close();origin=null}
+      if(show){autoDay='';autoRevision=-1;$('shopping').reset();$('groceries').replaceChildren();stopPresence();for(const d of [...stack].reverse())d.close();origin=null}
       $('historyButton').classList.toggle('hidden',show||!cloudReady||!cloudUser);
       if(show){$('historyDialog').close();resetHistory()}
       document.getElementById('loginScreen').classList.toggle('hidden',!show);
