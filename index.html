@@ -229,7 +229,7 @@
     .actions,.caltools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
     .listrow h3{margin:0 0 4px}.listrow p{margin:5px 0 0;white-space:pre-wrap;font-size:13px}
     .reviewed{color:#775292;background:var(--lavender-pale);padding:7px 10px;border-radius:9px}
-    @media(hover:hover) and (pointer:fine){.listrow .reviewBtn{opacity:0}.listrow:hover .reviewBtn,.listrow:focus-within .reviewBtn{opacity:1}}
+    
     .reviewBtn{transition:opacity .16s}.listrow input[type=checkbox]{flex:none}
     .groupname{margin:24px 0 10px;font-family:Georgia,serif;font-weight:500;font-size:21px}
     .quickFood{margin-bottom:20px}.quickFood .form-grid{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
@@ -992,6 +992,26 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
  .tripLine{font-size:16px}
  .tripPicker p{margin:8px 0;font-size:15px}
 }
+</style><style>
+.photoTools{display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:min(72vw,270px)}
+#albumDay[hidden]{display:none}
+#photoView img{margin-inline:auto}
+#agenda .dayTags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+#agenda .dayTags:empty{display:none}
+#agenda .dayTags .quick-link{display:inline-flex;margin:0;min-width:0;max-width:100%;padding:8px 10px;white-space:normal;overflow-wrap:anywhere}
+.dayTags .pix{flex:none}
+#rows .tripRow{padding:10px 12px;gap:8px;margin:8px 0}
+.tripRow .rowTitle{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.tripRow .rowTitle>*{margin:0}
+.tripRow .grow>small{display:inline-block;margin:4px 12px 0 0}
+.tripRow .grow>small:empty{display:none}
+.tripRow .stops{display:inline;cursor:pointer}
+.tripRow .stops[open]{display:block}
+.tripRow summary{display:inline list-item;list-style-position:inside;color:#305740;font-size:15px;padding:5px 0}
+.tripRow summary:hover{text-decoration:underline}
+.tripRow .stopList{margin:4px 0}
+.tripRow .stopList label{padding:5px 0}
+@media(max-width:760px){#rows .tripRow .actions{gap:6px;flex-wrap:wrap}}
 </style></head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -1096,7 +1116,7 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
       <p class="muted">JSON includes tracker data and photo paths. Back up the photos separately. Downloads leave your live tracker unchanged.</p>
     </div>
   </dialog>
-  <dialog id="photoView"><button data-exit class="btn btn-small">Close photo</button><img id="largePhoto" alt="Calendar photo"></dialog>
+  <dialog id="photoView"><div class="photoTools"><button data-exit class="btn btn-small">Close photo</button><button id="albumDay" hidden class="btn btn-small">Open day</button></div><img id="largePhoto" alt="Calendar photo"></dialog>
   <script>
     'use strict';
 
@@ -1238,14 +1258,16 @@ function toggleLinked(entry,checked){
   if(plan)updatePlanStatus(plan);
  }
 }
+const expandedTrips=new Set();
 function itinerary(e){
  if(!linkIds(e).length)return '';
- return '<div class="stopList">'+linkIds(e).map(id=>{
+ const ids=linkIds(e),count=ids.filter(id=>{const source=sourceFor(id);return source&&done(source)}).length;
+ return `<details class="stops" ${expandedTrips.has(e.id)?'open':''}><summary>Activities · ${count}/${ids.length}</summary><div class="stopList">`+ids.map(id=>{
   const source=sourceFor(id);
   if(!source)return '<p>Activity unavailable · Edit the plan to remove it.</p>';
-  return `<label><input type="checkbox" data-source="${esc(id)}" ${done(source)?'checked':''}>
-    ${pixelIcon(sectionIcons[group(source)])}<span>${esc(source.item)}<small>${esc(building(group(source)))}</small></span></label>`;
- }).join('')+'</div>';
+  return `<label title="${esc(building(group(source)))}"><input type="checkbox" data-source="${esc(id)}" ${done(source)?'checked':''}>
+    ${pixelIcon(sectionIcons[group(source)])}<span>${esc(source.item)}</span></label>`;
+ }).join('')+'</div></details>';
 }
 let refreshPicker=null;
 function planDay(entry){
@@ -1323,7 +1345,7 @@ function planDay(entry){
    const e=sourceFor(id),other=bookedBy(id);
    const unavailable=!e||(other&&other.id!==original?.id)||(done(e)&&!linkIds(original).includes(id));
    return `<div class="tripLine">${e?pixelIcon(sectionIcons[group(e)]):''}<span>${esc(e?.item||'Removed activity')}
-    <small>${unavailable?'Unavailable':esc(building(group(e)))+(done(e)?' · Done':'')}</small></span>
+    ${unavailable?'<small>Unavailable</small>':done(e)?'<small>Done</small>':''}</span>
     <button type="button" class="btn btn-small" data-unpick="${esc(id)}" aria-label="Remove ${esc(e?.item||'activity')}">Remove</button></div>`
   }).join('')||'<p>Add activities from one or more buildings.</p>';
  }
@@ -1656,7 +1678,7 @@ function animateRoom(id){
   sc.fillStyle=g;sc.fillRect(0,0,480,160);
   const night=phase==='night';
   if(night)for(let i=0;i<74;i++){
-   const x=i*73%481,y=i*37%87;p(x,y,1,1,milk);
+   const x=i*73%481,y=i*37%87;if(id===0&&Math.hypot(x-204,y-53)<51)continue;p(x,y,1,1,milk);
    if(i%9===0){p(x-1,y,3,1,milk);p(x,y-1,1,3,milk)}
   }
   const x=id===1?297:290,y=night?24:phase==='day'?22:50;
@@ -1665,6 +1687,7 @@ function animateRoom(id){
   }
   for(let i=0;i<14;i++){
    const x=(i*139+32)%490-20,y=(i*21+5)%74,w=18+i%5*5;
+   if(id===0&&x<257&&x+w+10>152)continue;
    const col=night?'#8186bd4a':phase==='day'?'#ffffffaa':'#ffe3b67a';
    p(x,y,w,2,col);p(x+6,y-3,w-13,3,col);p(x+12,y-5,6,2,col);p(x+w+4,y,6,1,col)
   }
@@ -1678,7 +1701,9 @@ function animateRoom(id){
    let ok=y<105&&red>75&&b>196&&green>144&&b-red>64&&b-green>21;
    if(id===0){
     // Clear the printed wheel and pennants. Keep the treeline and ticket booths.
-    if(Math.hypot(x-204,y-53)<49&&y<90&&!(y>72&&green>red&&green>b))ok=true;
+    // Include the outside edges of the printed gondolas. Trace the roof and shrubs below.
+    const edge=x<170?73:x<179?76:x<186?81:x<194?85:x<201?89:x<215?90:x<223?93:x<232?90:x<244?86:82;
+    if(x>=153&&x<=256&&y<edge)ok=true;
     if((x>=100&&x<125&&y>=8&&y<30)||(x>=133&&x<=150&&y>=30&&y<46)||(x>=444&&x<=466&&y>6&&y<27))ok=true;
    }
    if(id===2)ok=ok&&(x<63||x>439);
@@ -1690,7 +1715,9 @@ function animateRoom(id){
  }
  function wonder(){
   const lit=phase==='night'||phase==='sunset',steel=lit?'#ffc566':'#a63936';
-  for(const dx of [-21,21])line(203,52,203+dx,90,'#613743',3);
+  c.save();
+  c.beginPath();c.moveTo(150,0);c.lineTo(258,0);c.lineTo(258,79);c.lineTo(232,84);c.lineTo(221,92);c.lineTo(197,89);c.lineTo(150,70);c.closePath();c.clip();
+  for(const dx of [-21,21])line(204,53,204+dx,90,'#613743',3);
   for(let i=0;i<12;i++){
    const a=t*.014+i*Math.PI/6,x=204+42*Math.cos(a),y=53+42*Math.sin(a);
    line(204,53,x,y,steel,1);
@@ -1698,10 +1725,11 @@ function animateRoom(id){
   }
   for(let i=0;i<12;i++){
    const a=t*.014+i*Math.PI/6,x=204+42*Math.cos(a),y=53+42*Math.sin(a);
-   if(y>89)continue;
+
    r(x-5,y-4,11,10,'#533041');r(x-4,y-3,9,5,lit?'#fff493':milk);r(x-4,y+2,9,3,[rose,slate,'#dd932e'][i%3]);
    if(lit)for(let k=1;k<6;k++)r(204+7*k*Math.cos(a),53+7*k*Math.sin(a),2,2,i%2?'#fff2ac':'#f89088')
   }
+  c.restore();
   disk(204,53,6,bark);disk(204,53,4,rose);disk(204,53,2,milk);
   for(const [x,y,w,col] of [[100,10,22,rose],[133,32,16,rose],[444,9,20,sun]]){
    for(let i=0;i<w;i++){
@@ -1966,6 +1994,7 @@ document.querySelectorAll('dialog').forEach(d=>{
    (stack.at(-1)||document.body).append($('toast'));
    if(d.id==='entryModal'){refreshPicker=null;releasePreviews();releasePreviews=()=>{};$('entryForm').onsubmit=null;$('formFields').replaceChildren()}
    if(d.id==='room'){clearInterval(filmTimer);origin=null;currentCategoryId=currentSectionId=null;$('categoryView').replaceChildren()}
+   if(d.id==='photoView'){$('albumDay').hidden=true;$('albumDay').onclick=null}
    if(d.id==='daySheet')$('dayDetails').replaceChildren();
    if(d.id==='counterDialog')$('counterBody').replaceChildren();
    if(d.id==='calendarPopup'){clearTimeout(pendingDay);$('calendarContent').replaceChildren()}
@@ -2813,12 +2842,18 @@ function album(delta){
   const list=rows.slice(offset,offset+9);
   const plates=list.map(([date,path,item])=>{
    const label=esc(formatDate(date)+' · '+item);
-   return `<button aria-label="${label}" title="${label}">${imageTag(path,'')}<span>${esc(formatDate(date).split(',')[0])}</span></button>`
+   return `<button data-album-day="${esc(date)}" aria-label="${label}" title="${label}">${imageTag(path,'')}<span>${esc(formatDate(date).split(',')[0])}</span></button>`
   }).join('');
   return `<div class="sheet albumFace">${plates?'<div class="plates">'+plates+'</div>':offset?'':'<p>No photographs recorded this month.</p>'}</div>`
  }).join('');
  $('leaf').querySelectorAll('button').forEach(b=>b.onclick=()=>{
    if(!b.firstChild.src)return;
+   const day=b.dataset.albumDay;
+   $('albumDay').hidden=false;
+   $('albumDay').onclick=()=>{
+     dismiss($('photoView'));
+     yearly=false;daily=true;showCalendar(day)
+   };
    $('largePhoto').src=b.firstChild.src;show($('photoView'))
  });
  photos()
@@ -3000,20 +3035,23 @@ const tabs=place.sections.length>1;
       });
       if(!readOnly&&group(e)==='restaurants')info.push(!coords(e.data?.coordinates)?'No coordinates':origin?km(e).toFixed(2)+' km':'Choose a starting point');
       const review=[e.rating?e.rating+'/5':'',e.spent?'Spent: '+e.spent:'',e.afterthoughts].filter(Boolean).map(esc).join(' · ');
-      const canReview=!readOnly&&!events(e)&&group(e)!=='milestones'&&(group(e)!=='restaurants'||complete);
-      return `<article class="listrow" data-row="${id}">${readOnly||events(e)?'':`<input type="checkbox" aria-label="Complete ${esc(planName(e))}" ${complete?'checked':''}>`}
-        <div class="grow"><h3>${esc(planName(e))}</h3>
+      const canReview=!readOnly&&!events(e)&&group(e)!=='milestones'&&complete;
+      return `<article class="listrow${isDatePlan(e)?' tripRow':''}" data-row="${id}">${readOnly||events(e)?'':`<input type="checkbox" aria-label="Complete ${esc(planName(e))}" ${complete?'checked':''}>`}
+        <div class="grow"><div class="rowTitle"><h3>${esc(planName(e))}</h3>
         ${isDatePlan(e)&&e.plannedDate?`<button class="quick-link tripDate" data-act="calendar">${pixelIcon('calendar')}${esc(formatDate(e.plannedDate))}</button>`:''}
-        ${itinerary(e)}
+        </div>
         ${isStop(e)&&bookedBy(e.id)?`<button class="quick-link tripDate" data-act="booking">${pixelIcon('ticket')} Wonderland · ${esc(formatDate(bookedBy(e.id).plannedDate))}</button>`:''}
         <small>${[...tags.filter(Boolean).map(esc),...info].join(' · ')}${e.data?.coordinates?'<br>'+esc(e.data.coordinates):''}</small>
         ${e.notes?`<p>${esc(e.notes)}</p>`:''}${review?`<p class="reviewed">${e.rating?pixelIcon('star'):''}${review}</p>`:''}
+        ${itinerary(e)}
         ${complete&&!readOnly?`<label class="completion-date">Completed <input type="date" min="2026-08-01" value="${esc(e.completionDate||e.data?.visitDate||'')}"></label>`:''}</div>
         ${readOnly?'':`<div class="actions">${canReview?`<button class="btn btn-small btn-soft reviewBtn" data-act="review"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-unrated"/></svg> ${review?'Edit review':'Review'}</button>`:''}<button class="btn btn-small" data-act="edit">Edit</button><button class="btn btn-small btn-danger" data-act="delete">Delete</button></div>`}</article>`;
     }
     function bindRows(root){
       root.querySelectorAll('[data-row]').forEach(row=>{
         const id=row.dataset.row;
+        const detail=row.querySelector('details.stops');
+        if(detail)detail.ontoggle=()=>{if(detail.isConnected)detail.open?expandedTrips.add(id):expandedTrips.delete(id)};
         row.querySelectorAll('button').forEach(b=>b.onclick=()=>{
           if(b.dataset.act==='calendar'){yearly=false;daily=true;return showCalendar(state.entries.find(e=>e.id===id)?.plannedDate)}
           if(b.dataset.act==='booking')return openEntryModal(bookedBy(id)?.id);
@@ -3204,26 +3242,33 @@ async function pickEvent(ev){
  e.updatedAt=Date.now();renderCalendar();await saveState();
 }
     let pendingDay=0;
+    let calendarToday=todayISO();
+    function refreshCalendarDate(){
+      if($('calendarPopup').open&&calendarToday!==todayISO())renderCalendar()
+    }
+    setInterval(refreshCalendarDate,15000);
+    document.addEventListener('visibilitychange',refreshCalendarDate);
     function renderCalendar(){
       if(selected<FIRST_DAY)selected=FIRST_DAY;
       const annualScroll=yearly&&$('daySheet').open?$('calendarContent').querySelector('.annual')?.scrollTop:0;
       clearTimeout(pendingDay);
       const first=selected.slice(0,8)+'01',start=shift(first,-((utc(first).getUTCDay()+6)%7));
       const heading=daily?utc(selected).toLocaleString('en',{weekday:'long',timeZone:'UTC'}):yearly?selected.slice(0,4):utc(first).toLocaleString('en',{month:'long',year:'numeric',timeZone:'UTC'});
-      const days=new Map();
+      const days=new Map(),today=todayISO();
+      calendarToday=today;
       for(const e of state.entries.filter(e=>!archived(e)&&!(isCounter(e)&&recurring(e)))){
         // Preserve older standalone dates until a Wonderland plan takes over.
         if(isStop(e)&&bookedBy(e.id))continue;
-        const date=eventDate(e);if(!date)continue;
+        const date=eventDate(e);if(!date||(isDatePlan(e)&&date<today))continue;
         if(!days.has(date))days.set(date,[]);
         days.get(date).push(e);
       }
       const rows=days.get(selected)||[],cover=dayCover(selected,rows),top=featured(rows),multiple=rows.filter(events).length>1;
       const links=rows.some(events)?counters().filter(e=>recurring(e)&&anchor(e)&&selected>=anchor(e)&&occurrence({...e,auto:false},selected)===selected):[];
       function agendaHTML(){return `<section class="agenda-pane" aria-label="Selected day"><div class="dayhead"><h2>${esc(formatDate(selected))}</h2><button class="btn btn-primary" id="addEvent"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-plus"/></svg> Add event</button></div>
-       <div id="agenda">${links.map(e=>`<button class="quick-link" data-linked="${esc(e.id||'')}">${pixelIcon('clock')} ${esc(e.item)}</button>`).join('')}${rows.sort((a,b)=>Number(isDatePlan(b))-Number(isDatePlan(a))||earliestFirst(a,b)).map(e=>events(e)?
-        `<article class="listrow ${multiple&&e===top?'featured':''}" data-row="${esc(e.id)}"><div class="grow">${multiple?`<label class="featurePick"><input type="radio" name="featureEvent" value="${esc(e.id)}" ${e===top?'checked':''}>${e===top?'Highlighted event':'Highlight event'}</label>`:''}<small>${esc([displayKind(e),e.data?.time,e.data?.location].filter(Boolean).join(' · '))}</small><h3>${esc(e.item)}</h3>${[['',e.data?.description],['Shared',e.notes],['Anya',e.data?.notesAnya],['Brian',e.data?.notesBrian]].filter(([,v])=>v).map(([label,v])=>`<p class="notePart">${label?'<strong>'+label+' · </strong>':''}${esc(v)}</p>`).join('')}${gallery(e,cover,e===top)}</div><div class="actions"><button class="btn btn-danger btn-small" data-act="delete">Delete</button><button class="btn btn-small" data-act="edit">Edit</button></div></article>`:
-        `<button class="quick-link" style="margin:0 0 12px;width:100%" data-plan="${esc(e.id)}">${isDatePlan(e)?pixelIcon('ticket')+' Wonderland · ':''}${esc(planName(e))}${isDatePlan(e)?(e.data?.location?' · '+esc(e.data.location):''):' · '+esc(getSection(e.categoryId,group(e)).name)} <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-next"/></svg></button>`).join('')||'<p class="muted">No events or plans on this day.</p>'}</div></section>`}
+       <div id="agenda"><div class="dayTags">${links.map(e=>`<button class="quick-link" data-linked="${esc(e.id||'')}">${pixelIcon('clock')} ${esc(e.item)}</button>`).join('')}${rows.filter(e=>!events(e)).map(e=>
+         `<button class="quick-link" data-plan="${esc(e.id)}">${pixelIcon(isDatePlan(e)?'ticket':'clock')} ${esc(planName(e))}</button>`).join('')}</div>${rows.length||links.length?rows.filter(events).sort(earliestFirst).map(e=>
+        `<article class="listrow ${multiple&&e===top?'featured':''}" data-row="${esc(e.id)}"><div class="grow">${multiple?`<label class="featurePick"><input type="radio" name="featureEvent" value="${esc(e.id)}" ${e===top?'checked':''}>${e===top?'Highlighted event':'Highlight event'}</label>`:''}<small>${esc([displayKind(e),e.data?.time,e.data?.location].filter(Boolean).join(' · '))}</small><h3>${esc(e.item)}</h3>${[['',e.data?.description],['Shared',e.notes],['Anya',e.data?.notesAnya],['Brian',e.data?.notesBrian]].filter(([,v])=>v).map(([label,v])=>`<p class="notePart">${label?'<strong>'+label+' · </strong>':''}${esc(v)}</p>`).join('')}${gallery(e,cover,e===top)}</div><div class="actions"><button class="btn btn-danger btn-small" data-act="delete">Delete</button><button class="btn btn-small" data-act="edit">Edit</button></div></article>`).join(''):'<p class="muted">No events or plans on this day.</p>'}</div></section>`}
       // Only include weeks that contain at least one day of the displayed month.
       const firstDay=utc(first);
       const monthLength=new Date(Date.UTC(firstDay.getUTCFullYear(),firstDay.getUTCMonth()+1,0)).getUTCDate();
