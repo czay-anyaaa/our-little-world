@@ -1012,6 +1012,37 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 .tripRow .stopList{margin:4px 0}
 .tripRow .stopList label{padding:5px 0}
 @media(max-width:760px){#rows .tripRow .actions{gap:6px;flex-wrap:wrap}}
+</style><style>#leaf .albumFace{overflow:hidden}
+#leaf .plates{height:100%;width:100%;aspect-ratio:auto;grid-template-rows:repeat(var(--photoRows,3),minmax(0,1fr));gap:clamp(3px,1.6cqw,8px)}
+#leaf .plates button{overflow:hidden}
+.reviewTabs{display:flex;gap:6px}
+.reviewTabs button{flex:1;min-width:0;padding:7px 1px;border:2px solid #985a31;background:#f6d38e;border-radius:4px;color:#53331d}
+.reviewTabs [aria-selected=true]{background:#335a45;color:#fff6ce;border-color:#253a28}
+.starRead{display:inline-flex;align-items:center;gap:1px;vertical-align:middle;margin-left:10px}
+.reviewTabs .starRead{display:flex;margin:5px auto 0;justify-content:center}
+.starRead .pix{width:16px;height:16px}
+.ratingPanel[hidden]{display:none!important}
+.ratingPanel .stars{align-items:center;gap:0;margin:0 0 12px}
+.ratingPanel .stars button{width:clamp(33px,10vw,46px);height:42px;padding:2px}
+.ratingPanel .stars .pix{width:26px;height:26px}
+.ratingPanel .stars .clearRating{width:auto;margin-left:8px;font:inherit!important;font-size:15px!important;text-decoration:underline;color:#683821}
+.ratingPanel textarea{min-height:105px}
+.pairRead{margin:5px 0}
+.pairRead summary{cursor:pointer;color:#2e563c;font-size:16px}
+.pairRead .reviewed{margin-top:8px;padding:6px 12px;background:#e5ebac}
+.pairRead .reviewed>div{padding:6px 0}
+.pairRead .reviewed>div+div{border-top:1px dashed #8c894c}
+.pairRead .reviewed p{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 0}
+.listrow:has(.pairRead){cursor:pointer}
+.listrow:has(.pairRead) .rowTitle h3{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.listrow:has(.pairRead[open]) .rowTitle h3{white-space:normal;overflow-wrap:anywhere}
+.locWrap{position:relative;min-width:0;display:grid}
+.locWrap input{width:100%;margin:0}
+.locGhost{position:absolute;inset:0;white-space:pre;display:flex;align-items:center;pointer-events:none;overflow:hidden;border:0 solid transparent;color:#987f66;text-align:left}
+.locGhost span{flex:none;line-height:inherit;font:inherit;user-select:none}
+.locGhost span:first-child{visibility:hidden}
+.locGhost span:last-child{pointer-events:auto;cursor:pointer;touch-action:manipulation}
+@media(max-width:440px){.reviewTabs .starRead .pix{width:12px;height:12px}}
 </style></head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -2803,7 +2834,19 @@ function turnPage(direction,previous){
  turnFrame=requestAnimationFrame(draw)
 }
 
-let albumSpread=0;
+let albumSpread=0,albumCapacity=18;
+function photoRows(){
+ const page=$('leaf'),width=page.clientWidth/2,height=page.clientHeight;
+ if(!width||!height)return 3;
+ const cell=width*.92/3;
+ return Math.max(1,Math.round((height-6)/(cell+Math.min(22,cell*.25))))
+}
+if(typeof ResizeObserver!=='undefined'){
+ const resizeAlbum=new ResizeObserver(()=>{
+   if($('folio').open&&bookMode==='photos'&&photoRows()*6!==albumCapacity)album(0)
+ });
+ resizeAlbum.observe($('leaf'))
+}
 function photoMonths(){
  const months=state.entries.filter(e=>events(e)&&eventDate(e)>=FIRST_DAY&&pathsOf(e).length).map(e=>eventDate(e).slice(0,7));
  return [...new Set(months)].sort().reverse()
@@ -2821,25 +2864,29 @@ function monthPhotos(){
  return calendarMonth(bookMonth).flatMap(e=>pathsOf(e).map(path=>[eventDate(e),path,e.item]))
 }
 function album(delta){
+ const count=photoRows(),face=count*3,capacity=2*face;
+ albumSpread=Math.floor(albumSpread*albumCapacity/capacity);
+ albumCapacity=capacity;
+ $('leaf').style.setProperty('--photoRows',count);
  const months=photoMonths();
  let index=months.indexOf(bookMonth);
  if(index<0&&months.length){index=0;bookMonth=months[0];albumSpread=0}
  let rows=monthPhotos();
  albumSpread+=delta;
  if(albumSpread<0&&index>0){
-  bookMonth=months[--index];rows=monthPhotos();albumSpread=Math.floor((rows.length-1)/18)
- }else if(albumSpread*18>=rows.length&&delta>0&&index+1<months.length){
+  bookMonth=months[--index];rows=monthPhotos();albumSpread=Math.floor((rows.length-1)/capacity)
+ }else if(albumSpread*capacity>=rows.length&&delta>0&&index+1<months.length){
   bookMonth=months[++index];rows=monthPhotos();albumSpread=0
  }
- albumSpread=Math.max(0,Math.min(albumSpread,Math.floor((rows.length-1)/18)));
- const start=albumSpread*18,month=monthName(bookMonth);
+ albumSpread=Math.max(0,Math.min(albumSpread,Math.floor((rows.length-1)/capacity)));
+ const start=albumSpread*capacity,month=monthName(bookMonth);
  $('earlier').disabled=!start&&index<=0;
- $('later').disabled=start+18>=rows.length&&index>=months.length-1;
+ $('later').disabled=start+capacity>=rows.length&&index>=months.length-1;
  $('bookDate').textContent=$('titleMeasure').textContent=month;
  $('bookDate').className=start?'continued':'';
- $('secondDate').textContent=rows.length>start+9?month:'';
- $('leaf').innerHTML=[start,start+9].map(offset=>{
-  const list=rows.slice(offset,offset+9);
+ $('secondDate').textContent=rows.length>start+face?month:'';
+ $('leaf').innerHTML=[start,start+face].map(offset=>{
+  const list=rows.slice(offset,offset+face);
   const plates=list.map(([date,path,item])=>{
    const label=esc(formatDate(date)+' · '+item);
    return `<button data-album-day="${esc(date)}" aria-label="${label}" title="${label}">${imageTag(path,'')}<span>${esc(formatDate(date).split(',')[0])}</span></button>`
@@ -2970,6 +3017,7 @@ function fillRoll(){
   }
  })
 }
+suggestLocation($('gLoc'));
 $('shopping').onsubmit=async ev=>{
  ev.preventDefault();const name=$('gName').value.trim();if(!name||!canEdit())return;
  const form=ev.currentTarget;form.inert=true;
@@ -3018,7 +3066,7 @@ const tabs=place.sections.length>1;
       const s=getSection(currentCategoryId,currentSectionId);
       getCategory(currentCategoryId).sections.forEach(t=>{if($('count-'+t.id))$('count-'+t.id).textContent=state.entries.filter(e=>group(e)===t.id).length||''});
       const search=$('entrySearch').value.trim().toLowerCase(), priority=$('priorityFilter')?.value;
-      const all=state.entries.filter(e=>group(e)===s.id&&(!priority||priority===e.priority)&&(!search||[planName(e),e.notes,e.suggestedBy,e.afterthoughts,...Object.values(e.data||{})].join(' ').toLowerCase().includes(search)));
+      const all=state.entries.filter(e=>group(e)===s.id&&(!priority||priority===e.priority)&&(!search||[planName(e),e.notes,e.suggestedBy,e.afterthoughts,...reviewers.map(n=>e.reviews?.[n]?.notes),...Object.values(e.data||{})].join(' ').toLowerCase().includes(search)));
       const labels=({restaurants:['On Our Radar','Been To & Tried'],recipes:['To cook','Made together'],milestones:['Upcoming','Memories'],movies:['Watch next','Watched'],tv:['Watch next','Watched']})[s.id]||['Planned','Completed'];
       $('rows').innerHTML=labels.map((label,i)=>{
         const entries=byDistance(sortEntries(all.filter(e=>!!done(e)===!!i)));
@@ -3034,7 +3082,7 @@ const tabs=place.sections.length>1;
         return k==='url'?`<a href="${esc(safeUrl(v))}" target="_blank" rel="noopener noreferrer">Link <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-link"/></svg></a>`:esc(label)+': '+esc(v);
       });
       if(!readOnly&&group(e)==='restaurants')info.push(!coords(e.data?.coordinates)?'No coordinates':origin?km(e).toFixed(2)+' km':'Choose a starting point');
-      const review=[e.rating?e.rating+'/5':'',e.spent?'Spent: '+e.spent:'',e.afterthoughts].filter(Boolean).map(esc).join(' · ');
+      const review=reviewSummary(e);
       const canReview=!readOnly&&!events(e)&&group(e)!=='milestones'&&complete;
       return `<article class="listrow${isDatePlan(e)?' tripRow':''}" data-row="${id}">${readOnly||events(e)?'':`<input type="checkbox" aria-label="Complete ${esc(planName(e))}" ${complete?'checked':''}>`}
         <div class="grow"><div class="rowTitle"><h3>${esc(planName(e))}</h3>
@@ -3042,7 +3090,7 @@ const tabs=place.sections.length>1;
         </div>
         ${isStop(e)&&bookedBy(e.id)?`<button class="quick-link tripDate" data-act="booking">${pixelIcon('ticket')} Wonderland · ${esc(formatDate(bookedBy(e.id).plannedDate))}</button>`:''}
         <small>${[...tags.filter(Boolean).map(esc),...info].join(' · ')}${e.data?.coordinates?'<br>'+esc(e.data.coordinates):''}</small>
-        ${e.notes?`<p>${esc(e.notes)}</p>`:''}${review?`<p class="reviewed">${e.rating?pixelIcon('star'):''}${review}</p>`:''}
+        ${e.notes?`<p>${esc(e.notes)}</p>`:''}${review}
         ${itinerary(e)}
         ${complete&&!readOnly?`<label class="completion-date">Completed <input type="date" min="2026-08-01" value="${esc(e.completionDate||e.data?.visitDate||'')}"></label>`:''}</div>
         ${readOnly?'':`<div class="actions">${canReview?`<button class="btn btn-small btn-soft reviewBtn" data-act="review"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-unrated"/></svg> ${review?'Edit review':'Review'}</button>`:''}<button class="btn btn-small" data-act="edit">Edit</button><button class="btn btn-small btn-danger" data-act="delete">Delete</button></div>`}</article>`;
@@ -3050,6 +3098,14 @@ const tabs=place.sections.length>1;
     function bindRows(root){
       root.querySelectorAll('[data-row]').forEach(row=>{
         const id=row.dataset.row;
+        const panel=row.querySelector('details.pairRead');
+        if(panel){
+          panel.ontoggle=()=>{if(panel.isConnected)panel.open?openReviews.add(id):openReviews.delete(id)};
+          row.onclick=ev=>{
+            if(ev.target.closest('button,input,a,label,details,select,textarea')||window.getSelection()?.toString())return;
+            panel.open=!panel.open
+          }
+        }
         const detail=row.querySelector('details.stops');
         if(detail)detail.ontoggle=()=>{if(detail.isConnected)detail.open?expandedTrips.add(id):expandedTrips.delete(id)};
         row.querySelectorAll('button').forEach(b=>b.onclick=()=>{
@@ -3075,6 +3131,7 @@ const tabs=place.sections.length>1;
       if(busy||!canEdit())return;
       $('modalEyebrow').textContent=sub;$('modalTitle').textContent=title;$('modalSubtitle').textContent='';
       $('formFields').innerHTML=html;$('saveEntryBtn').textContent=label;
+      suggestLocation($('formFields').querySelector('input[name=location]'));
       show($('entryModal'));
       $('entryForm').onsubmit=ev=>{ev.preventDefault();if(!busy&&!uploading&&canEdit())return submit(ev.currentTarget)};
       $('formFields').querySelector('input:not([type=hidden]),select,textarea,button')?.focus();
@@ -3135,24 +3192,126 @@ const tabs=place.sections.length>1;
       }
       return commit(form,original,next);
     }
-    function reviewEntry(id){
-      const orig=clone(state.entries.find(e=>e.id===id)),food=orig.categoryId==='food';
-      modal(planName(orig),'Afterthoughts',`<div class="field full"><label>Rating</label><div class="stars" id="stars"></div></div>`+
-        buildField({...input('afterthoughts','Afterthoughts','textarea'),full:true},orig.afterthoughts)+
-        (group(orig)==='restaurants'?buildField(input('visit','Visit date','date'),orig.completionDate||orig.data?.visitDate)+buildField(input('estimate','Estimated budget'),orig.data?.budget):'')+
-        (food?buildField(input('spent','Actual spending'),orig.spent||orig.data?.cost):''),'Save review',form=>{
-          const next=clone(orig);next.rating=score;next.afterthoughts=$('field-afterthoughts').value.trim();
-          if(group(next)==='restaurants'){next.data??={};next.data.budget=$('field-estimate').value.trim();next.completionDate=next.data.visitDate=$('field-visit').value}
-          if(food){next.spent=$('field-spent').value.trim();if(next.data)delete next.data.cost;}
-          commit(form,orig,next);
-        });
-      let score=String(orig.rating||'');
-      function stars(){
-        $('stars').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" aria-label="${n} stars" aria-pressed="${Number(score)===n}">${pixelIcon(n<=Number(score)?'star':'unrated')}</button>`).join('')+'<button type="button" style="font-size:12px">Clear</button>';
-        [...$('stars').children].forEach((b,i)=>b.onclick=()=>{score=i===5?'':String(i+1);stars();$('stars').children[i].focus()});
-      }
-      if($('stars'))stars();
+// Preserve the original shared review. Named reviews live on the same entry.
+const reviewers=['Anya','Brian'],openReviews=new Set();
+function starsText(score){
+ return '<span class="starRead" role="img" aria-label="'+(score?Number(score)+' out of 5':'Unrated')+'">'+[1,2,3,4,5].map(n=>pixelIcon(n<=Number(score)?'star':'unrated')).join('')+'</span>';
+}
+function reviewSummary(e){
+ const old=e.rating||e.afterthoughts;
+ const pair=e.reviews||{};
+ if(!old&&!e.spent&&!reviewers.some(n=>pair[n]?.rating||pair[n]?.notes))return '';
+ const block=(name,rating,notes)=>`<div><strong>${name}</strong>${starsText(rating)}${notes?'<p>'+esc(notes)+'</p>':''}</div>`;
+ return `<details class="pairRead" ${openReviews.has(e.id)?'open':''}><summary>Reviews</summary><div class="reviewed">
+ ${reviewers.map(n=>block(n,pair[n]?.rating,pair[n]?.notes)).join('')}
+ ${old?block('Shared',e.rating,e.afterthoughts):''}${e.spent?'<div>Spent · '+esc(e.spent)+'</div>':''}</div></details>`
+}
+function reviewEntry(id){
+ const orig=clone(state.entries.find(e=>e.id===id)),food=orig.categoryId==='food';
+ const scores={},names=[...reviewers];
+ if(orig.rating||orig.afterthoughts)names.push('Shared');
+ const panels=names.map(name=>{
+  const shared=name==='Shared',data=orig.reviews?.[name];
+  scores[name]=String((shared?orig.rating:data?.rating)||'');
+  return `<div id="panel${name}" class="field full ratingPanel" role="tabpanel" aria-labelledby="tab${name}" hidden>
+    <div class="stars" id="stars${name}" role="group" aria-label="${name} rating"></div>
+    ${buildField({...input('thoughts'+name,shared?'Shared afterthoughts':name+'’s afterthoughts','textarea'),full:true},shared?orig.afterthoughts:data?.notes)}
+   </div>`
+ }).join('');
+ const tabs=names.map(n=>`<button type="button" role="tab" id="tab${n}" aria-controls="panel${n}">${n}<span id="score${n}"></span></button>`).join('');
+ modal(planName(orig),'Afterthoughts',`<div class="field full reviewTabs" role="tablist" aria-label="Reviews">${tabs}</div>`+panels+
+   (group(orig)==='restaurants'?buildField(input('visit','Visit date','date'),orig.completionDate||orig.data?.visitDate)+buildField(input('estimate','Estimated budget'),orig.data?.budget):'')+
+   (food?buildField(input('spent','Actual spending'),orig.spent||orig.data?.cost):''),'Save reviews',form=>{
+    const next=clone(orig);
+    next.reviews??={};
+    for(const n of names){
+      const rating=scores[n],notes=$('field-thoughts'+n).value.trim();
+      if(n==='Shared'){next.rating=rating;next.afterthoughts=notes}
+      else if(rating||notes)next.reviews[n]={rating,notes};
+      else delete next.reviews[n];
     }
+    if(group(next)==='restaurants'){next.data??={};next.data.budget=$('field-estimate').value.trim();next.completionDate=next.data.visitDate=$('field-visit').value}
+    if(food){next.spent=$('field-spent').value.trim();if(next.data)delete next.data.cost;}
+    return commit(form,orig,next);
+   });
+ function select(name){
+   for(const n of names){
+    $('panel'+n).hidden=n!==name;
+    $('tab'+n).setAttribute('aria-selected',String(n===name));
+    $('tab'+n).tabIndex=n===name?0:-1
+   }
+   $('tab'+name).focus()
+ }
+ function draw(name){
+   const group=$('stars'+name);
+   $('score'+name).innerHTML=starsText(scores[name]);
+   group.innerHTML=[1,2,3,4,5].map(n=>`<button type="button" aria-label="${name} · ${n} stars" aria-pressed="${Number(scores[name])===n}">${pixelIcon(n<=Number(scores[name])?'star':'unrated')}</button>`).join('')+'<button type="button" class="clearRating">Clear</button>';
+   [...group.children].forEach((b,i)=>b.onclick=()=>{scores[name]=i===5?'':String(i+1);draw(name);group.children[i].focus()});
+ }
+ names.forEach((n,i)=>{
+   draw(n);
+   $('tab'+n).onclick=()=>select(n);
+   $('tab'+n).onkeydown=ev=>{
+     if(['ArrowLeft','ArrowRight'].includes(ev.key)){
+       ev.preventDefault();select(names[(i+names.length+(ev.key==='ArrowLeft'?-1:1))%names.length])
+     }
+   }
+ });
+ select(accounts[cloudUser?.id]||'Anya')
+}
+
+// Derive suggestions from shared records. Never send a query to a geocoder.
+function locationMatch(prefix){
+ const key=prefix.toLowerCase(),counts=new Map();
+ if(!key.trim())return '';
+ function add(value){
+  if(typeof value!=='string')return;
+  const text=value.trim(),k=text.toLowerCase();
+  if(!k.startsWith(key))return;
+  const row=counts.get(k)||{text,total:0};
+  row.total++;counts.set(k,row)
+ }
+ for(const e of state.entries)add(e.data?.location||e.data?.whereToFind||e.location);
+ for(const g of Object.values(state.groceries||{}))add(g.loc);
+ const best=[...counts.values()].sort((a,b)=>b.total-a.total||a.text.length-b.text.length||a.text.localeCompare(b.text))[0];
+ return best?.text||''
+}
+function suggestLocation(field){
+ if(!field||field.dataset.inlineHint)return;
+ field.dataset.inlineHint='true';field.autocomplete='off';field.setAttribute('aria-autocomplete','inline');
+ const wrap=document.createElement('div'),ghost=document.createElement('div'),pre=document.createElement('span'),tail=document.createElement('span');
+ wrap.className='locWrap';ghost.className='locGhost';ghost.setAttribute('aria-hidden','true');
+ field.before(wrap);wrap.append(field,ghost);ghost.append(pre,tail);
+ let match='',composing=false;
+ function clear(){match='';tail.textContent='';pre.textContent=''}
+ function draw(){
+  clear();
+  if(composing||document.activeElement!==field||field.selectionStart!==field.value.length||field.selectionEnd!==field.value.length)return;
+  const text=locationMatch(field.value);
+  if(text.length<=field.value.length||(field.maxLength>0&&text.length>field.maxLength))return;
+  match=text;
+  const css=getComputedStyle(field);
+  for(const attr of ['fontFamily','fontWeight','fontSize','letterSpacing','lineHeight','paddingLeft','paddingRight','borderLeftWidth','borderRightWidth','textIndent'])ghost.style[attr]=css[attr];
+  pre.textContent=field.value;tail.textContent=text.slice(field.value.length);
+  ghost.scrollLeft=field.scrollLeft
+ }
+ function accept(ev){
+   if(!match)return;
+   ev.preventDefault();field.value=match;clear();field.setSelectionRange(field.value.length,field.value.length);
+   field.dispatchEvent(new Event('input',{bubbles:true}))
+ }
+ tail.onpointerdown=accept;
+ field.addEventListener('keydown',ev=>{
+  if(ev.isComposing||composing||ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey)return;
+  if(ev.key==='Tab'||ev.key==='ArrowRight')accept(ev);
+  if(ev.key==='Escape'&&match){ev.preventDefault();clear()}
+ });
+ field.addEventListener('compositionstart',()=>{composing=true;clear()});
+ field.addEventListener('compositionend',()=>{composing=false;draw()});
+ for(const type of ['focus','input','click','selectionchange','scroll'])field.addEventListener(type,draw);
+ field.addEventListener('blur',clear);
+ if(field.id==='gLoc')field.form?.addEventListener('reset',clear)
+}
     $('closeModal').onclick=$('cancelModal').onclick=closeModal;
     let selected=todayISO(),yearly=false,daily=false,uploading=false;
     const iso=d=>d.toISOString().slice(0,10);
