@@ -833,6 +833,35 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 #leaf .sheet:nth-child(2){margin-left:4%}
 #leaf .oldPage{position:absolute;inset:0;pointer-events:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:linear-gradient(90deg,#e0ae6a,#ffedbb 4%,#fff2c9 40%,#e6be83 48%,#a86942 49.7%,#69412f 50%,#c49056 50.5%,#ffedbc 54%,#fff4d3 92%,#e5b975)}
 @media(max-width:400px){#leaf .totals span{display:block}#leaf .totals b{display:block;margin-top:2px}}
+#room .towerBanner{container-type:inline-size}
+#room .towerBanner h1{font-size:min(26px,4.3cqw);line-height:1.08;padding:.6cqw 1.8cqw;margin-bottom:.65cqw}
+#leaf .recap{padding:0 4% 6px;container-type:inline-size}
+#leaf .recap h3,#leaf .highlights h3{margin:4px 0 9px}
+#leaf .recap .totals{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 5%}
+#leaf .recap .totals span{display:flex;align-items:center;gap:3px;line-height:1.22;font-size:clamp(13px,4.1cqw,16px);padding:5px 0}
+#leaf .recap .totals b{font-size:1.16em;display:inline;margin:0}
+#leaf .recap h3:not(:first-child){margin-top:17px}
+#leaf .visits{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;font-size:clamp(13px,4.3cqw,16px);text-align:center;line-height:1.35;margin:6px 0 9px}
+.visits span,.visits b{padding:3px 0}
+.visits span:nth-child(3n+1){text-align:left}
+.visits .lead{color:#235748;font-weight:bold}
+#leaf .recap small{display:block;font-size:13px;line-height:1.3;color:#724628}
+#leaf .recap .kinds{font-size:14px;color:#66442c}
+#leaf .highlights{padding:0 4% 8px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:5px;overflow:hidden}
+#leaf .highlights small{font-size:13px;text-align:center;line-height:1.25}
+.prints{min-width:0;min-height:0;display:grid;align-content:center;justify-content:center;gap:3px}
+.prints button{display:block;width:100%;height:100%;min-width:0;min-height:0;background:#fffae7;border:0;box-shadow:0 1px 2px #6036105c;cursor:pointer;touch-action:manipulation;padding:2px;position:relative}
+.prints button:hover,.prints button:focus-visible{outline:2px solid #366754;z-index:1}
+.prints img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#leaf .highlights p{align-self:center}
+@media(max-width:600px){
+ #leaf .recap .totals{gap:2px 4px}
+ #leaf .recap .totals span{flex-direction:column;align-items:start;justify-content:space-between;font-size:12px;line-height:1.15;padding:3px 0}
+ #leaf .recap .totals b{font-size:14px}
+ #leaf .recap small,#leaf .highlights small{font-size:11px}
+ #leaf .visits{font-size:12px;grid-template-columns:max-content 1fr 1fr} #leaf .visits span:nth-child(3n+1){max-width:4.7em;overflow-wrap:normal}
+ .prints button{padding:1px}
+}
 </style>
 </head>
 <body>
@@ -1413,18 +1442,31 @@ function animateRoom(id){
   }
  }
  function clockFace(){
-  const now=new Date();
-  c.save();c.beginPath();c.rect(0,0,480,121);c.clip();
-  disk(239,82,55,'#805436');disk(239,82,53,phase==='night'?'#ffdf93':'#f3d99e');
-  disk(239,82,46,phase==='night'?'#ffe7ae':'#ffedcc');
+  const now=new Date(),night=phase==='night';
+  // The central housing ends above the railing, leaving the title its own space.
+  r(150,0,180,121,'#321f1d');
+  for(let i=0;i<10;i++){
+   const x=151+i*18;
+   r(x,0,16,121,i%2?'#74432c':'#673624');r(x+1,0,2,121,'#985937');
+   for(let j=0;j<5;j++)r(x+4+(i+j*5)%11,(j*31+i*16)%105,1,13,'#4f2b20')
+  }
+  for(const x of [152,314]){
+   r(x,0,13,121,'#331f1c');r(x+2,0,9,121,'#915433');r(x+3,0,2,121,'#c47c42');
+   for(const y of [8,102]){r(x-2,y,17,9,'#3d241b');r(x-1,y+1,15,5,'#bc773a');r(x+4,y+2,4,3,'#ffe098')}
+  }
+  for(const x of [170,309])for(const y of [15,103]){
+   line(x,60,x,y,'#b27640',2);disk(x,y,6,'#482515');disk(x,y,4,'#cf8742');disk(x-1,y-1,2,'#f5c272')
+  }
+  const cx=240,cy=60;
+  for(const [size,color] of [[57,'#35201b'],[54,'#b07639'],[52,'#f9cb76'],[50,'#59321e'],[47,night?'#ffda85':'#ffeac1'],[36,'#bd8848'],[35,night?'#ffe6a6':'#fff3d4']])disk(cx,cy,size,color);
   for(let i=0;i<60;i++){
-   const a=i*Math.PI/30;
-   r(239+50*Math.cos(a),82+50*Math.sin(a),i%5?1:2,i%5?1:2,'#754334')
+   const a=i*Math.PI/30,n=i%5?43:38;
+   line(cx+n*Math.sin(a),cy-n*Math.cos(a),cx+46*Math.sin(a),cy-46*Math.cos(a),'#553124',i%5?1:2)
   }
-  for(const [a,n,w,col] of [[(now.getHours()+now.getMinutes()/60)*Math.PI/6,37,5,'#392836'],[now.getMinutes()*Math.PI/30,51,3,'#392836'],[now.getSeconds()*Math.PI/30,48,1,'#ae492e']]){
-   line(240-w/2,82-w/2,240-w/2+n*Math.sin(a),82-w/2-n*Math.cos(a),col,w)
+  for(const [a,n,w,col] of [[(now.getHours()+now.getMinutes()/60)*Math.PI/6,25,4,'#392836'],[now.getMinutes()*Math.PI/30,35,3,'#392836'],[now.getSeconds()*Math.PI/30,33,1,'#ae492e']]){
+   line(cx-w/2,cy-w/2,cx-w/2+n*Math.sin(a),cy-w/2-n*Math.cos(a),col,w)
   }
-  disk(240,82,7,'#362633');disk(240,82,3,'#ac7045');c.restore()
+  disk(cx,cy,5,'#362633');disk(cx,cy,2,'#ac7045')
  }
  function arcade(){
   r(224,38,33,25,'#485695');r(226,40,29,2,'#7787be');
@@ -1690,8 +1732,9 @@ function scaleTo(z,x=innerWidth/2,y=cameraMid){
  cx+=(x-innerWidth/2)/mw*(1-zoom/factor);cy+=(y-cameraMid)/mh-(y-mid)/mh*zoom/factor;
  zoom=factor;frame();
 }
+const shortLabels={milestones:'Day Counter',games:'Games to Play',recipes:'Recipes to Cook',restaurants:'Restaurants to Try',movies:'Movies to Watch',music:'Music to Listen To'};
 function renderNavigation(){
- $('doors').innerHTML=places.map((p,i)=>`<button class="hot ${i===9?'dock':''}" aria-label="${p.name} · ${p.sections.map(k=>legacy.get(k).name).join(', ')||(i===10?'History book & photo album':'Sign out')}" aria-haspopup="dialog" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%"><span>${p.sections.length?pixelIcon(sectionIcons[p.sections[0]]):''}${p.name}<small>${p.sections.map(k=>legacy.get(k).name).join(' • ')||(i===10?'History book & photo album':'Sign out')}</small></span>${i===9?'<i aria-hidden="true"></i>':''}<canvas width="58" height="49" id="shop${i}"></canvas></button>`).join('');
+ $('doors').innerHTML=places.map((p,i)=>`<button class="hot ${i===9?'dock':''}" aria-label="${p.name} · ${shortLabels[p.sections[0]]||p.sections.map(k=>legacy.get(k).name).join(', ')||(i===10?'History book & photo album':'Sign out')}" aria-haspopup="dialog" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%"><span>${p.sections.length?pixelIcon(sectionIcons[p.sections[0]]):''}${p.name}<small>${shortLabels[p.sections[0]]||p.sections.map(k=>legacy.get(k).name).join(' • ')||(i===10?'History book & photo album':'Sign out')}</small></span>${i===9?'<i aria-hidden="true"></i>':''}<canvas width="58" height="49" id="shop${i}"></canvas></button>`).join('');
  $('doors').querySelectorAll('button').forEach((b,i)=>{
    facade($("shop"+i),i);
    b.onclick=()=>enter(places[i]);
@@ -2284,7 +2327,7 @@ function counterForm(e){
 let focusCounter=null,towerDay='';
 function towerList(){
  towerDay=todayISO();
- const all=counters().sort((a,b)=>(occurrence(a)||'9999').localeCompare(occurrence(b)||'9999'));
+ const all=counters().sort((a,b)=>(occurrence(b)||'').localeCompare(occurrence(a)||''));
  $('towerList').innerHTML=all.map(e=>{
   const d=occurrence(e),n=d?dayDiff(towerDay,d):0;
   return `<button class="counterRow"><span>${esc(e.item)}<small>${d?esc(formatDate(d)):'Choose a date'}${recurring(e)?' · '+e.data.repeat:''}</small></span><b class="${n>0?'ahead':''}">${d?Math.abs(n):'—'}<small>${!d?'Set date':n===0?'Today':(Math.abs(n)===1?'day':'days')+(n>0?' left':' ago')}</small></b></button>`;
@@ -2301,14 +2344,14 @@ function counterDetail(){
  if(!e||!anchor(e))return dismiss($('counterDialog'));
  const d=occurrence(e),a=anchor(e),today=todayISO(),future=d>today;
  towerDay=today;
- const [lo,hi]=[d,today].sort();
+ const [lo,hi]=[d,today].sort(),days=dayDiff(lo,hi);
  const months=monthDiff(lo,hi)-(moveMonth(lo,monthDiff(lo,hi))>hi?1:0);
  const memories=state.entries.filter(x=>events(x)&&eventDate(x)&&
  (recurring(e)?eventDate(x)>=a&&occurrence({...e,auto:false},eventDate(x))===eventDate(x):eventDate(x)===a))
  .sort((x,y)=>eventDate(y).localeCompare(eventDate(x)));
  $('counterBody').innerHTML=`<h2>${esc(e.item)}</h2>
- <div class="ticker ${future?'ahead':''}"><small>${future?'Until':d===today?'Today':'Since'} · ${esc(formatDate(d))}</small><strong id="elapsed"></strong></div>
- <p>${dayDiff(lo,hi)} calendar days · ${months} full months · ${Math.floor(months/12)} full years</p>
+ <div class="ticker ${future?'ahead':''}"><small>${future?'Until':d===today?'Today':'Since'} · ${esc(formatDate(d))}</small><strong>${days} ${days===1?'day':'days'}</strong></div>
+ <p>${months} full ${months===1?'month':'months'} · ${Math.floor(months/12)} full ${Math.floor(months/12)===1?'year':'years'}</p>
  ${recurring(e)?'<p>'+e.data.repeat+' from '+esc(formatDate(a))+'</p>':''}
  <p>${esc([e.data?.milestoneType,e.data?.who,e.notes].filter(Boolean).join(' · '))}</p>
  ${e.auto?'<button class="btn" id="startEdit">Change relationship date</button>':'<div class="actions"><button class="btn btn-danger" id="removeCounter">Delete</button><button class="btn" id="editCounter">Edit</button></div>'}
@@ -2320,19 +2363,11 @@ function counterDetail(){
   $('removeCounter').onclick=()=>deleteEntry(e.id);
  }
  $('counterBody').querySelectorAll('[data-memory]').forEach(b=>b.onclick=()=>{yearly=false;if($('calendarPopup').open)dismiss($('counterDialog'));showCalendar(b.dataset.memory)});
- $('elapsed').dataset.date=d;tickTower();
-}
-function tickTower(){
- const out=$('elapsed');if(!out)return;
- const secs=Math.floor(Math.abs(new Date(out.dataset.date+'T00:00:00')-Date.now())/1000);
- const clock=[3600,60,1].map((k,i)=>String(Math.floor(secs/k)%(i?60:24)).padStart(2,'0')).join(':');
- out.textContent=Math.floor(secs/86400)+'d '+clock;
 }
 setInterval(()=>{
  if(!$('towerList')&&!$('counterDialog').open)return;
  if(towerDay!==todayISO()){towerDay=todayISO();if($('towerList'))towerList();if($('counterDialog').open)counterDetail()}
- else if($('counterDialog').open)tickTower();
-},1000);
+},30000);
 // Museum pages use calendar references, never short-lived signed URLs.
 function binding(album){
  const leather=album?'#45675b':'#914334',trim=album?'#263f39':'#562d23';
@@ -2455,13 +2490,49 @@ function album(rows){
  photos()
 }
 function activityText(data){
- if(!data)return '<p>Activity totals are unavailable for this month.</p>';
+ const heading='<h3>Island activity</h3>';
+ if(!data)return heading+'<p>No activity totals for this month.</p>';
  const rows=Object.keys(accounts).map(id=>data[id]||[0,0,0]);
- const fmt=(v,i)=>i!==2?v:Math.floor(v/3600)+'h '+Math.floor(v%3600/60)+'m '+v%60+'s';
- return '<h3>Island activity</h3>'+['Updates','Visits','Time here'].map((k,i)=>{
+ const fmt=(v,i)=>i!==2?Number(v):Math.floor(v/3600)+'h '+Math.floor(v%3600/60)+'m';
+ return heading+'<div class="visits"><span></span><b>Anya</b><b>Brian</b>'+['Updates','Visits','Time here'].map((k,i)=>{
   const a=rows[0][i],b=rows[1][i];
-  return `<p>${k} · <${a>b?'strong':'span'}>Anya ${fmt(a,i)}</${a>b?'strong':'span'}> · <${b>a?'strong':'span'}>Brian ${fmt(b,i)}</${b>a?'strong':'span'}></p>`
- }).join('')+'<small>Recorded since tracking began. Time is approximate. A new visit starts after five minutes away.</small>'
+  return `<span>${k}</span><span class="${a>b?'lead':''}">${fmt(a,i)}</span><span class="${b>a?'lead':''}">${fmt(b,i)}</span>`
+ }).join('')+'</div><small>Time is approximate. Five minutes away starts a new visit.</small>'
+}
+// Maximize the square print size while reserving a narrow gap between prints.
+function fitPrints(grid){
+ const n=grid.childElementCount,w=grid.clientWidth,h=grid.clientHeight;
+ if(!n||!w||!h)return;
+ let best=0,cols=1;
+ for(let k=1;k<=n;k++){
+  const side=Math.floor(Math.min((w+3)/k,(h+3)/Math.ceil(n/k))-3);
+  if(side>best){cols=k;best=side}
+ }
+ grid.style.gridTemplateColumns='repeat('+cols+', '+best+'px)';
+ grid.style.gridAutoRows=best+'px';
+}
+let printObserver;
+function wirePrints(){
+ const grid=$('prints');if(!grid)return;
+ printObserver?.disconnect();
+ if(typeof ResizeObserver!=='undefined'){
+  printObserver=new ResizeObserver(()=>fitPrints(grid));printObserver.observe(grid)
+ }
+ fitPrints(grid);
+ grid.querySelectorAll('button').forEach(b=>{
+  let tap=0;
+  function jump(){
+   if($('calendarPopup').open)return;
+   yearly=false;showCalendar(b.dataset.memory)
+  }
+  b.ondblclick=jump;
+  b.onclick=ev=>{
+   const now=Date.now();
+   if(ev.detail===0||now-tap<400)jump();
+   tap=now
+  }
+ });
+ photos()
 }
 async function readPage(delta=0,result){
  const token=++bookToken,leaf=$('leaf');
@@ -2474,27 +2545,25 @@ async function readPage(delta=0,result){
  }
  leaf.replaceChildren();
  bookMonth=changeMonth(bookMonth,delta);
- $('folioTitle').textContent=({history:'History book',photos:'Photo album',picks:'Highlighted photos'})[bookMode];
+ $('folioTitle').textContent=({history:'History book',photos:'Photo album'})[bookMode];
  $('bookDate').textContent=monthName(bookMonth);$('later').disabled=bookMonth>=latestMonth();$('earlier').disabled=bookMonth<='1900-01';
  function flip(){
   if(oldPage)leaf.append(oldPage);
   turnPage(delta,oldPage)
  }
- if(bookMode==='picks'){
-  const back=document.createElement('button');back.id='backBook';back.className='btn btn-small';back.textContent='Back to recap';
-  back.onclick=()=>openBook('history',bookMonth);$('folioTitle').append(back)
- }
  if(bookMode==='photos'){album(calendarMonth(bookMonth).flatMap(e=>pathsOf(e).map(p=>[eventDate(e),p,e.item])));return flip()}
  function display({page,activity,unavailable}){
-  if(bookMode==='picks')return album(page.covers);
-  const previous=[...leaf.children].map(n=>n.scrollTop);
-  leaf.innerHTML=`<div class="sheet" tabindex="0"><h3>Our month together</h3><div class="totals">${metrics.map((k,i)=>`<span>${k}<b>${Number(page.counts[i])}</b></span>`).join('')}</div>
-   <p>${Object.entries(page.kinds).map(([k,n])=>esc(k)+' × '+Number(n)).join(' · ')}</p>
-   </div><div class="sheet" tabindex="0">${activityText(activity)}
-   <button class="miniBook" id="picks">${binding(true)}Highlighted photos (${page.covers.length})</button>
-   ${unavailable?'<small>Live preview only. Check your connection and museum.sql.</small>':''}</div>`;
-  if(activity||unavailable)[...leaf.children].forEach((n,i)=>n.scrollTop=previous[i]||0);
-  $('picks').onclick=()=>openBook('picks',bookMonth,{page})
+  const covers=page.covers||[],prior=leaf.firstElementChild?.scrollTop||0;
+  const kinds=Object.entries(page.kinds||{}).map(([k,n])=>esc(k)+' × '+Number(n)).join(' · ');
+  leaf.innerHTML=`<div class="sheet recap" tabindex="0"><h3>Our month together</h3>
+   <div class="totals">${metrics.map((k,i)=>`<span>${k}<b>${Number(page.counts[i])}</b></span>`).join('')}</div>
+   ${activityText(activity)}
+   ${kinds?'<p class="kinds">'+kinds+'</p>':''}
+   ${unavailable?'<small>Live preview only. Check your connection and museum.sql.</small>':''}</div>
+   <div class="sheet highlights"><h3>Highlighted photos</h3>
+   ${covers.length?`<div class="prints" id="prints">${covers.map(([date,path])=>`<button data-memory="${esc(date)}" aria-label="Open calendar for ${esc(formatDate(date))}">${imageTag(path)}</button>`).join('')}</div><small>Double-tap a photo to open its day.</small>`:'<p>No highlighted photos this month.</p>'}</div>`;
+  if(prior)leaf.firstElementChild.scrollTop=prior;
+  wirePrints()
  }
  display(result||{page:snapshot(bookMonth)});flip();
  if(!result){const saved=await recordPage(bookMonth);if(token===bookToken&&$('folio').open){
@@ -2504,7 +2573,7 @@ async function readPage(delta=0,result){
 }
 $('earlier').onclick=()=>readPage(-1);$('later').onclick=()=>readPage(1);
 
-$('folio').addEventListener('close',()=>{bookToken++;$('leaf').replaceChildren()});
+$('folio').addEventListener('close',()=>{printObserver?.disconnect();bookToken++;$('leaf').replaceChildren()});
 
 // Groceries use individual document keys so partners can check off different rows together.
 function fillRoll(){
@@ -2540,8 +2609,8 @@ $('shopping').onsubmit=async ev=>{
       currentSectionId=s.id;
       const place=places.find(p=>p.sections.includes(s.id));
       if(c.id==='goals'){
- $('categoryView').innerHTML=`<div class="interior" style="--pan:100% 0%"><i class="starscape"></i><div class="exposure"><canvas class="fixtures" id="sceneLights" width="480" height="160"></canvas></div><h1>Clock Tower</h1></div>
- <div class="section-head"><p class="purpose">${pixelIcon('clock')} Count down to plans and count up from memories.</p><button class="btn btn-primary" id="newCounter">Add counter</button></div><div id="towerList"></div>`;
+ $('categoryView').innerHTML=`<div class="interior towerBanner" style="--pan:100% 0%"><i class="starscape"></i><div class="exposure"><canvas class="fixtures" id="sceneLights" width="480" height="160"></canvas></div><h1>Clock Tower</h1></div>
+ <div class="section-head"><p class="purpose">${pixelIcon('clock')} ${shortLabels.milestones}</p><button class="btn btn-primary" id="newCounter">Add counter</button></div><div id="towerList"></div>`;
  lightScene($('sceneLights'),place.index);animateRoom(place.index);$('newCounter').onclick=()=>counterForm();towerList();return;
 }
 const tabs=place.sections.length>1;
@@ -2549,7 +2618,7 @@ const tabs=place.sections.length>1;
       $('categoryView').innerHTML=`<div class="interior ${place.index<2?'outdoors':place.index===3?'theatre':place.index===5?'gamesRoom':''}" style="--pan:${place.index%3*50}% ${Math.floor(place.index/3)*50}%"><i class="starscape" aria-hidden="true"></i><div class="exposure" aria-hidden="true"><canvas class="fixtures" id="sceneLights" width="480" height="160"></canvas>${place.index===3?'<canvas id="projector" width="92" height="41"></canvas>':''}</div><h1>${esc(place.name)}</h1></div>
         ${tabs?`<div class="subnav">${c.sections.filter(t=>place.sections.includes(t.id)).map(t=>`<button class="subnav-btn ${t===s?'active':''}" data-tab="${t.id}">${pixelIcon(sectionIcons[t.id])}${esc(t.name)} <small id="count-${t.id}"></small></button>`).join('')}</div>`:''}
 
-        <div class="section-head"><p class="purpose">${pixelIcon(sectionIcons[s.id])}${esc(purposes[place.sections[0]])}</p><button class="btn btn-primary" id="addEntryButton"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-plus"/></svg> Add entry</button></div>
+        <div class="section-head"><p class="purpose">${pixelIcon(sectionIcons[s.id])}${esc(shortLabels[place.sections[0]]||purposes[place.sections[0]])}</p><button class="btn btn-primary" id="addEntryButton"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-plus"/></svg> Add entry</button></div>
         <div id="distance"></div>
         <div class="toolbar"><input type="search" id="entrySearch" placeholder="Search this list" aria-label="Search this list">${s.id==='milestones'?'':'<select id="priorityFilter" aria-label="Priority"><option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select>'}</div><div id="rows"></div>`;
       lightScene($('sceneLights'),place.index);animateRoom(place.index);
@@ -2782,8 +2851,8 @@ function yearGrid(days){
    }).join('')+'</div></section>';
  }).join('')+'</div></div>';
 }
-function newestFirst(a,b){
- return (b.data?.time||'').localeCompare(a.data?.time||'')||(b.createdAt||0)-(a.createdAt||0)||b.id.localeCompare(a.id)
+function earliestFirst(a,b){
+ return (a.data?.time||'').localeCompare(b.data?.time||'')||(a.createdAt||0)-(b.createdAt||0)||a.id.localeCompare(b.id)
 }
 function displayKind(e){
  const kind=e?.data?.kind;
@@ -2791,7 +2860,7 @@ function displayKind(e){
 }
 function featured(items){
  return items.filter(events).sort((a,b)=>(b.data?.highlightAt||0)-(a.data?.highlightAt||0)||
- newestFirst(a,b))[0];
+ earliestFirst(a,b))[0];
 }
 async function pickEvent(ev){
  if(!canEdit())return renderCalendar();
@@ -2823,12 +2892,12 @@ async function pickEvent(ev){
        <input type="date" aria-label="Go to date" style="width:auto" id="jump" value="${selected}"></div></div>
        ${yearly?yearGrid(days):`<div class="calendar-body"><div class="dates"><div style="--n:${size/7}" class="calgrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(t=>'<div class="weekday">'+t+'</div>').join('')}
        ${Array.from({length:size},(_,i)=>{
-         const d=shift(start,i),items=[...(days.get(d)||[])],pick=featured(items),limit=2,photo=dayCover(d,items);items.sort(newestFirst);if(pick)items.unshift(...items.splice(items.indexOf(pick),1));
+         const d=shift(start,i),items=[...(days.get(d)||[])],pick=featured(items),limit=2,photo=dayCover(d,items);items.sort(earliestFirst);if(pick)items.unshift(...items.splice(items.indexOf(pick),1));
          return `<button data-day="${d}" aria-label="${esc(formatDate(d))}, ${items.length} events${pick?', '+esc(pick.item):''}"  class="day ${photo?'has-cover':''} ${d===selected?'selected':''} ${d===todayISO()?'today':''} ${d.slice(0,7)!==first.slice(0,7)?'outside':''}">
          ${photo?imageTag(photo):''}<b>${Number(d.slice(-2))}</b>${photo?'':items.slice(0,limit).map(e=>`<span class="${displayKind(e)==='Call'?'call':''}">${esc(e.item)}</span>`).join('')}${!photo&&items.length>limit?'<small>+'+(items.length-limit)+'</small>':''}</button>`;
        }).join('')}</div>
        </div><section class="agenda-pane" aria-label="Selected day"><div class="dayhead"><h2>${esc(formatDate(selected))}</h2><button class="btn btn-primary" id="addEvent"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-plus"/></svg> Add event</button></div>
-       <div id="agenda">${links.map(e=>`<button class="quick-link" data-linked="${esc(e.id||'')}">${pixelIcon('clock')} ${esc(e.item)}</button>`).join('')}${rows.sort(newestFirst).map(e=>events(e)?
+       <div id="agenda">${links.map(e=>`<button class="quick-link" data-linked="${esc(e.id||'')}">${pixelIcon('clock')} ${esc(e.item)}</button>`).join('')}${rows.sort((a,b)=>Number(b===top)-Number(a===top)||earliestFirst(a,b)).map(e=>events(e)?
         `<article class="listrow ${multiple&&e===top?'featured':''}" data-row="${esc(e.id)}"><div class="grow">${multiple?`<label class="featurePick"><input type="radio" name="featureEvent" value="${esc(e.id)}" ${e===top?'checked':''}>${e===top?'Highlighted event':'Highlight event'}</label>`:''}<small>${esc([displayKind(e),e.data?.time,e.data?.location].filter(Boolean).join(' · '))}</small><h3>${esc(e.item)}</h3><p>${esc(e.data?.description)}</p><p>${esc(e.notes)}</p>${['Anya','Brian'].map(n=>e.data?.['notes'+n]?`<p><strong>${n}</strong> · ${esc(e.data['notes'+n])}</p>`:'').join('')}${gallery(e,cover)}</div><div class="actions"><button class="btn btn-danger btn-small" data-act="delete">Delete</button><button class="btn btn-small" data-act="edit">Edit</button></div></article>`:
         `<button class="quick-link" style="margin-top:10px;width:100%" data-plan="${esc(e.id)}">${esc(e.item)} · ${esc(getSection(e.categoryId,group(e)).name)} <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-next"/></svg></button>`).join('')||'<p class="muted">No events or plans on this day.</p>'}</div></section></div>`}`;
       $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
