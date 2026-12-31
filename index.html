@@ -1308,9 +1308,9 @@ function terrain(canvas){
  // Cherry and slatted park bench on the upper rim.
  tree(173,78,2);
  for(const [x,y] of [[170,61],[176,65],[168,69],[178,70],[180,78],[167,80]])r(x,y,2,1,'#ffdbce');
- // Follow the grass edge with the feet and the three wooden slats.
+ // Straight bench tangent to the upper-right rim, one pixel down per two across.
  for(let x=211;x<=224;x++){
-   const rim=85-Math.round(12*Math.sqrt(1-((x-197)/27)**2));
+   const rim=74+Math.floor((x-211)/2);
    r(x,rim,1,1,'#80a757');
    if(x===212||x===213||x===222||x===223)r(x,rim-7,1,7,bark);
    for(const rise of [8,5,3]){
