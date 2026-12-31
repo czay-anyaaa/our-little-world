@@ -706,7 +706,7 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 .pair i{display:inline-block;width:12px;height:12px;border:2px solid #514831;border-radius:50%;background:#999797;margin-right:6px}
 .pair i.here{background:#48ae43}
 @media(max-width:600px),(max-height:480px) and (pointer:coarse){#roster .pair{grid-template-columns:1fr}}
-#calendarContent .day.outside img{filter:brightness(.46) saturate(.6)}
+#calendarContent .day.outside img{filter:none;opacity:.45}
 #calendarContent .caltools{flex-wrap:wrap;justify-content:center}
 #calendarContent #jump{max-width:155px;min-width:115px}
 #formFields textarea[rows="5"]{height:auto;line-height:1.4;min-height:calc(7em + 28px)}
@@ -745,7 +745,7 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 #flock{position:fixed;z-index:6;pointer-events:none;image-rendering:pixelated;width:clamp(110px,16vw,260px);left:0;top:17%;display:none}
 #room .movingArt{width:100%;height:100%;inset:0}
 #room .outdoors .starscape{display:none}
-#room .museum::before{background:url(gallery.png) center/cover no-repeat}
+#room .museum::before{background:url(gallery.png?v=circle) center/cover no-repeat}
 #room .museum h1,#room .outdoors h1{white-space:nowrap;font-size:clamp(14px,4vw,30px);padding:3px 6px}
 #books{display:flex;align-items:stretch;justify-content:center;gap:clamp(8px,4vw,40px);margin:18px auto}
 #books button,.miniBook{background:none;color:#492b1e;border:none;cursor:pointer;font:inherit}
@@ -863,7 +863,38 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
  .prints button{padding:1px}
 }
 </style>
-</head>
+<style>#room .museum::before{image-rendering:pixelated}
+#folio nav{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:0;margin-inline:3%}
+#folio #bookDate,#secondDate{justify-self:center;text-align:center;line-height:1.1;max-width:94%;overflow-wrap:normal}
+#folio #bookDate.continued,#secondDate{font-size:clamp(13px,2vw,18px);background:none;box-shadow:none;border:0;padding:4px}
+#leaf .albumFace{container-type:size;padding:0 4% 6px}
+#leaf .plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));width:min(100cqw,87cqh);aspect-ratio:1/1.14;gap:1.6%;margin:auto}
+#leaf .plates button{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;height:100%;padding:clamp(1px,1cqw,5px);font-size:clamp(10px,5cqw,15px);line-height:1.2}
+#leaf .plates img{height:100%;width:100%;margin:0;min-height:0;object-fit:cover}
+#leaf .plates span{white-space:nowrap;overflow:hidden}
+#leaf .highlights{grid-template-rows:auto minmax(0,1fr)}
+#agenda .notePart+.notePart{border-top:1px solid #bb894d;padding-top:9px;margin-top:9px}
+#calendarContent .onlyDay{display:grid;grid-column:1/-1;grid-template: minmax(0,1fr) / minmax(0,1fr);width:100%;max-width:760px;justify-self:center;min-height:0}
+#calendarContent .onlyDay .agenda-pane{border:0;padding:0}
+#calendarContent .onlyDay .photo-grid{grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr))}
+.almanac h3 button{width:100%;color:#345533;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){
+ #folio #bookDate{font-size:15px;padding:3px;border:none;box-shadow:none;background:none}
+ #folio #bookDate.continued,#secondDate{font-size:12px}
+ #leaf .albumFace{padding:0 2%}
+ #leaf .plates{aspect-ratio:1/1.32}
+ #leaf .plates button{font-size:9px}
+ #calendarContent .caltools .btn{padding:5px 6px;font-size:14px}
+}
+#calendarContent .day:has(span)::after{content:none}
+#calendarContent .day span:first-of-type{display:block}
+@container (max-height:455px) or (max-width:490px){
+ #calendarContent .day span:first-of-type{font-size:10px;line-height:12px;padding:0 1px}
+}
+@media(max-width:600px){
+ #calendarContent .day span:first-of-type{font-size:10px;line-height:12px;padding:0 1px}
+}
+</style></head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="px-heart" viewBox="0 0 16 16"><path fill="#462d28" d="M2 2h5v7h-5Z"/><path fill="#d7444f" d="M3 3h3v5h-3Z"/><path fill="#462d28" d="M9 2h5v7h-5Z"/><path fill="#d7444f" d="M10 3h3v5h-3Z"/><path fill="#462d28" d="M1 4h14v5h-14Z"/><path fill="#d7444f" d="M2 5h12v3h-12Z"/><path fill="#ff8a88" d="M3 3h3v3h-3Z"/><path fill="#ff8a88" d="M10 3h3v3h-3Z"/><path fill="#462d28" d="M6 4h4v1h-4Z"/><path fill="#fff3be" d="M3 4h2v2h-2Z"/><path fill="#462d28" d="M2 8h12v1h-12Z"/><path fill="#d7444f" d="M3 8h10v1h-10Z"/><path fill="#462d28" d="M3 9h10v1h-10Z"/><path fill="#d7444f" d="M4 9h8v1h-8Z"/><path fill="#462d28" d="M4 10h8v1h-8Z"/><path fill="#d7444f" d="M5 10h6v1h-6Z"/><path fill="#462d28" d="M5 11h6v1h-6Z"/><path fill="#b72c44" d="M6 11h4v1h-4Z"/><path fill="#462d28" d="M6 12h4v1h-4Z"/><path fill="#b72c44" d="M7 12h2v1h-2Z"/><path fill="#462d28" d="M7 13h2v1h-2Z"/></symbol>
@@ -919,7 +950,7 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 <button class="btn hidden" id="archiveBtn">Archived records</button></dialog>
 <dialog class="modal" id="notice" aria-labelledby="noticeText"><p id="noticeText"></p><button data-exit class="btn">Close</button></dialog>
 <dialog class="modal" id="question" aria-labelledby="promptText"><h2 id="promptText"></h2><div class="modal-footer"><button class="btn" data-exit>Cancel</button><button class="btn btn-danger" id="yes">Confirm</button></div></dialog>
-<dialog class="modal" id="folio" aria-labelledby="folioTitle"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><header id="folioTitle"></header><div id="storySpread"><div class="paper"><nav><button id="earlier" class="btn btn-small" aria-label="Previous month">&lt;</button><h2 id="bookDate"></h2><button id="later" class="btn btn-small" aria-label="Next month">&gt;</button></nav><section id="leaf"></section></div><canvas id="turnPage" width="240" height="160" aria-hidden="true"></canvas></div></dialog>
+<dialog class="modal" id="folio" aria-labelledby="folioTitle"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><header id="folioTitle"></header><div id="storySpread"><div class="paper"><nav><button id="earlier" class="btn btn-small" aria-label="Previous month">&lt;</button><h2 id="bookDate"></h2><div id="secondDate"></div><button id="later" class="btn btn-small" aria-label="Next month">&gt;</button></nav><section id="leaf"></section></div><canvas id="turnPage" width="240" height="160" aria-hidden="true"></canvas></div></dialog>
 <dialog class="modal" id="basket" aria-label="Grocery list"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><h2>Grocery list</h2><div class="roll"><form id="shopping"><input id="gName" aria-label="Grocery" placeholder="Item" required maxlength="100"><input id="gQty" placeholder="Qty" aria-label="Quantity" maxlength="30"><input id="gLoc" placeholder="Loc" aria-label="Location" maxlength="80"><input id="gPrice" placeholder="$$$" type="number" min="0" step=".01" inputmode="decimal" aria-label="Price"><button class="btn btn-small">Add</button></form><div id="groceries"></div></div></dialog>
 <dialog class="modal" id="room" aria-label="Island collection"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><div id="categoryView"></div></dialog>
 <dialog class="modal" id="journal" aria-label="Our journal"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><div id="dashboardView"></div></dialog>
@@ -939,7 +970,7 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
     </section>
   </div>
   <div class="app-shell">
-  <dialog id="calendarPopup" aria-labelledby="calendarHeading"><div id="calendarHeader"><strong id="calendarHeading"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-calendar"/></svg>Our calendar</strong><button class="close-btn" aria-label="Close calendar" id="calendarClose"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button></div><div id="calendarContent"></div></dialog>
+  <dialog id="calendarPopup" aria-labelledby="calendarHeading"><div id="calendarHeader"><strong id="calendarHeading"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-calendar"/></svg>Our Calendar</strong><button class="close-btn" aria-label="Close calendar" id="calendarClose"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button></div><div id="calendarContent"></div></dialog>
 <dialog class="modal" id="entryModal" aria-labelledby="modalTitle">
       <div class="modal-header">
         <div><div class="eyebrow" id="modalEyebrow">New entry</div><h2 id="modalTitle">Add something to your list</h2><p class="subheading" id="modalSubtitle">Keep track of an idea or memory.</p></div>
@@ -1221,17 +1252,31 @@ function terrain(canvas){
  }
 
  r(245,138,8,15,road);r(197,147,56,7,road);
+
+ // King's College Circle is painted into the ground, below every sprite.
+ r(194,66,7,6,road);
+ for(let dy=-16;dy<=16;dy++){
+   const extent=(rx,ry)=>Math.round(rx*Math.sqrt(1-(dy/ry)**2));
+   const w=extent(33,16);
+   r(197-w,85+dy,2*w+1,1,road);
+   if(Math.abs(dy)>12)continue;
+   const half=extent(27,12);
+   r(197-half,85+dy,half*2+1,1,'#81ae5c');
+   for(let dx=1-half;dx<half;dx++)
+    r(197+dx,85+dy,1,1,Math.floor((dx+28)/7)%2?'#98c36a':'#a2cb72');
+ }
+ for(const [x,y] of [[181,84],[188,90],[198,79],[211,88],[217,83],[201,93]])r(x,y,2,1,'#bbda84');
  function tree(x,y,t){
    r(x-7,y-1,15,3,'#81ab69');r(x-2,y-12,4,13,bark);r(x-1,y-11,2,11,oak);
    const [a,b,c]=t===2?['#a86167','#e59899','#ffd0b6']:t===1?['#305c50','#447960','#79a365']:[pine,leaf,'#99c763'];
    if(t===1){for(let j=0;j<3;j++){for(let i=0;i<4;i++){let k=2+j+i;r(x-k,y-25+j*6+i*2,k*2,4,a);r(x-k+1,y-25+j*6+i*2,k,2,b)}r(x-1,y-25+j*6,2,2,c)}}
    else{r(x-8,y-18,16,11,a);r(x-5,y-22,10,16,a);r(x-6,y-19,12,10,b);r(x-4,y-21,9,10,b);r(x-7,y-17,7,6,c);r(x-4,y-20,6,5,c);r(x+2,y-16,2,2,c)}
  }
- [[54,78,1],[124,59,0],[150,71,2],[167,55,1],[219,49,0],[253,63,1],[267,76,0],[331,71,2],[349,107,0],[39,112,1],[101,127,2],[118,114,0],[209,121,1],[282,117,1],[351,160,1],[60,177,0],[85,186,1],[161,180,0],[168,189,1],[247,217,2],[317,184,0],[335,177,1]].forEach(p=>tree(...p));
+ [[54,78,1],[124,59,0],[150,71,2],[167,55,1],[219,49,0],[253,63,1],[267,76,0],[331,71,2],[349,107,0],[39,112,1],[101,127,2],[118,114,0],[211,128,1],[282,117,1],[351,160,1],[60,177,0],[85,186,1],[161,180,0],[168,189,1],[247,217,2],[317,184,0],[335,177,1]].forEach(p=>tree(...p));
  for(const [x,y] of [[132,76],[207,133],[316,102],[145,209]]){
    r(x,y,13,4,oak);r(x,y,13,1,sun);r(x,y+5,13,2,bark);r(x+1,y+7,2,2,bark);r(x+10,y+7,2,2,bark)
  }
- for(const [x,y] of [[88,168],[120,71],[210,99],[315,155],[261,81],[138,193],[109,142],[280,146],[214,204],[80,64],[29,139]]){
+ for(const [x,y] of [[88,168],[120,71],[220,99],[315,155],[261,81],[138,193],[109,142],[280,146],[214,204],[80,64],[29,139]]){
    for(let j=0;j<3;j++){r(x+j*4,y,3,3,leaf);r(x+j*4,y-1,2,2,[rose,milk,sun][j])}
  }
 }
@@ -1734,7 +1779,7 @@ function scaleTo(z,x=innerWidth/2,y=cameraMid){
 }
 const shortLabels={milestones:'Day Counter',games:'Games to Play',recipes:'Recipes to Cook',restaurants:'Restaurants to Try',movies:'Movies to Watch',music:'Music to Listen To'};
 function renderNavigation(){
- $('doors').innerHTML=places.map((p,i)=>`<button class="hot ${i===9?'dock':''}" aria-label="${p.name} · ${shortLabels[p.sections[0]]||p.sections.map(k=>legacy.get(k).name).join(', ')||(i===10?'History book & photo album':'Sign out')}" aria-haspopup="dialog" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%"><span>${p.sections.length?pixelIcon(sectionIcons[p.sections[0]]):''}${p.name}<small>${shortLabels[p.sections[0]]||p.sections.map(k=>legacy.get(k).name).join(' • ')||(i===10?'History book & photo album':'Sign out')}</small></span>${i===9?'<i aria-hidden="true"></i>':''}<canvas width="58" height="49" id="shop${i}"></canvas></button>`).join('');
+ $('doors').innerHTML=places.map((p,i)=>`<button class="hot ${i===9?'dock':''}" aria-label="${p.name} · ${shortLabels[p.sections[0]]||p.sections.map(k=>legacy.get(k).name).join(', ')||(i===10?'History Book and Photo Album':'Sign out')}" aria-haspopup="dialog" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%"><span>${p.sections.length?pixelIcon(sectionIcons[p.sections[0]]):''}${p.name}<small>${shortLabels[p.sections[0]]||p.sections.map(k=>legacy.get(k).name).join(' • ')||(i===10?'History Book and Photo Album':'Sign out')}</small></span>${i===9?'<i aria-hidden="true"></i>':''}<canvas width="58" height="49" id="shop${i}"></canvas></button>`).join('');
  $('doors').querySelectorAll('button').forEach((b,i)=>{
    facade($("shop"+i),i);
    b.onclick=()=>enter(places[i]);
@@ -2381,8 +2426,8 @@ function binding(album){
 }
 function museum(){
  $('categoryView').innerHTML=`<div class="interior museum"><h1>Royal Ontario Museum</h1></div>
- <div id="books"><button id="historyBook">${binding(false)}History book<small>Monthly recaps</small></button>
- <button id="photoBook">${binding(true)}Photo album<small>All calendar photos</small></button></div>`;
+ <div id="books"><button id="historyBook">${binding(false)}History Book<small>Monthly recaps</small></button>
+ <button id="photoBook">${binding(true)}Photo Album<small>All calendar photos</small></button></div>`;
  $('historyBook').onclick=()=>openBook('history');
  $('photoBook').onclick=()=>openBook('photos');show($('room'))
 }
@@ -2430,7 +2475,7 @@ async function checkRecap(){
 setInterval(checkRecap,60000);
 document.addEventListener('visibilitychange',checkRecap);
 function openBook(mode,m=latestMonth(),result){
- bookMode=mode;bookMonth=m;show($('folio'));readPage(0,result)
+ albumSpread=0;bookMode=mode;bookMonth=m;show($('folio'));readPage(0,result)
 }
 // A sheet is a set of narrow paper strips bending around the book's spine.
 // Draw only integer pixel columns. The leading edge rises before the corner settles.
@@ -2480,9 +2525,33 @@ function turnPage(direction,previous){
  turnFrame=requestAnimationFrame(draw)
 }
 
-function album(rows){
- const mid=Math.ceil(rows.length/2);
- $('leaf').innerHTML=[rows.slice(0,mid),rows.slice(mid)].map((list,i)=>`<div class="sheet" tabindex="0">${list.length?'<div class="plates">'+list.map(([date,path,item])=>`<button>${imageTag(path,'Photo for '+formatDate(date))}${esc(formatDate(date))}${item?'<br>'+esc(item):''}</button>`).join('')+'</div>':i?'':'<p>No photographs recorded this month.</p>'}</div>`).join('');
+let albumSpread=0;
+function monthPhotos(){
+ return calendarMonth(bookMonth).flatMap(e=>pathsOf(e).map(path=>[eventDate(e),path,e.item]))
+}
+function album(delta){
+ let rows=monthPhotos();
+ albumSpread+=delta;
+ if(albumSpread<0){
+  bookMonth=changeMonth(bookMonth,1);rows=monthPhotos();
+  albumSpread=Math.max(0,Math.ceil(rows.length/18)-1)
+ }else if(delta>0&&albumSpread*18>=rows.length){
+  bookMonth=changeMonth(bookMonth,-1);rows=monthPhotos();albumSpread=0
+ }
+ const start=albumSpread*18,month=monthName(bookMonth);
+ $('earlier').disabled=!start&&bookMonth>=latestMonth();
+ $('later').disabled=start+18>=rows.length&&bookMonth<='1900-01';
+ $('bookDate').textContent=month;
+ $('bookDate').className=start?'continued':'';
+ $('secondDate').textContent=rows.length>start+9?month:'';
+ $('leaf').innerHTML=[start,start+9].map(offset=>{
+  const list=rows.slice(offset,offset+9);
+  const plates=list.map(([date,path,item])=>{
+   const label=esc(formatDate(date)+' · '+item);
+   return `<button aria-label="${label}" title="${label}">${imageTag(path,'')}<span>${esc(formatDate(date).split(',')[0])}</span></button>`
+  }).join('');
+  return `<div class="sheet albumFace">${plates?'<div class="plates">'+plates+'</div>':offset?'':'<p>No photographs recorded this month.</p>'}</div>`
+ }).join('');
  $('leaf').querySelectorAll('button').forEach(b=>b.onclick=()=>{
    if(!b.firstChild.src)return;
    $('largePhoto').src=b.firstChild.src;show($('photoView'))
@@ -2490,7 +2559,7 @@ function album(rows){
  photos()
 }
 function activityText(data){
- const heading='<h3>Island activity</h3>';
+ const heading='<h3>Island Activity</h3>';
  if(!data)return heading+'<p>No activity totals for this month.</p>';
  const rows=Object.keys(accounts).map(id=>data[id]||[0,0,0]);
  const fmt=(v,i)=>i!==2?Number(v):Math.floor(v/3600)+'h '+Math.floor(v%3600/60)+'m';
@@ -2523,7 +2592,7 @@ function wirePrints(){
   let tap=0;
   function jump(){
    if($('calendarPopup').open)return;
-   yearly=false;showCalendar(b.dataset.memory)
+   yearly=false;daily=true;showCalendar(b.dataset.memory)
   }
   b.ondblclick=jump;
   b.onclick=ev=>{
@@ -2544,24 +2613,28 @@ async function readPage(delta=0,result){
   oldPage.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'))
  }
  leaf.replaceChildren();
- bookMonth=changeMonth(bookMonth,delta);
- $('folioTitle').textContent=({history:'History book',photos:'Photo album'})[bookMode];
+ const isAlbum=bookMode==='photos';
+ $('earlier').setAttribute('aria-label',isAlbum?'Previous spread':'Previous month');
+ $('later').setAttribute('aria-label',isAlbum?'Next spread':'Next month');
+ $('bookDate').className='';$('secondDate').textContent='';
+ if(!isAlbum)bookMonth=changeMonth(bookMonth,delta);
+ $('folioTitle').textContent=({history:'History Book',photos:'Photo Album'})[bookMode];
  $('bookDate').textContent=monthName(bookMonth);$('later').disabled=bookMonth>=latestMonth();$('earlier').disabled=bookMonth<='1900-01';
  function flip(){
   if(oldPage)leaf.append(oldPage);
   turnPage(delta,oldPage)
  }
- if(bookMode==='photos'){album(calendarMonth(bookMonth).flatMap(e=>pathsOf(e).map(p=>[eventDate(e),p,e.item])));return flip()}
+ if(isAlbum){album(delta);return flip()}
  function display({page,activity,unavailable}){
   const covers=page.covers||[],prior=leaf.firstElementChild?.scrollTop||0;
   const kinds=Object.entries(page.kinds||{}).map(([k,n])=>esc(k)+' × '+Number(n)).join(' · ');
-  leaf.innerHTML=`<div class="sheet recap" tabindex="0"><h3>Our month together</h3>
+  leaf.innerHTML=`<div class="sheet recap" tabindex="0"><h3>Our Month Together</h3>
    <div class="totals">${metrics.map((k,i)=>`<span>${k}<b>${Number(page.counts[i])}</b></span>`).join('')}</div>
    ${activityText(activity)}
    ${kinds?'<p class="kinds">'+kinds+'</p>':''}
    ${unavailable?'<small>Live preview only. Check your connection and museum.sql.</small>':''}</div>
-   <div class="sheet highlights"><h3>Highlighted photos</h3>
-   ${covers.length?`<div class="prints" id="prints">${covers.map(([date,path])=>`<button data-memory="${esc(date)}" aria-label="Open calendar for ${esc(formatDate(date))}">${imageTag(path)}</button>`).join('')}</div><small>Double-tap a photo to open its day.</small>`:'<p>No highlighted photos this month.</p>'}</div>`;
+   <div class="sheet highlights"><h3>Highlighted Photos</h3>
+   ${covers.length?`<div class="prints" id="prints">${covers.map(([date,path])=>`<button data-memory="${esc(date)}" aria-label="Open calendar for ${esc(formatDate(date))}">${imageTag(path)}</button>`).join('')}</div>`:'<p>No highlighted photos this month.</p>'}</div>`;
   if(prior)leaf.firstElementChild.scrollTop=prior;
   wirePrints()
  }
@@ -2761,7 +2834,7 @@ const tabs=place.sections.length>1;
       if($('stars'))stars();
     }
     $('closeModal').onclick=$('cancelModal').onclick=closeModal;
-    let selected=todayISO(),yearly=false,uploading=false;
+    let selected=todayISO(),yearly=false,daily=false,uploading=false;
     const iso=d=>d.toISOString().slice(0,10);
     const utc=s=>new Date(s+'T12:00:00Z');
     function shift(s,n){const d=utc(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)}
@@ -2786,10 +2859,6 @@ const tabs=place.sections.length>1;
           const {data,error}=await record.request;
           if(session!==sessionGeneration||!image.isConnected)continue;
           if(error)throw error;
-          if(image.closest('.has-cover')){
-            image.crossOrigin='anonymous';image.onload=()=>dateContrast(image);
-            image.onerror=()=>{image.onerror=null;image.removeAttribute('crossorigin');image.src=data.signedUrl};
-          }
           image.src=data.signedUrl;
         }catch{media.delete(path);image.alt='Photo unavailable'}
       }
@@ -2800,7 +2869,7 @@ const tabs=place.sections.length>1;
       return [...new Set([d.photo,...(Array.isArray(d.photos)?d.photos:[])].filter(p=>typeof p==='string'&&/^memories\/[a-zA-Z0-9-]+\.jpg$/.test(p)))];
     }
     function dayCover(date,entries){
-      const paths=entries.flatMap(pathsOf);
+      const paths=pathsOf(featured(entries));
       const picked=state.covers?.[date];
       return paths.includes(picked)?picked:paths[0];
     }
@@ -2809,31 +2878,13 @@ const tabs=place.sections.length>1;
       if(path&&!state.entries.some(e=>eventDate(e)===date&&pathsOf(e).includes(path)))delete state.covers[date];
     }
     function imageTag(path,alt=''){return '<img data-photo="'+esc(path)+'" alt="'+esc(alt)+'">'}
-    function dateContrast(image){
-      const tile=image.closest('.has-cover');
-      if(!tile||!image.naturalWidth||!tile.clientWidth)return;
-      try{
-        const w=tile.clientWidth,h=tile.clientHeight;
-        const scale=Math.max(w/image.naturalWidth,h/image.naturalHeight);
-        const chip=tile.querySelector('b');
-        const canvas=document.createElement('canvas');canvas.width=canvas.height=8;
-        const ctx=canvas.getContext('2d');
-        ctx.drawImage(image,(image.naturalWidth-w/scale)/2+chip.offsetLeft/scale,
-          (image.naturalHeight-h/scale)/2+chip.offsetTop/scale,chip.offsetWidth/scale,chip.offsetHeight/scale,0,0,8,8);
-        const rgb=ctx.getImageData(0,0,8,8).data;
-        let sum=0;
-        for(let i=0;i<rgb.length;i+=4)sum+=.2126*rgb[i]+.7152*rgb[i+1]+.0722*rgb[i+2];
-        tile.classList.toggle('bright',sum/64>=145);
-      }catch{tile.classList.remove('bright')}
-    }
-    window.addEventListener('resize',()=>document.querySelectorAll('.has-cover img').forEach(dateContrast));
-    function gallery(e,cover){
+    function gallery(e,cover,active){
       const list=pathsOf(e);if(!list.length)return '';
-      return '<div class="photo-grid">'+list.map((p,i)=>`<div class="photo-choice"><button class="zoom-image" data-act="photo" aria-label="Enlarge photo ${i+1}">${imageTag(p,e.item)}</button><label><input type="radio" name="dayCover" value="${esc(p)}" ${p===cover?'checked':''}>${p===cover?'Highlighted':'Highlight'}</label></div>`).join('')+'</div>';
+      return '<div class="photo-grid">'+list.map((p,i)=>`<div class="photo-choice"><button class="zoom-image" data-act="photo" aria-label="Enlarge photo ${i+1}">${imageTag(p,e.item)}</button>${active?`<label><input type="radio" name="dayCover" value="${esc(p)}" ${p===cover?'checked':''}>${p===cover?'Highlighted':'Highlight'}</label>`:''}</div>`).join('')+'</div>';
     }
     async function chooseCover(ev){
       const date=selected,path=ev.target.value;
-      if(!canEdit()||!state.entries.some(e=>eventDate(e)===date&&pathsOf(e).includes(path)))return renderCalendar();
+      if(!canEdit()||!pathsOf(featured(state.entries.filter(e=>eventDate(e)===date))).includes(path))return renderCalendar();
       state.covers??={};state.covers[date]=path;
       renderCalendar();await saveState();
     }
@@ -2843,7 +2894,7 @@ function yearGrid(days){
  return '<div class="annual"><div><i class="swatch"></i> Recorded event · Select a day to open it</div><div class="almanac">'+Array.from({length:12},(_,i)=>{
   const first=year+'-'+String(i+1).padStart(2,'0')+'-01',start=utc(first);
   const count=dayDiff(first,moveMonth(first,1));
-  return '<section><h3>'+start.toLocaleString('en',{month:'long',timeZone:'UTC'})+'</h3><div>'+
+  return '<section><h3><button data-month="'+first+'">'+start.toLocaleString('en',{month:'long',timeZone:'UTC'})+'</button></h3><div>'+
    [...'MTWTFSS'].map(w=>'<strong>'+w+'</strong>').join('')+
    '<i></i>'.repeat((start.getUTCDay()+6)%7)+Array.from({length:count},(_,j)=>{
     const d=shift(first,j),has=days.get(d)?.some(events);
@@ -2852,7 +2903,7 @@ function yearGrid(days){
  }).join('')+'</div></div>';
 }
 function earliestFirst(a,b){
- return (a.data?.time||'').localeCompare(b.data?.time||'')||(a.createdAt||0)-(b.createdAt||0)||a.id.localeCompare(b.id)
+ return (a.data?.time||'24:00').localeCompare(b.data?.time||'24:00')||(a.createdAt||0)-(b.createdAt||0)||a.id.localeCompare(b.id)
 }
 function displayKind(e){
  const kind=e?.data?.kind;
@@ -2873,7 +2924,7 @@ async function pickEvent(ev){
     function renderCalendar(){
       clearTimeout(pendingDay);
       const first=selected.slice(0,8)+'01',start=shift(first,-((utc(first).getUTCDay()+6)%7));
-      const heading=yearly?selected.slice(0,4):utc(first).toLocaleString('en',{month:'long',year:'numeric',timeZone:'UTC'});
+      const heading=daily?utc(selected).toLocaleString('en',{weekday:'long',timeZone:'UTC'}):yearly?selected.slice(0,4):utc(first).toLocaleString('en',{month:'long',year:'numeric',timeZone:'UTC'});
       const days=new Map();
       for(const e of state.entries.filter(e=>!archived(e)&&!(isCounter(e)&&recurring(e)))){
         const date=eventDate(e);if(!date)continue;
@@ -2888,27 +2939,29 @@ async function pickEvent(ev){
       const size=7*Math.ceil(((firstDay.getUTCDay()+6)%7+monthLength)/7);
       $('calendarContent').innerHTML=`<div class="dayhead cal-top"><h1>${esc(heading)}</h1>
        <div class="caltools"><button class="btn btn-small" id="prev" aria-label="Previous"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-prev"/></svg></button><button class="btn btn-small" id="next" aria-label="Next"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-next"/></svg></button>
-       <button class="btn btn-small ${yearly?'':'btn-soft'}" id="month">Month</button><button class="btn btn-small ${yearly?'btn-soft':''}" id="year">Year</button><button class="btn btn-small" id="goToday">Today</button>
+       <button class="btn btn-small ${daily?'btn-soft':''}" id="dayMode">Day</button><button class="btn btn-small ${yearly||daily?'':'btn-soft'}" id="month">Month</button><button class="btn btn-small ${yearly?'btn-soft':''}" id="year">Year</button><button class="btn btn-small" id="goToday">Today</button>
        <input type="date" aria-label="Go to date" style="width:auto" id="jump" value="${selected}"></div></div>
-       ${yearly?yearGrid(days):`<div class="calendar-body"><div class="dates"><div style="--n:${size/7}" class="calgrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(t=>'<div class="weekday">'+t+'</div>').join('')}
+       ${yearly?yearGrid(days):`<div class="calendar-body ${daily?'onlyDay':''}">${daily?'':`<div class="dates"><div style="--n:${size/7}" class="calgrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(t=>'<div class="weekday">'+t+'</div>').join('')}
        ${Array.from({length:size},(_,i)=>{
-         const d=shift(start,i),items=[...(days.get(d)||[])],pick=featured(items),limit=2,photo=dayCover(d,items);items.sort(earliestFirst);if(pick)items.unshift(...items.splice(items.indexOf(pick),1));
+         const d=shift(start,i),items=[...(days.get(d)||[])],pick=featured(items),limit=pick?1:2,photo=dayCover(d,items);items.sort(earliestFirst);if(pick)items.unshift(...items.splice(items.indexOf(pick),1));
          return `<button data-day="${d}" aria-label="${esc(formatDate(d))}, ${items.length} events${pick?', '+esc(pick.item):''}"  class="day ${photo?'has-cover':''} ${d===selected?'selected':''} ${d===todayISO()?'today':''} ${d.slice(0,7)!==first.slice(0,7)?'outside':''}">
          ${photo?imageTag(photo):''}<b>${Number(d.slice(-2))}</b>${photo?'':items.slice(0,limit).map(e=>`<span class="${displayKind(e)==='Call'?'call':''}">${esc(e.item)}</span>`).join('')}${!photo&&items.length>limit?'<small>+'+(items.length-limit)+'</small>':''}</button>`;
        }).join('')}</div>
-       </div><section class="agenda-pane" aria-label="Selected day"><div class="dayhead"><h2>${esc(formatDate(selected))}</h2><button class="btn btn-primary" id="addEvent"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-plus"/></svg> Add event</button></div>
-       <div id="agenda">${links.map(e=>`<button class="quick-link" data-linked="${esc(e.id||'')}">${pixelIcon('clock')} ${esc(e.item)}</button>`).join('')}${rows.sort((a,b)=>Number(b===top)-Number(a===top)||earliestFirst(a,b)).map(e=>events(e)?
-        `<article class="listrow ${multiple&&e===top?'featured':''}" data-row="${esc(e.id)}"><div class="grow">${multiple?`<label class="featurePick"><input type="radio" name="featureEvent" value="${esc(e.id)}" ${e===top?'checked':''}>${e===top?'Highlighted event':'Highlight event'}</label>`:''}<small>${esc([displayKind(e),e.data?.time,e.data?.location].filter(Boolean).join(' · '))}</small><h3>${esc(e.item)}</h3><p>${esc(e.data?.description)}</p><p>${esc(e.notes)}</p>${['Anya','Brian'].map(n=>e.data?.['notes'+n]?`<p><strong>${n}</strong> · ${esc(e.data['notes'+n])}</p>`:'').join('')}${gallery(e,cover)}</div><div class="actions"><button class="btn btn-danger btn-small" data-act="delete">Delete</button><button class="btn btn-small" data-act="edit">Edit</button></div></article>`:
+       </div>`}<section class="agenda-pane" aria-label="Selected day"><div class="dayhead"><h2>${esc(formatDate(selected))}</h2><button class="btn btn-primary" id="addEvent"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-plus"/></svg> Add event</button></div>
+       <div id="agenda">${links.map(e=>`<button class="quick-link" data-linked="${esc(e.id||'')}">${pixelIcon('clock')} ${esc(e.item)}</button>`).join('')}${rows.sort(earliestFirst).map(e=>events(e)?
+        `<article class="listrow ${multiple&&e===top?'featured':''}" data-row="${esc(e.id)}"><div class="grow">${multiple?`<label class="featurePick"><input type="radio" name="featureEvent" value="${esc(e.id)}" ${e===top?'checked':''}>${e===top?'Highlighted event':'Highlight event'}</label>`:''}<small>${esc([displayKind(e),e.data?.time,e.data?.location].filter(Boolean).join(' · '))}</small><h3>${esc(e.item)}</h3>${[['Description',e.data?.description],['Shared Notes',e.notes],['Anya’s Notes',e.data?.notesAnya],['Brian’s Notes',e.data?.notesBrian]].filter(([,v])=>v).map(([label,v])=>`<p class="notePart"><strong>${label}</strong><br>${esc(v)}</p>`).join('')}${gallery(e,cover,e===top)}</div><div class="actions"><button class="btn btn-danger btn-small" data-act="delete">Delete</button><button class="btn btn-small" data-act="edit">Edit</button></div></article>`:
         `<button class="quick-link" style="margin-top:10px;width:100%" data-plan="${esc(e.id)}">${esc(e.item)} · ${esc(getSection(e.categoryId,group(e)).name)} <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-next"/></svg></button>`).join('')||'<p class="muted">No events or plans on this day.</p>'}</div></section></div>`}`;
       $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
-      function jumpTo(d){selected=d;yearly=false;renderCalendar()}
-      function move(n){selected=moveMonth(selected,n*(yearly?12:1));renderCalendar()}
-      $('month').onclick=()=>jumpTo(selected);$('year').onclick=()=>{yearly=true;renderCalendar()};
+      function jumpTo(d,dayMode=daily){selected=d;daily=dayMode;yearly=false;renderCalendar()}
+      $('dayMode').onclick=()=>jumpTo(selected,true);
+      $('calendarContent').querySelectorAll('[data-month]').forEach(b=>b.onclick=()=>jumpTo(b.dataset.month,false));
+      function move(n){selected=daily?shift(selected,n):moveMonth(selected,n*(yearly?12:1));renderCalendar()}
+      $('month').onclick=()=>jumpTo(selected,false);$('year').onclick=()=>{daily=false;yearly=true;renderCalendar()};
       $('goToday').onclick=()=>jumpTo(todayISO());
       $('jump').onchange=ev=>{if(ev.target.value)jumpTo(ev.target.value)};
       $('calendarContent').querySelectorAll('[data-day]').forEach(b=>{
         const img=b.querySelector('img[data-photo]'),day=b.dataset.day;
-        if(!img){b.onclick=()=>jumpTo(day);return}
+        if(!img){b.onclick=()=>jumpTo(day,yearly);return}
         b.setAttribute('aria-description','Double-click or double-tap to enlarge the photo.');
         let lastTap=0;
         function enlarge(){
@@ -2979,7 +3032,7 @@ async function pickEvent(ev){
       const current=dayCover(date,state.entries.filter(e=>eventDate(e)===date));
       let picked=choices.find(x=>x.path===current),explicit=false;
       releasePreviews=()=>{for(const c of choices)if(c.url)URL.revokeObjectURL(c.url)};
-      const spec=[{...input('date','Date','date'),required:true},choice('kind','Event type',['Meet up','Date','Call','Study session','With friends','Eats','Special occasion','Anniversary','Trip','Birthday','Other']),input('customKind','Custom event type'),input('title','Title (optional)'),input('time','Time (optional)','time'),{...input('description','Description','textarea'),full:true},{...input('location','Location'),full:true},...(orig?.notes?[{...input('memo','Shared notes','textarea'),full:true}]:[]),...['Anya','Brian'].map(n=>({...input('notes'+n,n+'’s notes','textarea'),full:true}))];
+      const spec=[{...input('date','Date','date'),required:true},choice('kind','Event type',['Meet up','Date','Call','Study session','Sleepover','With friends','Eats','Special occasion','Anniversary','Trip','Birthday','Other']),input('customKind','Custom event type'),input('title','Title (optional)'),input('time','Time (optional)','time'),{...input('description','Description','textarea'),full:true},{...input('location','Location'),full:true},...(orig?.notes?[{...input('memo','Shared notes','textarea'),full:true}]:[]),...['Anya','Brian'].map(n=>({...input('notes'+n,n+'’s notes','textarea'),full:true}))];
       const kind=displayKind(orig)||'Meet up',custom=orig?.data?.customKind||!spec[1].options.includes(kind);
       const values={date,kind:custom?'Other':kind,customKind:custom?kind:'',title:orig?.item,time:orig?.data?.time,description:orig?.data?.description,memo:orig?.notes,location:orig?.data?.location,notesAnya:orig?.data?.notesAnya,notesBrian:orig?.data?.notesBrian};
       modal(orig?'Edit event':'New event','Calendar',spec.map(f=>buildField(f,values[f.key])).join('')+
