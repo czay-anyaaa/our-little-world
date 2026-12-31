@@ -935,6 +935,63 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 /* Size the shared row from the full month title, including wrapped phone titles. */
 #folio #titleMeasure{visibility:hidden;pointer-events:none}
 #folio :is(#bookDate,#titleMeasure,#secondDate){grid-row:1}
+</style><style>/* Wonderland trip planner */
+#entryModal:has(.tripPicker){width:min(860px,96vw);max-height:94dvh}
+#entryModal:has(.tripPicker) .modal-header{margin-bottom:12px}
+#entryModal:has(.tripPicker) .modal-footer{margin-top:10px;padding-top:10px}
+#entryModal:has(.tripPicker) textarea{min-height:65px;height:72px}
+#entryModal .planWhen{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+#entryModal .planWhen label{margin:0}
+#outingDay{width:auto}
+#sameDay{flex:1 1 190px;font-size:15px;color:#525a2e}
+#sameDay:empty,#planError:empty{display:none}
+#planError{color:#8d3020}
+.tripPicker{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:14px}
+.tripBrowse,.tripCart,.tripShelf,#chosenStops,.tripLine span,.stopList span{min-width:0;overflow-wrap:anywhere}
+.tripBrowse{display:flex;flex-direction:column}
+#buildings{display:flex;gap:4px;flex-wrap:wrap;padding-bottom:5px}
+#buildings button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 0 auto;font-size:15px;line-height:1.2;background:#efbc69;border:2px solid #9d5d34;border-radius:4px;padding:6px;color:#4b2b18;box-shadow:inset 0 2px #ffe3a0;cursor:pointer}
+#buildings button:hover{background:#ffdb8e}
+#buildings [aria-pressed=true]{color:#fff5c9;background:#386553;box-shadow:inset 0 2px #64916c;border-color:#274733}
+.tripShelf,.tripCart{border:2px solid #af763f;background:#fff4cb;border-radius:4px;padding:9px;box-shadow:inset 0 2px #f0cf90}
+.tripShelf{flex:1}
+.tripCart{background:#f8e6ae;display:flex;flex-direction:column}
+.tripCart h3{margin:0;border-bottom:2px dashed #b1844b;padding:3px 0 10px;font-size:19px}
+#tripCount{color:#43613d}
+#entryModal #findStop{font-size:16px;padding:6px 8px;width:100%}
+#availableStops,#chosenStops{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#bb8448 #ffedc1;padding:0 3px 3px}
+#availableStops{height:clamp(126px,19dvh,205px)}
+#chosenStops{height:0;flex:1}
+.tripLine,.stopList label{display:flex;align-items:center;gap:8px;padding:8px 0;text-align:left;font-size:17px;line-height:1.2}
+.tripLine+.tripLine,.stopList label+label{border-top:1px dashed #c59253}
+.tripLine span,.stopList span{flex:1}
+.tripLine small,.stopList small{display:block;color:#775537;font-size:14px;margin-top:2px}
+.tripLine .btn{padding:4px 7px 6px;font-size:15px;flex:none}
+#availableStops .btn:not(:disabled){background:#527540;color:#fff7d9;box-shadow:inset 0 2px #88a360,0 2px #4b371d}
+.tripLine .btn:disabled{opacity:.65;box-shadow:none;cursor:default}
+.tripPriority{display:flex;gap:5px}
+.tripPriority label{flex:1;cursor:pointer;position:relative}
+.tripPriority input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.tripPriority span{display:block;background:#fff3c9;color:#623716;text-align:center;border:2px solid #aa733f;padding:9px 2px;border-radius:4px}
+.tripPriority input:checked+span{background:#386553;color:#fff7d3;border-color:#324e34}
+.tripPriority input:focus-visible+span{outline:3px solid #ab512a}
+.stopList{margin:8px 0;border-block:1px solid #b6844e}
+.stopList label{cursor:pointer}
+.stopList input{width:18px;height:18px;flex:none;accent-color:#43643d;margin:0}
+.stopList input:checked~span{color:#58684c;text-decoration:line-through}
+.tripDate{display:flex;padding:5px 9px;margin:7px 0;background:#ffe4a5;font-size:15px;max-width:100%}
+#agenda [data-plan]{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:710px){
+ .tripPicker{grid-template-columns:100%;gap:10px}
+ #chosenStops{flex:auto;height:auto;max-height:150px}
+ #buildings button{font-size:14px;padding:6px 3px;gap:4px}
+ #buildings .pix{width:17px;height:17px}
+ #entryModal:has(.tripPicker) .form-grid{grid-template-columns:100%;gap:10px}
+ #entryModal .planWhen{gap:6px}
+ #entryModal #outingDay{flex:1 1 145px}
+ .tripLine{font-size:16px}
+ .tripPicker p{margin:8px 0;font-size:15px}
+}
 </style></head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -1147,11 +1204,144 @@ const retired=new Set(['cuisines','tv','anime','youtube','documentaries','monthl
     }
     const calendar={id:'calendar',name:'Calendar',icon:'calendar',sections:[{id:'events',name:'Calendar'}]};
     function eventDate(e){return e.plannedDate||e.data?.eventDate||e.data?.dueDate||e.data?.targetDate||e.data?.startDate||e.data?.achievedDate||e.data?.visitDate||''}
+// A Wonderland entry stores source IDs. Titles, icons and completion come from the shared lists.
+const stops=['movies','restaurants','places','recipes','music','games','giftWishlist'];
+const building=k=>places.find(p=>p.sections.includes(k)).name;
+const isStop=e=>e&&stops.includes(group(e));
+const isDatePlan=e=>e?.sectionId==='dateIdeas';
+const linkIds=e=>isDatePlan(e)&&Array.isArray(e.data?.activityIds)?e.data.activityIds:[];
+const sourceFor=id=>state.entries.find(e=>e.id===id&&isStop(e));
+const bookedBy=id=>state.entries.find(e=>linkIds(e).includes(id));
+function planName(e){
+ if(!linkIds(e).length||!e.data.autoName)return e.item;
+ return linkIds(e).map(id=>sourceFor(id)?.item||'Unavailable activity').join(' + ');
+}
+function markActivity(e,complete){
+ e.completed=complete;e.reopened=!complete;e.completionDate=complete?todayISO():'';
+ e.updatedAt=Date.now();
+}
+function updatePlanStatus(plan){
+ if(!linkIds(plan).length)return;
+ const complete=linkIds(plan).every(id=>{const item=sourceFor(id);return item&&done(item)});
+ if(!!plan.completed!==complete)markActivity(plan,complete);
+}
+function toggleLinked(entry,checked){
+ if(linkIds(entry).length){
+  for(const id of linkIds(entry)){
+   const source=sourceFor(id);
+   if(source&&!!done(source)!==checked)markActivity(source,checked);
+  }
+  updatePlanStatus(entry);
+ }else{
+  markActivity(entry,checked);
+  const plan=bookedBy(entry.id);
+  if(plan)updatePlanStatus(plan);
+ }
+}
+function itinerary(e){
+ if(!linkIds(e).length)return '';
+ return '<div class="stopList">'+linkIds(e).map(id=>{
+  const source=sourceFor(id);
+  if(!source)return '<p>Activity unavailable · Edit the plan to remove it.</p>';
+  return `<label><input type="checkbox" data-source="${esc(id)}" ${done(source)?'checked':''}>
+    ${pixelIcon(sectionIcons[group(source)])}<span>${esc(source.item)}<small>${esc(building(group(source)))}</small></span></label>`;
+ }).join('')+'</div>';
+}
+let refreshPicker=null;
+function planDay(entry){
+ if(busy||!canEdit())return;
+ const original=entry?clone(entry):null;
+ const selectedIds=new Set(linkIds(entry));
+ let tab=group(sourceFor([...selectedIds][0])||{})||stops[0];
+ const oldIdea=entry&&!selectedIds.size;
+ const initial=entry?.plannedDate||entry?.data?.targetDate||'';
+ const priority=entry?.priority||'Medium';
+ const heading=entry&&!entry.data?.autoName?entry.item:'';
+ const fields=`<div class="field full planWhen">
+    <label for="outingDay">Planned date</label>
+    <input id="outingDay" name="plannedDate" type="date" min="${FIRST_DAY}" value="${esc(initial)}" required>
+    <span id="sameDay"></span></div>
+  <div class="field full tripPicker">
+    <div class="tripBrowse">
+     <div id="buildings" role="group" aria-label="Choose a building">${stops.map(k=>
+      `<button type="button" data-building="${k}">${pixelIcon(sectionIcons[k])}${esc(building(k))}</button>`).join('')}</div>
+     <div class="tripShelf">
+      <input type="search" id="findStop" aria-label="Search unfinished activities" placeholder="Search this list">
+      <div id="availableStops"></div>
+     </div>
+    </div>
+    <div class="tripCart"><h3>${pixelIcon('ticket')} Our day <span id="tripCount"></span></h3><div id="chosenStops" aria-live="polite"></div></div>
+  </div>
+  ${buildField(input('location','Location / venue'),entry?.data?.location||'')}
+  <div class="field"><label id="priorityLabel">Priority</label><div class="tripPriority" role="group" aria-labelledby="priorityLabel">
+  ${['Low','Medium','High'].map(p=>`<label><input type="radio" name="priority" value="${p}" ${p===priority?'checked':''}><span>${p}</span></label>`).join('')}</div></div>
+  ${heading?buildField({...input('item','Date name'),full:true},heading):''}
+  ${buildField({...input('notes','Details','textarea'),full:true},entry?.notes||'')}
+  <div id="planError" class="field full" role="alert"></div>`;
+ modal(entry?'Edit date plan':'Plan a date',"Canada’s Wonderland",fields,entry?'Save changes':'Save plan',form=>{
+  const f=new FormData(form),date=f.get('plannedDate');
+  const warn=msg=>{$('planError').textContent=msg;showToast(msg)};
+  if(!date||date<FIRST_DAY)return warn('Choose a date from August 2026 onwards.');
+  if(!selectedIds.size&&!oldIdea)return warn('Add at least one activity to your day.');
+  for(const id of selectedIds){
+   const source=sourceFor(id),other=bookedBy(id);
+   if(!source||(other&&other.id!==original?.id)||(!linkIds(original).includes(id)&&done(source)))
+    return warn('An activity changed. Remove the unavailable choice and try again.');
+  }
+  const plan=original?clone(original):newEntry('activities','dateIdeas');
+  plan.plannedDate=date;plan.priority=f.get('priority')||'Medium';plan.notes=(f.get('notes')||'').trim();
+  plan.data??={};delete plan.data.targetDate;
+  plan.data.location=(f.get('location')||'').trim();
+  plan.data.activityIds=[...selectedIds];
+  const name=(f.get('item')||'').trim();
+  plan.data.autoName=!name;
+  plan.item=name||[...selectedIds].map(id=>sourceFor(id).item).join(' + ');
+  if(!plan.item)return warn('Enter a name or add an activity.');
+  updatePlanStatus(plan);
+  return commit(form,original,plan);
+ });
+ const filter=$('findStop'),shelf=$('availableStops'),cart=$('chosenStops');
+ const tabs=$('buildings').querySelectorAll('[data-building]');
+ function draw(){
+  if(!$('outingDay'))return;
+  const date=$('outingDay').value;
+  const matches=date?state.entries.filter(e=>events(e)&&eventDate(e)===date).sort(earliestFirst):[];
+  $('sameDay').textContent=matches.length?'On the calendar · '+matches.map(e=>[e.data?.time,e.item].filter(Boolean).join(' ')).join(' · '):'';
+  tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.building===tab)));
+  const query=filter.value.trim().toLowerCase();
+  const list=state.entries.filter(e=>group(e)===tab&&!done(e)&&e.item.toLowerCase().includes(query))
+   .sort((a,b)=>a.item.localeCompare(b.item));
+  shelf.innerHTML=list.map(e=>{
+   const chosen=selectedIds.has(e.id),other=bookedBy(e.id);
+   const reserved=other&&other.id!==original?.id;
+   const hint=reserved?'Planned · '+formatDate(other.plannedDate):e.data?.location||e.data?.platform||e.data?.recipient||'';
+   return `<div class="tripLine"><span>${esc(e.item)}${hint?'<small>'+esc(hint)+'</small>':''}</span>
+    <button type="button" class="btn btn-small" data-pick="${esc(e.id)}" aria-label="Add ${esc(e.item)}" ${chosen||reserved?'disabled':''}>${chosen?'Added':reserved?'Planned':'Add'}</button></div>`
+  }).join('')||`<p>${query?'No matches.':'No unfinished entries. Add one at '+esc(building(tab))+' first.'}</p>`;
+  $('tripCount').textContent='· '+selectedIds.size;
+  cart.innerHTML=[...selectedIds].map(id=>{
+   const e=sourceFor(id),other=bookedBy(id);
+   const unavailable=!e||(other&&other.id!==original?.id)||(done(e)&&!linkIds(original).includes(id));
+   return `<div class="tripLine">${e?pixelIcon(sectionIcons[group(e)]):''}<span>${esc(e?.item||'Removed activity')}
+    <small>${unavailable?'Unavailable':esc(building(group(e)))+(done(e)?' · Done':'')}</small></span>
+    <button type="button" class="btn btn-small" data-unpick="${esc(id)}" aria-label="Remove ${esc(e?.item||'activity')}">Remove</button></div>`
+  }).join('')||'<p>Add activities from one or more buildings.</p>';
+ }
+ function update(){ $('planError').textContent='';draw() }
+ tabs.forEach(b=>b.onclick=()=>{tab=b.dataset.building;filter.value='';shelf.scrollTop=0;update()});
+ filter.oninput=draw;
+ filter.onkeydown=ev=>{if(ev.key==='Enter')ev.preventDefault()};
+ $('outingDay').onchange=draw;
+ shelf.onclick=ev=>{const button=ev.target.closest('[data-pick]');if(button&&!button.disabled){selectedIds.add(button.dataset.pick);update()}};
+ cart.onclick=ev=>{const button=ev.target.closest('[data-unpick]');if(button){selectedIds.delete(button.dataset.unpick);update()}};
+ refreshPicker=draw;draw()
+}
+
     function planFields(s){
       const milestone=s.id==='milestones';
       const fields=[{...input('item',({restaurants:'Place or dish',recipes:'Recipe or challenge',cuisines:'Cuisine',milestones:'Milestone',giftWishlist:'Gift'})[s.id]||'Name'),required:true},...s.fields];
       if(!fields.some(f=>['who','recipient','responsible'].includes(f.key)))fields.push({...choice('suggestedBy','Who suggested it?',people),default:'Both'});
-      if(!milestone && !s.fields.some(f=>['date','month'].includes(f.type)||f.key==='year'))fields.push(input('plannedDate','Planned date','date'));
+      if(!milestone && !stops.includes(s.id) && !s.fields.some(f=>['date','month'].includes(f.type)||f.key==='year'))fields.push(input('plannedDate','Planned date','date'));
       if(!milestone)fields.push({...choice('priority','Priority',['High','Medium','Low']),default:'Medium'});
       fields.push({...input('notes',milestone?'Memory':s.id==='giftWishlist'?'Notes':'Details','textarea'),full:true});
       return fields;
@@ -1774,7 +1964,7 @@ document.querySelectorAll('dialog').forEach(d=>{
  d.addEventListener('close',()=>{
    const i=stack.indexOf(d);if(i>=0)stack.splice(i,1);
    (stack.at(-1)||document.body).append($('toast'));
-   if(d.id==='entryModal'){releasePreviews();releasePreviews=()=>{};$('entryForm').onsubmit=null;$('formFields').replaceChildren()}
+   if(d.id==='entryModal'){refreshPicker=null;releasePreviews();releasePreviews=()=>{};$('entryForm').onsubmit=null;$('formFields').replaceChildren()}
    if(d.id==='room'){clearInterval(filmTimer);origin=null;currentCategoryId=currentSectionId=null;$('categoryView').replaceChildren()}
    if(d.id==='daySheet')$('dayDetails').replaceChildren();
    if(d.id==='counterDialog')$('counterBody').replaceChildren();
@@ -2263,7 +2453,7 @@ function distances(){
       const giftCount = state.entries.filter(entry => entry.categoryId === 'gifts' && !archived(entry)).length;
       const incomplete = state.entries.filter(entry => !events(entry) && !isCounter(entry) && !archived(entry) && !done(entry)).length;
       const today = todayISO();
-      const upcoming = state.entries.filter(entry => !archived(entry) && ['calendar','activities'].includes(entry.categoryId) && !entry.completed && entry.plannedDate && entry.plannedDate >= today)
+      const upcoming = state.entries.filter(entry => !archived(entry) && (events(entry)||isDatePlan(entry)) && !entry.completed && entry.plannedDate && entry.plannedDate >= today)
         .sort((a,b) => a.plannedDate.localeCompare(b.plannedDate)).slice(0,5);
       const recent = sortEntries(state.entries.filter(entry => !archived(entry)&&done(entry))).slice(0,4);
 
@@ -2294,11 +2484,11 @@ function distances(){
           </div>
           <div class="panel">
             <div class="panel-heading"><div><h2>Coming up</h2><p>Planned activities with a date coming up.</p></div><span><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-calendar"/></svg></span></div>
-            <div class="upcoming-list">${upcoming.length ? upcoming.map(entry => `<div class="mini-entry"><div><strong>${escapeHTML(entry.item)}</strong><small>${escapeHTML(sectionName(entry.categoryId,entry.sectionId))} · ${escapeHTML(formatDate(entry.plannedDate))}</small></div><button class="btn btn-small" data-open-entry="${escapeHTML(entry.id)}">View</button></div>`).join('') : emptyMini('No upcoming activities yet. Add a planned date to an activity and it will appear here.')}</div>
+            <div class="upcoming-list">${upcoming.length ? upcoming.map(entry => `<div class="mini-entry"><div><strong>${escapeHTML(planName(entry))}</strong><small>${escapeHTML(sectionName(entry.categoryId,entry.sectionId))} · ${escapeHTML(formatDate(entry.plannedDate))}</small></div><button class="btn btn-small" data-open-entry="${escapeHTML(entry.id)}">View</button></div>`).join('') : emptyMini('No upcoming activities yet. Add a planned date to an activity and it will appear here.')}</div>
           </div>
           <div class="panel">
             <div class="panel-heading"><div><h2>Recently completed</h2><p>A few things you've checked off.</p></div><span><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-trophy"/></svg></span></div>
-            <div class="recent-list">${recent.length ? recent.map(entry => `<div class="mini-entry"><div><strong>${escapeHTML(entry.item)}</strong><small>${escapeHTML(sectionName(entry.categoryId,entry.sectionId))} · ${escapeHTML(formatDate(entry.completionDate))}</small></div><span class="pill">Done</span></div>`).join('') : emptyMini('Your completed memories will show up here.')}</div>
+            <div class="recent-list">${recent.length ? recent.map(entry => `<div class="mini-entry"><div><strong>${escapeHTML(planName(entry))}</strong><small>${escapeHTML(sectionName(entry.categoryId,entry.sectionId))} · ${escapeHTML(formatDate(entry.completionDate))}</small></div><span class="pill">Done</span></div>`).join('') : emptyMini('Your completed memories will show up here.')}</div>
           </div>
         </div>
         <p class="footnote" hidden>${CLOUD_ENABLED ? 'Changes sync to both authorized accounts after saving. Export a backup whenever you like.' : 'Your entries are saved in this browser on this device. Use Export to keep a backup or move your data to another device.'}</p>
@@ -2793,7 +2983,7 @@ const tabs=place.sections.length>1;
       const s=getSection(currentCategoryId,currentSectionId);
       getCategory(currentCategoryId).sections.forEach(t=>{if($('count-'+t.id))$('count-'+t.id).textContent=state.entries.filter(e=>group(e)===t.id).length||''});
       const search=$('entrySearch').value.trim().toLowerCase(), priority=$('priorityFilter')?.value;
-      const all=state.entries.filter(e=>group(e)===s.id&&(!priority||priority===e.priority)&&(!search||[e.item,e.notes,e.suggestedBy,e.afterthoughts,...Object.values(e.data||{})].join(' ').toLowerCase().includes(search)));
+      const all=state.entries.filter(e=>group(e)===s.id&&(!priority||priority===e.priority)&&(!search||[planName(e),e.notes,e.suggestedBy,e.afterthoughts,...Object.values(e.data||{})].join(' ').toLowerCase().includes(search)));
       const labels=({restaurants:['On Our Radar','Been To & Tried'],recipes:['To cook','Made together'],milestones:['Upcoming','Memories'],movies:['Watch next','Watched'],tv:['Watch next','Watched']})[s.id]||['Planned','Completed'];
       $('rows').innerHTML=labels.map((label,i)=>{
         const entries=byDistance(sortEntries(all.filter(e=>!!done(e)===!!i)));
@@ -2803,16 +2993,20 @@ const tabs=place.sections.length>1;
     }
     function rowHTML(e,readOnly=false){
       const s=legacy.get(e.sectionId),id=esc(e.id), complete=done(e);
-      const tags=[e.sectionId==='milestones'?'':e.priority,e.data?.recipient||e.data?.who||e.data?.responsible||(e.sectionId!=='milestones'&&e.suggestedBy),e.sectionId!=='milestones'&&e.plannedDate&&formatDate(e.plannedDate)];
-      const info=Object.entries(e.data||{}).filter(([k,v])=>v&&!['recipient','who','responsible','photo','time','coordinates'].includes(k)&&!(k==='cost'&&e.spent)&&!(k==='visitDate'&&e.completionDate)).map(([k,v])=>{
+      const tags=[e.sectionId==='milestones'?'':e.priority,e.data?.recipient||e.data?.who||e.data?.responsible||(e.sectionId!=='milestones'&&e.suggestedBy),!isStop(e)&&!isDatePlan(e)&&e.sectionId!=='milestones'&&e.plannedDate&&formatDate(e.plannedDate)];
+      const info=Object.entries(e.data||{}).filter(([k,v])=>v&&!['recipient','who','responsible','photo','time','coordinates','activityIds','autoName'].includes(k)&&!(isStop(e)&&k==='targetDate')&&!(k==='cost'&&e.spent)&&!(k==='visitDate'&&e.completionDate)).map(([k,v])=>{
         const label=getSection(e.categoryId,group(e))?.fields.find(f=>f.key===k)?.label||s?.fields.find(f=>f.key===k)?.label||k;
         return k==='url'?`<a href="${esc(safeUrl(v))}" target="_blank" rel="noopener noreferrer">Link <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-link"/></svg></a>`:esc(label)+': '+esc(v);
       });
       if(!readOnly&&group(e)==='restaurants')info.push(!coords(e.data?.coordinates)?'No coordinates':origin?km(e).toFixed(2)+' km':'Choose a starting point');
       const review=[e.rating?e.rating+'/5':'',e.spent?'Spent: '+e.spent:'',e.afterthoughts].filter(Boolean).map(esc).join(' · ');
       const canReview=!readOnly&&!events(e)&&group(e)!=='milestones'&&(group(e)!=='restaurants'||complete);
-      return `<article class="listrow" data-row="${id}">${readOnly||events(e)?'':`<input type="checkbox" aria-label="Complete ${esc(e.item)}" ${complete?'checked':''}>`}
-        <div class="grow"><h3>${esc(e.item)}</h3><small>${[...tags.filter(Boolean).map(esc),...info].join(' · ')}${e.data?.coordinates?'<br>'+esc(e.data.coordinates):''}</small>
+      return `<article class="listrow" data-row="${id}">${readOnly||events(e)?'':`<input type="checkbox" aria-label="Complete ${esc(planName(e))}" ${complete?'checked':''}>`}
+        <div class="grow"><h3>${esc(planName(e))}</h3>
+        ${isDatePlan(e)&&e.plannedDate?`<button class="quick-link tripDate" data-act="calendar">${pixelIcon('calendar')}${esc(formatDate(e.plannedDate))}</button>`:''}
+        ${itinerary(e)}
+        ${isStop(e)&&bookedBy(e.id)?`<button class="quick-link tripDate" data-act="booking">${pixelIcon('ticket')} Wonderland · ${esc(formatDate(bookedBy(e.id).plannedDate))}</button>`:''}
+        <small>${[...tags.filter(Boolean).map(esc),...info].join(' · ')}${e.data?.coordinates?'<br>'+esc(e.data.coordinates):''}</small>
         ${e.notes?`<p>${esc(e.notes)}</p>`:''}${review?`<p class="reviewed">${e.rating?pixelIcon('star'):''}${review}</p>`:''}
         ${complete&&!readOnly?`<label class="completion-date">Completed <input type="date" min="2026-08-01" value="${esc(e.completionDate||e.data?.visitDate||'')}"></label>`:''}</div>
         ${readOnly?'':`<div class="actions">${canReview?`<button class="btn btn-small btn-soft reviewBtn" data-act="review"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-unrated"/></svg> ${review?'Edit review':'Review'}</button>`:''}<button class="btn btn-small" data-act="edit">Edit</button><button class="btn btn-small btn-danger" data-act="delete">Delete</button></div>`}</article>`;
@@ -2820,12 +3014,16 @@ const tabs=place.sections.length>1;
     function bindRows(root){
       root.querySelectorAll('[data-row]').forEach(row=>{
         const id=row.dataset.row;
-        row.querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.act==='delete'?deleteEntry(id):b.dataset.act==='review'?reviewEntry(id):openEntryModal(id));
+        row.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+          if(b.dataset.act==='calendar'){yearly=false;daily=true;return showCalendar(state.entries.find(e=>e.id===id)?.plannedDate)}
+          if(b.dataset.act==='booking')return openEntryModal(bookedBy(id)?.id);
+          return b.dataset.act==='delete'?deleteEntry(id):b.dataset.act==='review'?reviewEntry(id):openEntryModal(id)
+        });
         row.querySelectorAll('input').forEach(f=>f.onchange=()=>{
-          const e=state.entries.find(e=>e.id===id);
+          const e=state.entries.find(e=>e.id===(f.dataset.source||id));
           if(!e||!canEdit())return refreshView();
           if(f.type==='checkbox'){
-            e.completed=f.checked;e.reopened=!f.checked;e.completionDate=f.checked?todayISO():'';
+            toggleLinked(e,f.checked);
            }else{
             if(f.value&&f.value<FIRST_DAY){f.reportValidity();f.value=f.defaultValue;return}
             e.completionDate=f.value;
@@ -2847,6 +3045,7 @@ const tabs=place.sections.length>1;
       const e=id?state.entries.find(t=>t.id===id):null;
       if(id&&!e)return;
       if(isCounter(e))return counterForm(e);
+      if(e?isDatePlan(e):currentSectionId==='dateIdeas')return planDay(e);
       if(e&&events(e))return eventForm(e.plannedDate,e);
       const c=e?.categoryId||currentCategoryId,s=getSection(c,e?group(e):currentSectionId);
       const snapshot=e?clone(e):null;
@@ -2900,7 +3099,7 @@ const tabs=place.sections.length>1;
     }
     function reviewEntry(id){
       const orig=clone(state.entries.find(e=>e.id===id)),food=orig.categoryId==='food';
-      modal(orig.item,'Afterthoughts',`<div class="field full"><label>Rating</label><div class="stars" id="stars"></div></div>`+
+      modal(planName(orig),'Afterthoughts',`<div class="field full"><label>Rating</label><div class="stars" id="stars"></div></div>`+
         buildField({...input('afterthoughts','Afterthoughts','textarea'),full:true},orig.afterthoughts)+
         (group(orig)==='restaurants'?buildField(input('visit','Visit date','date'),orig.completionDate||orig.data?.visitDate)+buildField(input('estimate','Estimated budget'),orig.data?.budget):'')+
         (food?buildField(input('spent','Actual spending'),orig.spent||orig.data?.cost):''),'Save review',form=>{
@@ -2974,14 +3173,14 @@ const tabs=place.sections.length>1;
 
 function yearGrid(days){
  const year=selected.slice(0,4);
- return '<div class="annual"><div><i class="swatch"></i> Recorded event</div><div class="almanac">'+Array.from({length:12},(_,i)=>{
+ return '<div class="annual"><div><i class="swatch"></i> Event or date plan</div><div class="almanac">'+Array.from({length:12},(_,i)=>{
   const first=year+'-'+String(i+1).padStart(2,'0')+'-01',start=utc(first);
   if(first<FIRST_DAY)return '';
   const count=dayDiff(first,moveMonth(first,1));
   return '<section><h3><button data-month="'+first+'">'+start.toLocaleString('en',{month:'long',timeZone:'UTC'})+'</button></h3><div>'+
    [...'MTWTFSS'].map(w=>'<strong>'+w+'</strong>').join('')+
    '<i></i>'.repeat((start.getUTCDay()+6)%7)+Array.from({length:count},(_,j)=>{
-    const d=shift(first,j),has=days.get(d)?.some(events);
+    const d=shift(first,j),has=days.get(d)?.some(x=>events(x)||isDatePlan(x));
     return `<button data-day="${d}" aria-label="${esc(formatDate(d))}${has?', event':''}" class="${has?'marked':''} ${d===todayISO()?'now':''}">${j+1}</button>`;
    }).join('')+'</div></section>';
  }).join('')+'</div></div>';
@@ -3013,6 +3212,8 @@ async function pickEvent(ev){
       const heading=daily?utc(selected).toLocaleString('en',{weekday:'long',timeZone:'UTC'}):yearly?selected.slice(0,4):utc(first).toLocaleString('en',{month:'long',year:'numeric',timeZone:'UTC'});
       const days=new Map();
       for(const e of state.entries.filter(e=>!archived(e)&&!(isCounter(e)&&recurring(e)))){
+        // Preserve older standalone dates until a Wonderland plan takes over.
+        if(isStop(e)&&bookedBy(e.id))continue;
         const date=eventDate(e);if(!date)continue;
         if(!days.has(date))days.set(date,[]);
         days.get(date).push(e);
@@ -3020,9 +3221,9 @@ async function pickEvent(ev){
       const rows=days.get(selected)||[],cover=dayCover(selected,rows),top=featured(rows),multiple=rows.filter(events).length>1;
       const links=rows.some(events)?counters().filter(e=>recurring(e)&&anchor(e)&&selected>=anchor(e)&&occurrence({...e,auto:false},selected)===selected):[];
       function agendaHTML(){return `<section class="agenda-pane" aria-label="Selected day"><div class="dayhead"><h2>${esc(formatDate(selected))}</h2><button class="btn btn-primary" id="addEvent"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-plus"/></svg> Add event</button></div>
-       <div id="agenda">${links.map(e=>`<button class="quick-link" data-linked="${esc(e.id||'')}">${pixelIcon('clock')} ${esc(e.item)}</button>`).join('')}${rows.sort(earliestFirst).map(e=>events(e)?
+       <div id="agenda">${links.map(e=>`<button class="quick-link" data-linked="${esc(e.id||'')}">${pixelIcon('clock')} ${esc(e.item)}</button>`).join('')}${rows.sort((a,b)=>Number(isDatePlan(b))-Number(isDatePlan(a))||earliestFirst(a,b)).map(e=>events(e)?
         `<article class="listrow ${multiple&&e===top?'featured':''}" data-row="${esc(e.id)}"><div class="grow">${multiple?`<label class="featurePick"><input type="radio" name="featureEvent" value="${esc(e.id)}" ${e===top?'checked':''}>${e===top?'Highlighted event':'Highlight event'}</label>`:''}<small>${esc([displayKind(e),e.data?.time,e.data?.location].filter(Boolean).join(' · '))}</small><h3>${esc(e.item)}</h3>${[['',e.data?.description],['Shared',e.notes],['Anya',e.data?.notesAnya],['Brian',e.data?.notesBrian]].filter(([,v])=>v).map(([label,v])=>`<p class="notePart">${label?'<strong>'+label+' · </strong>':''}${esc(v)}</p>`).join('')}${gallery(e,cover,e===top)}</div><div class="actions"><button class="btn btn-danger btn-small" data-act="delete">Delete</button><button class="btn btn-small" data-act="edit">Edit</button></div></article>`:
-        `<button class="quick-link" style="margin-top:10px;width:100%" data-plan="${esc(e.id)}">${esc(e.item)} · ${esc(getSection(e.categoryId,group(e)).name)} <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-next"/></svg></button>`).join('')||'<p class="muted">No events or plans on this day.</p>'}</div></section>`}
+        `<button class="quick-link" style="margin:0 0 12px;width:100%" data-plan="${esc(e.id)}">${isDatePlan(e)?pixelIcon('ticket')+' Wonderland · ':''}${esc(planName(e))}${isDatePlan(e)?(e.data?.location?' · '+esc(e.data.location):''):' · '+esc(getSection(e.categoryId,group(e)).name)} <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-next"/></svg></button>`).join('')||'<p class="muted">No events or plans on this day.</p>'}</div></section>`}
       // Only include weeks that contain at least one day of the displayed month.
       const firstDay=utc(first);
       const monthLength=new Date(Date.UTC(firstDay.getUTCFullYear(),firstDay.getUTCMonth()+1,0)).getUTCDate();
@@ -3036,7 +3237,7 @@ async function pickEvent(ev){
          const d=shift(start,i),items=[...(days.get(d)||[])],pick=featured(items),limit=pick?1:2,photo=dayCover(d,items);items.sort(earliestFirst);if(pick)items.unshift(...items.splice(items.indexOf(pick),1));
          if(d<FIRST_DAY)return '<button disabled class="day outside" aria-label="Before August 2026">'+Number(d.slice(-2))+'</button>';
          return `<button data-day="${d}" aria-label="${esc(formatDate(d))}, ${items.length} events${pick?', '+esc(pick.item):''}"  class="day ${photo?'has-cover':''} ${d===selected?'selected':''} ${d===todayISO()?'today':''} ${d.slice(0,7)!==first.slice(0,7)?'outside':''}">
-         ${photo?imageTag(photo):''}<b>${Number(d.slice(-2))}</b>${photo?'':items.slice(0,limit).map(e=>`<span class="${displayKind(e)==='Call'?'call':''}">${esc(e.item)}</span>`).join('')}${!photo&&items.length>limit?'<small>+'+(items.length-limit)+'</small>':''}</button>`;
+         ${photo?imageTag(photo):''}<b>${Number(d.slice(-2))}</b>${photo?'':items.slice(0,limit).map(e=>`<span class="${displayKind(e)==='Call'?'call':''}">${esc(planName(e))}</span>`).join('')}${!photo&&items.length>limit?'<small>+'+(items.length-limit)+'</small>':''}</button>`;
        }).join('')}</div>
        </div>`}${agendaHTML()}</div>`}`;
       $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
@@ -3192,7 +3393,10 @@ async function pickEvent(ev){
     async function deleteEntry(id) {
       if (!canEdit()) return;
       const entry = state.entries.find(item => item.id === id);
-      if (!entry || !await ask(`Delete “${entry.item}”? This removes it for both partners.`)) return;
+      if(!entry)return;
+      const owner=bookedBy(id);
+      if(owner)return notice('This activity is part of '+planName(owner)+'. Remove it from the Wonderland plan before deleting it.');
+      if(!await ask('Delete “'+planName(entry)+'”? '+(linkIds(entry).length?'The original activities will stay in their buildings.':'This removes it for both partners.')))return;
       if(!canEdit()||!state.entries.includes(entry))return showToast('Entry changed. Please try again.');
       state.entries = state.entries.filter(item => item.id !== id);
       if(events(entry))clearUnused(entry.plannedDate);
@@ -3258,6 +3462,7 @@ async function pickEvent(ev){
       return changes;
     }
     function refreshView() {
+      if($('entryModal').open)refreshPicker?.();
       if($('basket').open)fillRoll();
       drawActors();
       
@@ -3346,6 +3551,26 @@ async function pickEvent(ev){
         if(!sameValue(current,previous) && !sameValue(current,value))
           throw Error('Conflict');
         if(value===null || value==='') delete items[key]; else items[key]=value;
+      }
+      // Validate cross-record links against the latest server revision.
+      const records=Object.entries(items).filter(([key])=>key.startsWith('entries/')).map(([,v])=>v).filter(Boolean);
+      const owners=new Map();
+      for(const plan of records.filter(isDatePlan)){
+        const ids=linkIds(plan);
+        if(!ids.length)continue;
+        const prior=linkIds(base.entries.find(e=>e.id===plan.id));
+        for(const id of ids){
+          const source=items['entries/'+id];
+          if(!isStop(source)||owners.has(id)||(!prior.includes(id)&&done(source)&&changes['entries/'+plan.id]))throw Error('Conflict');
+          owners.set(id,plan.id);
+        }
+        // Two partners may finish different stops in the same revision window.
+        if(ids.some(id=>changes['entries/'+id])||changes['entries/'+plan.id]){
+          const complete=ids.every(id=>done(items['entries/'+id]));
+          if(!!plan.completed!==complete){
+            const updated=clone(plan);markActivity(updated,complete);items['entries/'+plan.id]=updated;
+          }
+        }
       }
       return items;
     }
