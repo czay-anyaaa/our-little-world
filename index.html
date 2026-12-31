@@ -1043,6 +1043,44 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 .locGhost span:first-child{visibility:hidden}
 .locGhost span:last-child{pointer-events:auto;cursor:pointer;touch-action:manipulation}
 @media(max-width:440px){.reviewTabs .starRead .pix{width:12px;height:12px}}
+</style><style>#calendarPopup #calendarContent .day.has-cover b{
+ --ink:#fff3c9;--edgeInk:#302019;
+ background:none;outline:none;box-shadow:none;border:0;color:var(--ink);
+ text-shadow:-1px 0 var(--edgeInk),1px 0 var(--edgeInk),0 -1px var(--edgeInk),0 1px var(--edgeInk);
+}
+#calendarPopup #calendarContent .day.has-cover.bright b{--ink:#302019;--edgeInk:#fff3c9}
+#room{padding:12px}
+#room .interior{margin:0 0 14px}
+#room .exit{position:sticky;top:10px;margin:10px 10px -46px auto;transform:none}
+#journal .dashboard-grid{grid-template-columns:1fr}
+#signs{display:grid;justify-items:start;gap:8px;pointer-events:none}
+#signs button{pointer-events:auto}
+#upSign{display:inline-flex;align-items:center;gap:7px;font-size:15px;padding:5px 10px}
+#upCount{font-weight:bold;color:#fff7ce;background:#385644;padding:1px 5px;border-radius:3px}
+#upList{display:grid;gap:10px}
+#upList button{width:100%;min-width:0}
+#upList span{flex:1;overflow-wrap:anywhere}
+#upList small{display:block;margin-top:5px;font-size:14px;color:#734222}
+.upTarget{outline:3px solid #437256;outline-offset:1px;scroll-margin:60px}
+.entryInfo{margin:5px 0}
+.entryInfo summary{font-size:16px;color:#2e563c;cursor:pointer}
+.entryInfo>div{margin:6px 0;padding:8px;background:#fff1c5;border:1px solid #bd8749;overflow-wrap:anywhere}
+.entryInfo p{margin:4px 0;white-space:pre-wrap}
+#leaf .favouritePlaces div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted #b98552;padding:3px 0;font-size:14px}
+.favouritePlaces b{color:#285445;white-space:nowrap}
+@media(max-width:620px),(max-height:550px){
+ #upSign{font-size:13px;padding:3px 7px;gap:5px}
+ #signs{gap:6px}
+ #room{padding:8px}
+}
+#leaf .recap h3,#leaf .recap h3:not(:first-child){margin:5px 0}
+#leaf .recap .totals{row-gap:1px}
+#leaf .recap .totals span{padding:2px 0}
+#leaf .recap .visits{margin:3px 0;line-height:1.18}
+#leaf .recap .visits>*{padding:2px 0}
+#leaf .recap .favouritePlaces h3{margin-top:10px}
+#leaf .recap .kinds{margin:4px 0}
+@media(max-width:600px){#leaf .recap h3{font-size:15px}#leaf .favouritePlaces div{font-size:12px}}
 </style></head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -1071,7 +1109,8 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 <symbol id="px-check" viewBox="0 0 16 16"><path fill="#fff3be" d="M1 7h2v2h-2Z"/><path fill="#fff3be" d="M2 8h2v2h-2Z"/><path fill="#fff3be" d="M3 9h2v2h-2Z"/><path fill="#fff3be" d="M4 10h2v2h-2Z"/><path fill="#fff3be" d="M5 11h2v2h-2Z"/><path fill="#fff3be" d="M5 11h2v2h-2Z"/><path fill="#fff3be" d="M6 10h2v2h-2Z"/><path fill="#fff3be" d="M7 9h2v2h-2Z"/><path fill="#fff3be" d="M8 8h2v2h-2Z"/><path fill="#fff3be" d="M9 7h2v2h-2Z"/><path fill="#fff3be" d="M10 6h2v2h-2Z"/><path fill="#fff3be" d="M11 5h2v2h-2Z"/><path fill="#fff3be" d="M12 4h2v2h-2Z"/><path fill="#fff3be" d="M13 3h2v2h-2Z"/></symbol>
 </defs></svg>
 <header class="topbar hidden">
-<button class="plaque" id="journalOpen" aria-label="Our Little World journal"><span class="brand-title">Our Little World</span><span id="islandDays"></span><span id="localDate"></span><span id="clock"></span></button>
+<div id="signs"><button class="plaque" id="journalOpen" aria-label="Our Little World journal"><span class="brand-title">Our Little World</span><span id="islandDays"></span><span id="localDate"></span><span id="clock"></span></button>
+<button id="upSign" class="plaque" aria-haspopup="dialog"><svg class="pix" aria-hidden="true" viewBox="0 0 16 16"><use href="#px-calendar"/></svg>Coming Up <span id="upCount">0</span></button></div>
 <div class="toolset">      <button id="calendarOpen" aria-label="Calendar" class="btn" aria-haspopup="dialog" aria-controls="calendarPopup"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-calendar"/></svg></button>
 
 <button class="btn" id="options" aria-label="Settings and backups"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-gear"/></svg></button></div></header>
@@ -1104,6 +1143,7 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 <dialog class="modal" id="folio" aria-labelledby="folioTitle"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><header><span id="folioTitle"></span><button class="btn btn-small" id="contentsButton" aria-label="Table of Contents">Contents</button></header><div id="storySpread"><div class="paper"><nav><button id="earlier" class="btn btn-small" aria-label="Previous month">&lt;</button><h2 id="titleMeasure" aria-hidden="true"></h2><h2 id="bookDate"></h2><div id="secondDate"></div><button id="later" class="btn btn-small" aria-label="Next month">&gt;</button></nav><section id="leaf"></section></div><canvas id="turnPage" width="240" height="160" aria-hidden="true"></canvas></div></dialog>
 <dialog class="modal" id="basket" aria-label="Grocery list"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><h2>Grocery list</h2><div class="roll"><form id="shopping"><input id="gName" aria-label="Grocery" placeholder="Item" required maxlength="100"><input id="gQty" placeholder="Qty" aria-label="Quantity" maxlength="30"><input id="gLoc" placeholder="Loc" aria-label="Location" maxlength="80"><input id="gPrice" placeholder="$$$" type="number" min="0" step=".01" inputmode="decimal" aria-label="Price"><button class="btn btn-small">Add</button></form><div id="groceries"></div></div></dialog>
 <dialog class="modal" id="room" aria-label="Island collection"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><div id="categoryView"></div></dialog>
+<dialog class="modal" id="coming" aria-label="Coming Up"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><h2>Coming Up</h2><div id="upList"></div></dialog>
 <dialog class="modal" id="journal" aria-label="Our journal"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><div id="dashboardView"></div></dialog>
   <div class="login-screen" id="loginScreen">
     <section class="panel login-card">
@@ -2006,6 +2046,7 @@ function townLights(canvas){
  })
 }
 
+const TOGETHER='2026-11-29';
 const FIRST_DAY='2026-08-01',FIRST_MONTH=FIRST_DAY.slice(0,7);
 const stack=[];
 function show(d){
@@ -2028,7 +2069,7 @@ document.querySelectorAll('dialog').forEach(d=>{
    if(d.id==='photoView'){$('albumDay').hidden=true;$('albumDay').onclick=null}
    if(d.id==='daySheet')$('dayDetails').replaceChildren();
    if(d.id==='counterDialog')$('counterBody').replaceChildren();
-   if(d.id==='calendarPopup'){clearTimeout(pendingDay);$('calendarContent').replaceChildren()}
+   if(d.id==='calendarPopup'){numberSizer?.disconnect();clearTimeout(pendingDay);$('calendarContent').replaceChildren()}
  });
 });
 function notice(message){
@@ -2055,6 +2096,100 @@ $('options').onclick=()=>show($('settings'));
 $('archiveBtn').onclick=()=>{currentCategoryId='archive';renderCategory();show($('room'))};
 $('journalOpen').onclick=journal;
 
+function upcomingItems(today=todayISO()){
+ const list=[];
+ for(const e of state.entries){
+   if(archived(e)||(!events(e)&&!isDatePlan(e))||(!events(e)&&done(e)))continue;
+   const date=eventDate(e);
+   if(date>=today)list.push({e,date,time:e.data?.time||'',icon:events(e)?'calendar':'ticket'})
+ }
+ for(const e of counters()){
+   if(archived(e))continue;
+   const date=occurrence(e,today);
+   if(date>=today)list.push({e,date,time:'',icon:'clock'})
+ }
+ return list.sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'24:00').localeCompare(b.time||'24:00')||a.e.item.localeCompare(b.e.item))
+}
+function updateComing(){
+ const items=upcomingItems();
+ $('upCount').textContent=items.length;
+ if(!$('coming').open)return;
+ const box=$('upList');
+ box.innerHTML=items.map(({e,date,time,icon})=>{
+   const destination=events(e)?'Calendar':isDatePlan(e)?"Canada’s Wonderland":'Clock Tower';
+   return `<button class="quick-link">${pixelIcon(icon)}<span>${esc(planName(e))}<small>${esc([formatDate(date),time,destination].filter(Boolean).join(' · '))}</small></span>${pixelIcon('next')}</button>`
+ }).join('')||'<p>No upcoming events.</p>';
+ box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+   const {e,date}=items[i];
+   dismiss($('coming'));
+   if(events(e)){
+     yearly=false;daily=true;showCalendar(date)
+   }else if(isDatePlan(e)){
+     enter(places[0]);expandedTrips.add(e.id);renderEntryCards()
+   }else{
+     enter(places[2]);openCounter(e);return
+   }
+   const root=events(e)?$('agenda'):$('rows');
+   const row=[...root.querySelectorAll('[data-row]')].find(r=>r.dataset.row===e.id);
+   if(row){
+     row.tabIndex=-1;row.classList.add('upTarget');
+     row.focus({preventScroll:true});row.scrollIntoView({block:'center'});
+     if(row.querySelector('.entryInfo'))row.querySelector('.entryInfo').open=true
+   }
+ })
+}
+$('upSign').onclick=()=>{show($('coming'));updateComing()};
+
+// Count distinct visit days so the same outing in two collections counts once.
+function popularPlaces(month){
+ const visits=new Map(),today=torontoDay();
+ for(const e of state.entries){
+   const date=events(e)?eventDate(e):done(e)?e.completionDate||e.data?.visitDate||eventDate(e):'';
+   if(!date||!date.startsWith(month+'-')||date>today)continue;
+   const location=String(e.data?.location||e.data?.whereToFind||e.location||'').trim().replace(/\s+/g,' ');
+   if(!location)continue;
+   const key=location.normalize('NFKC').toLowerCase();
+   if(!visits.has(key))visits.set(key,{location,days:new Set()});
+   visits.get(key).days.add(date)
+ }
+ return [...visits.values()].map(v=>[v.location,v.days.size]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,3)
+}
+function placeStats(rows){
+ return '<section class="favouritePlaces"><h3>Most Visited Locations</h3>'+
+ (rows.map(([name,n])=>`<div><span>${esc(name)}</span><b>${Number(n)} ${n===1?'day':'days'}</b></div>`).join('')||'<small>No locations recorded.</small>')+'</section>'
+}
+
+// Sample only the visible crop behind the day number, including outside-month fading.
+function shadeNumber(image){
+ const tile=image.closest('.has-cover');
+ if(!tile||!image.naturalWidth||!image.isConnected)return;
+ const b=tile.querySelector('b'),w=image.clientWidth,h=image.clientHeight;
+ if(!w||!h||!b)return;
+ const scale=Math.max(w/image.naturalWidth,h/image.naturalHeight);
+ const sx=(image.naturalWidth-w/scale)/2+b.offsetLeft/scale,sy=(image.naturalHeight-h/scale)/2+b.offsetTop/scale;
+ try{
+  const layer=document.createElement('canvas');layer.width=layer.height=12;
+  const ctx=layer.getContext('2d');
+  ctx.fillStyle='#efd39b';ctx.fillRect(0,0,12,12);
+  ctx.globalAlpha=Number(getComputedStyle(image).opacity);
+  ctx.drawImage(image,sx,sy,b.offsetWidth/scale,b.offsetHeight/scale,0,0,12,12);
+  const pixels=ctx.getImageData(0,0,12,12).data;
+  const linear=n=>n<=10?n/3294.6:Math.pow((n/255+.055)/1.055,2.4);
+  let luminance=0;
+  for(let i=0;i<pixels.length;i+=4)luminance+=.2126*linear(pixels[i])+.7152*linear(pixels[i+1])+.0722*linear(pixels[i+2]);
+  tile.classList.toggle('bright',luminance/144>.215)
+ }catch{tile.classList.toggle('bright',tile.classList.contains('outside'))}
+}
+const numberSizer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(entries=>entries.forEach(({target})=>shadeNumber(target)));
+function coverImage(image,url){
+ if(image.closest?.('.has-cover')){
+  image.crossOrigin='anonymous';
+  image.onload=()=>{shadeNumber(image);numberSizer?.observe(image)};
+  image.onerror=()=>{image.onerror=null;image.removeAttribute('crossorigin');image.src=url}
+ }
+ image.src=url
+}
+
 const world=$('world'), viewport=$('viewport'), calm=matchMedia('(prefers-reduced-motion: reduce)');
 let zoom=1,cx=.5,cy=.5,mw,mh;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -2069,7 +2204,7 @@ function fitCamera(w,h,top,bottom){
 let cameraMid=0,fitMid=0;
 function frame(){
  const w=innerWidth,h=innerHeight;
- const top=($('journalOpen').getBoundingClientRect().bottom||0)+12;
+ const top=($('signs').getBoundingClientRect().bottom||0)+12;
  const bottom=($('fit').getBoundingClientRect().top||h)-16;
  const camera=fitCamera(w,h,top,bottom>top?bottom:h);
  mh=camera.height*zoom;mw=mh*1.6;
@@ -2094,7 +2229,7 @@ function renderNavigation(){
    b.onfocus=()=>{const r=b.getBoundingClientRect(),p=places[i];if(b.matches(':focus-visible')&&(r.left<0||r.right>innerWidth||r.top<65||r.bottom>innerHeight-65)){cx=(p.x+p.w/2)/100;cy=(p.y+p.h/2)/100;frame()} b.onmouseenter()};
    b.onmouseenter=()=>{
      const r=b.getBoundingClientRect(),s=b.firstChild;
-     const plaque=$('journalOpen').getBoundingClientRect();
+     const plaque=$('signs').getBoundingClientRect();
      const overPanel=r.left+r.width/2-s.offsetWidth/2<plaque.right;
      b.classList.toggle('below',r.top<s.offsetHeight+18+(overPanel?plaque.bottom:72));
      s.style.marginLeft=clamp(r.left+r.width/2,s.offsetWidth/2+6,innerWidth-s.offsetWidth/2-6)-(r.left+r.width/2)+'px';
@@ -2104,7 +2239,7 @@ function renderNavigation(){
  frame();
  if(typeof ResizeObserver!=='undefined'){
    const observer=new ResizeObserver(frame);
-   observer.observe($('journalOpen'));observer.observe($('fit'))
+   observer.observe($('signs'));observer.observe($('fit'))
  }
  window.addEventListener('resize',frame);
  viewport.onwheel=e=>{e.preventDefault();scaleTo(zoom*Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)};
@@ -2227,7 +2362,7 @@ function sprite(canvas,a,coat,collar){
 const walks=[
  [[83,76],[83,91],[133,91]],[[294,79],[294,91],[266,91]],
  [[197,67],[197,91],[232,91]],[[63,139],[63,152],[100,152]],
- [[157,132],[157,152],[183,152]],[[329,147],[329,163],[302,163]],
+ [[157,132],[157,152],[183,152]],[[329,149],[329,163],[325,163]],
  [[122,192],[122,201],[162,201]],[[227,183],[227,192],[197,192]],
  [[290,198],[290,205],[261,205]]
 ];
@@ -2237,7 +2372,7 @@ const wildlife=[
  ['bear',[[49,85],[67,85],[67,98]]],
  ['llama',[[223,75],[245,75],[254,84]]],
  ['squirrel',[[177,159],[193,159],[193,177]]],
- ['rabbit',[[304,123],[304,151],[318,151]]],
+ ['rabbit',[[297,123],[297,151],[318,151]]],
  ['raccoon',[[64,191],[74,191],[74,205]]]
 ];
 function wildlifeSprite(c,kind,coat,collar){
@@ -2275,7 +2410,7 @@ let motion=0,lastFrame=0;
 function moveActors(now){
  motion+=Math.min(100,Math.max(0,now-lastFrame))/1000;lastFrame=now;
  const time=calm.matches?0:motion;
- function put(id,[x,y]){const c=$(id);c.style.left=x/4+'%';c.style.top=y/2.5+'%';c.style.zIndex=places.some(p=>Math.abs(x-p.u)<29&&y<p.v-3&&y>p.v-49)?'1':'4'}
+ function put(id,[x,y]){const c=$(id);c.style.left=x/4+'%';c.style.top=y/2.5+'%';c.style.zIndex=places.some(p=>Math.abs(x-p.u)<(p.index===5?20:29)&&y<p.v-3&&y>p.v-49)?'1':'4'}
  wildlife.forEach(([name,path],i)=>put(name,follow(path,time*(1.45+i*.15)+i*8)));
  residents.forEach((name,i)=>{
    if(!online.has(name))return;
@@ -2287,8 +2422,9 @@ function moveActors(now){
  if(!calm.matches)requestAnimationFrame(moveActors)
 }
 function drawActors(){
- const days=durationDays(state.relationshipStartDate);
- $('islandDays').textContent=days?`We've been on this island for ${days.toLocaleString()} ${days===1?'day':'days'}`:'Set our island start date';
+ updateComing();
+ const days=durationDays(TOGETHER);
+ $('islandDays').textContent=days?`We've been on this island for ${days.toLocaleString()} ${days===1?'day':'days'}`:'Together from Nov 29, 2026';
  residents.forEach(name=>{
    const a=profile(name);
    sprite($(name),a);wildlifeSprite($(name+'Pet'),a.pet.toLowerCase(),a.coat,a.collar);
@@ -2498,9 +2634,9 @@ function distances(){
 
     function renderDashboard() {
       $('archiveBtn').classList.toggle('hidden',!state.entries.some(archived));
-      const totalDays = durationDays(state.relationshipStartDate);
+      const totalDays = durationDays(TOGETHER);
       const weeks = totalDays === null ? '—' : Math.floor(totalDays / 7).toLocaleString();
-      const months = totalDays === null ? '—' : completedMonths(state.relationshipStartDate).toLocaleString();
+      const months = totalDays === null ? '—' : completedMonths(TOGETHER).toLocaleString();
       const days = totalDays === null ? '—' : totalDays.toLocaleString();
       const sectionCount = (categoryId, sectionId) => countCompleted(categoryId, sectionId);
       const activitySections = getCategory('activities').sections;
@@ -2512,11 +2648,6 @@ function distances(){
       const games = sectionCount('watchlist','games');
       const giftCount = state.entries.filter(entry => entry.categoryId === 'gifts' && !archived(entry)).length;
       const incomplete = state.entries.filter(entry => !events(entry) && !isCounter(entry) && !archived(entry) && !done(entry)).length;
-      const today = todayISO();
-      const upcoming = state.entries.filter(entry => !archived(entry) && (events(entry)||isDatePlan(entry)) && !entry.completed && entry.plannedDate && entry.plannedDate >= today)
-        .sort((a,b) => a.plannedDate.localeCompare(b.plannedDate)).slice(0,5);
-      const recent = sortEntries(state.entries.filter(entry => !archived(entry)&&done(entry))).slice(0,4);
-
       document.getElementById('dashboardView').innerHTML = `
         <h2 class="board-title"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-journal"/></svg> Our journal</h2>
         <div class="stats-grid">
@@ -2529,89 +2660,20 @@ function distances(){
         </div>
         <div class="dashboard-grid">
           <div class="panel">
-            <div class="panel-heading"><div><h2>Our time together</h2><p>${totalDays===null ? 'No valid start date saved yet.' : 'Together since '+escapeHTML(formatDate(state.relationshipStartDate))}</p></div><span style="font-size:23px"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-heart"/></svg></span></div>
+            <div class="panel-heading"><div><h2>Our time together</h2><p>${totalDays===null ? 'Together from Nov 29, 2026' : 'Together since '+escapeHTML(formatDate(TOGETHER))}</p></div><span style="font-size:23px"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-heart"/></svg></span></div>
             <div class="duration-grid">
               <div class="duration-box"><strong>${days}</strong><span>days</span></div>
               <div class="duration-box"><strong>${weeks}</strong><span>weeks</span></div>
               <div class="duration-box"><strong>${months}</strong><span>months</span></div>
             </div>
-            <div class="setting-row">
-              <label for="relationshipStart" style="width:100%">Relationship start date</label>
-              <input type="text" id="relationshipStart" autocomplete="off" placeholder="YYYY-MM-DD" aria-describedby="dateHint" style="width:145px" value="${escapeHTML(state.relationshipStartDate)}">
-              <button class="btn btn-small btn-primary" id="saveStartDate">Save date</button>
-              <div id="dateHint" role="status" style="width:100%;font-size:12px;color:var(--muted)">${state.relationshipStartDate ? 'Current date: '+escapeHTML(state.relationshipStartDate) : 'Enter your start date in YYYY-MM-DD format.'}</div>
-            </div>
           </div>
-          <div class="panel">
-            <div class="panel-heading"><div><h2>Coming up</h2><p>Planned activities with a date coming up.</p></div><span><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-calendar"/></svg></span></div>
-            <div class="upcoming-list">${upcoming.length ? upcoming.map(entry => `<div class="mini-entry"><div><strong>${escapeHTML(planName(entry))}</strong><small>${escapeHTML(sectionName(entry.categoryId,entry.sectionId))} · ${escapeHTML(formatDate(entry.plannedDate))}</small></div><button class="btn btn-small" data-open-entry="${escapeHTML(entry.id)}">View</button></div>`).join('') : emptyMini('No upcoming activities yet. Add a planned date to an activity and it will appear here.')}</div>
-          </div>
-          <div class="panel">
-            <div class="panel-heading"><div><h2>Recently completed</h2><p>A few things you've checked off.</p></div><span><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-trophy"/></svg></span></div>
-            <div class="recent-list">${recent.length ? recent.map(entry => `<div class="mini-entry"><div><strong>${escapeHTML(planName(entry))}</strong><small>${escapeHTML(sectionName(entry.categoryId,entry.sectionId))} · ${escapeHTML(formatDate(entry.completionDate))}</small></div><span class="pill">Done</span></div>`).join('') : emptyMini('Your completed memories will show up here.')}</div>
-          </div>
-        </div>
-        <p class="footnote" hidden>${CLOUD_ENABLED ? 'Changes sync to both authorized accounts after saving. Export a backup whenever you like.' : 'Your entries are saved in this browser on this device. Use Export to keep a backup or move your data to another device.'}</p>
-      `;
-      const field=document.getElementById('relationshipStart');
-      const hint=document.getElementById('dateHint');
-      const saveButton=document.getElementById('saveStartDate');
-      function previewDate() {
-        const value=field.value.trim();
-        const error=dateIssue(value);
-        hint.textContent=error || (value===state.relationshipStartDate ? 'Current date: ' : 'Ready to save: ')+formatDate(value);
-        hint.style.color=error ? 'var(--red)' : 'var(--muted)';
-        field.setAttribute('aria-invalid',String(Boolean(error)));
-        return !error;
-      }
-      field.addEventListener('input',previewDate);
-      field.addEventListener('keydown',event=>{
-        if(event.key==='Enter') {event.preventDefault();saveButton.click();}
-      });
-      async function submitDate() {
-        if (!canEdit()) return;
-        if (!previewDate()) {field.focus();return;}
-        const value=field.value.trim();
-        if (CLOUD_ENABLED && value===cloudBaseline.relationshipStartDate) {
-          if(value) await verifyDate(value);
-          return;
-        }
-        const previous=state.relationshipStartDate;
-        const generation=sessionGeneration;
-        field.closest('.setting-row').inert=true;
-        hint.textContent='Saving…';
-        state.relationshipStartDate=value;
-        const saved=await saveState();
-        if(generation!==sessionGeneration) return;
-        if(!saved && !CLOUD_ENABLED) state.relationshipStartDate=previous;
-        if(!currentCategoryId||$('journal').open) {
-          renderDashboard();
-          if(!saved && state.relationshipStartDate===previous) {
-            document.getElementById('relationshipStart').value=value;
-            document.getElementById('dateHint').textContent='Save unconfirmed. Review the date before retrying.';
-          }
-        }
-      }
-      saveButton.onclick=()=>submitDate();
-      document.querySelectorAll('[data-open-entry]').forEach(button => button.addEventListener('click', () => {
-        const entry = state.entries.find(item => item.id === button.dataset.openEntry);
-if(entry)openEntryModal(entry.id);
-      }));
+        </div>`;
     }
-
     function statCard(label, value, foot, icon) {
       return `<div class="stat-card"><div style="display:flex;justify-content:space-between;gap:8px"><span class="stat-label">${escapeHTML(label)}</span><span>${pixelIcon(icon)}</span></div><div class="stat-value">${Number(value).toLocaleString()}</div><div class="stat-foot">${escapeHTML(foot)}</div></div>`;
     }
     function emptyMini(message) { return `<div class="empty-state" style="padding:18px 12px;font-size:12px">${escapeHTML(message)}</div>`; }
     function sectionName(categoryId, sectionId) { return getSection(categoryId,merged[sectionId]||sectionId)?.name || 'Collection'; }
-    function dateIssue(value) {
-      if (!value) return 'Enter your start date in YYYY-MM-DD format.';
-      const date=new Date(value+'T00:00:00Z');
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(date.getTime()) ||
-          date.toISOString().slice(0,10)!==value || value.startsWith('0000-')) return 'Enter a valid date in YYYY-MM-DD format.';
-      if(value<FIRST_DAY)return 'Choose August 1, 2026 or later.';
-      return value>todayISO() ? 'Choose today or an earlier date.' : '';
-    }
     function durationDays(startDate) {
       if (!startDate) return null;
       const start = new Date(startDate + 'T00:00:00Z');
@@ -2643,10 +2705,10 @@ function isCounter(e){return ['dayCounter','milestones'].includes(e?.sectionId)}
 function anchor(e){
  const n=Number(e.data?.targetDays);
  return e.data?.eventDate||e.data?.targetDate||eventDate(e)||e.completionDate||
- (state.relationshipStartDate&&Number.isInteger(n)&&n>0&&n<100000?shift(state.relationshipStartDate,n-1):'');
+ (TOGETHER&&Number.isInteger(n)&&n>0&&n<100000?shift(TOGETHER,n-1):'');
 }
 function counters(){
- const all=state.entries.filter(isCounter), start=state.relationshipStartDate;
+ const all=state.entries.filter(isCounter), start=TOGETHER;
  if(start)all.unshift({auto:true,item:'Our anniversary',data:{eventDate:start,repeat:'Yearly'}});
  return all;
 }
@@ -2708,11 +2770,10 @@ function counterDetail(){
  <p>${months} full ${months===1?'month':'months'} · ${Math.floor(months/12)} full ${Math.floor(months/12)===1?'year':'years'}</p>
  ${recurring(e)?'<p>'+e.data.repeat+' from '+esc(formatDate(a))+'</p>':''}
  <p>${esc([e.data?.milestoneType,e.data?.who,e.notes].filter(Boolean).join(' · '))}</p>
- ${e.auto?'<button class="btn" id="startEdit">Change relationship date</button>':'<div class="actions"><button class="btn btn-danger" id="removeCounter">Delete</button><button class="btn" id="editCounter">Edit</button></div>'}
+ ${e.auto?'':'<div class="actions"><button class="btn btn-danger" id="removeCounter">Delete</button><button class="btn" id="editCounter">Edit</button></div>'}
  ${memories.length?'<h3>Calendar entries</h3>':''}
  ${memories.map(x=>`<button class="quick-link" data-memory="${esc(eventDate(x))}">${esc(formatDate(eventDate(x)))} · ${esc(x.item)}</button>`).join('')}`;
- if(e.auto)$('startEdit').onclick=journal;
- else{
+ if(!e.auto){
   $('editCounter').onclick=()=>counterForm(e);
   $('removeCounter').onclick=()=>deleteEntry(e.id);
  }
@@ -2757,7 +2818,7 @@ function snapshot(m){
  const finished=state.entries.filter(e=>done(e)&&(e.completionDate||e.data?.visitDate||eventDate(e)).startsWith(m+'-'));
  const counts=[list.length,...['dateIdeas','places','movies','games','restaurants','recipes','giftWishlist'].map(k=>finished.filter(e=>group(e)===k).length)];
  const kinds=Object.create(null);for(const e of list){const k=displayKind(e)||'Other';kinds[k]=(kinds[k]||0)+1}
- return {counts,covers,kinds}
+ return {counts,covers,kinds,locations:popularPlaces(m)}
 }
 let bookMonth,bookMode,bookToken=0,autoDay='',autoRevision=-1,checking=false;
 async function recordPage(m,claim=false){
@@ -2983,6 +3044,7 @@ async function readPage(delta=0,result){
   leaf.innerHTML=`<div class="sheet recap" tabindex="0"><h3>Our Month Together</h3>
    <div class="totals">${metrics.map((k,i)=>`<span>${k}<b>${Number(page.counts[i])}</b></span>`).join('')}</div>
    ${activityText(activity)}
+   ${placeStats(page.locations||popularPlaces(bookMonth))}
    ${kinds?'<p class="kinds">'+kinds+'</p>':''}
    ${unavailable?'<small>Live preview only. Check your connection and museum.sql.</small>':''}</div>
    <div class="sheet highlights"><h3>Highlighted Photos</h3>
@@ -3074,23 +3136,25 @@ const tabs=place.sections.length>1;
       }).join('');
       bindRows($('rows'));
     }
+    const openInfo=new Set();
     function rowHTML(e,readOnly=false){
       const s=legacy.get(e.sectionId),id=esc(e.id), complete=done(e);
       const tags=[e.sectionId==='milestones'?'':e.priority,e.data?.recipient||e.data?.who||e.data?.responsible||(e.sectionId!=='milestones'&&e.suggestedBy),!isStop(e)&&!isDatePlan(e)&&e.sectionId!=='milestones'&&e.plannedDate&&formatDate(e.plannedDate)];
       const info=Object.entries(e.data||{}).filter(([k,v])=>v&&!['recipient','who','responsible','photo','time','coordinates','activityIds','autoName'].includes(k)&&!(isStop(e)&&k==='targetDate')&&!(k==='cost'&&e.spent)&&!(k==='visitDate'&&e.completionDate)).map(([k,v])=>{
-        const label=getSection(e.categoryId,group(e))?.fields.find(f=>f.key===k)?.label||s?.fields.find(f=>f.key===k)?.label||k;
+        const label=({visitDate:'Visit date'})[k]||getSection(e.categoryId,group(e))?.fields.find(f=>f.key===k)?.label||s?.fields.find(f=>f.key===k)?.label||k;
         return k==='url'?`<a href="${esc(safeUrl(v))}" target="_blank" rel="noopener noreferrer">Link <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-link"/></svg></a>`:esc(label)+': '+esc(v);
       });
       if(!readOnly&&group(e)==='restaurants')info.push(!coords(e.data?.coordinates)?'No coordinates':origin?km(e).toFixed(2)+' km':'Choose a starting point');
       const review=reviewSummary(e);
+      const details=[...tags.filter(Boolean).map(esc),...info].join(' · ');
       const canReview=!readOnly&&!events(e)&&group(e)!=='milestones'&&complete;
       return `<article class="listrow${isDatePlan(e)?' tripRow':''}" data-row="${id}">${readOnly||events(e)?'':`<input type="checkbox" aria-label="Complete ${esc(planName(e))}" ${complete?'checked':''}>`}
         <div class="grow"><div class="rowTitle"><h3>${esc(planName(e))}</h3>
         ${isDatePlan(e)&&e.plannedDate?`<button class="quick-link tripDate" data-act="calendar">${pixelIcon('calendar')}${esc(formatDate(e.plannedDate))}</button>`:''}
         </div>
         ${isStop(e)&&bookedBy(e.id)?`<button class="quick-link tripDate" data-act="booking">${pixelIcon('ticket')} Wonderland · ${esc(formatDate(bookedBy(e.id).plannedDate))}</button>`:''}
-        <small>${[...tags.filter(Boolean).map(esc),...info].join(' · ')}${e.data?.coordinates?'<br>'+esc(e.data.coordinates):''}</small>
-        ${e.notes?`<p>${esc(e.notes)}</p>`:''}${review}
+        ${details||e.data?.coordinates||e.notes?`<details class="entryInfo" ${openInfo.has(e.id)?'open':''}><summary>Details</summary><div><small>${details}${e.data?.coordinates?'<br>'+esc(e.data.coordinates):''}</small>${e.notes?`<p>${esc(e.notes)}</p>`:''}</div></details>`:''}
+        ${review}
         ${itinerary(e)}
         ${complete&&!readOnly?`<label class="completion-date">Completed <input type="date" min="2026-08-01" value="${esc(e.completionDate||e.data?.visitDate||'')}"></label>`:''}</div>
         ${readOnly?'':`<div class="actions">${canReview?`<button class="btn btn-small btn-soft reviewBtn" data-act="review"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-unrated"/></svg> ${review?'Edit review':'Review'}</button>`:''}<button class="btn btn-small" data-act="edit">Edit</button><button class="btn btn-small btn-danger" data-act="delete">Delete</button></div>`}</article>`;
@@ -3098,6 +3162,8 @@ const tabs=place.sections.length>1;
     function bindRows(root){
       root.querySelectorAll('[data-row]').forEach(row=>{
         const id=row.dataset.row;
+        const info=row.querySelector('details.entryInfo');
+        if(info)info.ontoggle=()=>{if(info.isConnected)info.open?openInfo.add(id):openInfo.delete(id)};
         const panel=row.querySelector('details.pairRead');
         if(panel){
           panel.ontoggle=()=>{if(panel.isConnected)panel.open?openReviews.add(id):openReviews.delete(id)};
@@ -3338,7 +3404,7 @@ function suggestLocation(field){
           const {data,error}=await record.request;
           if(session!==sessionGeneration||!image.isConnected)continue;
           if(error)throw error;
-          image.src=data.signedUrl;
+          coverImage(image,data.signedUrl);
         }catch{media.delete(path);image.alt='Photo unavailable'}
       }
     }
@@ -3408,6 +3474,7 @@ async function pickEvent(ev){
     setInterval(refreshCalendarDate,15000);
     document.addEventListener('visibilitychange',refreshCalendarDate);
     function renderCalendar(){
+      numberSizer?.disconnect();
       if(selected<FIRST_DAY)selected=FIRST_DAY;
       const annualScroll=yearly&&$('daySheet').open?$('calendarContent').querySelector('.annual')?.scrollTop:0;
       clearTimeout(pendingDay);
@@ -3655,7 +3722,7 @@ async function pickEvent(ev){
       for(const d of new Set([...Object.keys(before.covers||{}),...Object.keys(after.covers||{})])){
         if(before.covers?.[d]!==after.covers?.[d])changes['covers/'+d]=after.covers?.[d]||null;
       }
-      if (before.relationshipStartDate !== after.relationshipStartDate) changes.relationshipStartDate = after.relationshipStartDate;
+
       const old = new Map(before.entries.map(e => [e.id,e]));
       const next = new Map(after.entries.map(e => [e.id,e]));
       for (const [id,e] of next) {
@@ -3680,11 +3747,7 @@ async function pickEvent(ev){
         else renderEntryCards();
       }
       if(!currentCategoryId||$('journal').open){
-        const date = document.getElementById('relationshipStart');
-        const draft = date && date.value !== date.defaultValue ? date.value : null;
         renderDashboard();
-        if (draft !== null && date.defaultValue === state.relationshipStartDate) document.getElementById('relationshipStart').value = draft;
-        else if(draft !== null && draft!==state.relationshipStartDate) showToast('The shared date changed. Showing the latest saved date.');
       }
     }
     function canEdit() {
@@ -3807,22 +3870,6 @@ async function pickEvent(ev){
         }
         paintCloudStatus();
       } finally { if(generation===sessionGeneration) reading=false; }
-    }
-    async function verifyDate(value) {
-      if(dateIssue(value)) {showToast(dateIssue(value));return;}
-      const generation=sessionGeneration;
-      pendingWrites++; paintCloudStatus();
-      try {
-        const row=await readRow();
-        if(generation!==sessionGeneration) return;
-        applyRow(row);
-        if(!currentCategoryId||$('journal').open) renderDashboard();
-        showToast(row.items.relationshipStartDate===value && state.relationshipStartDate===value ? 'Confirmed in Supabase: '+value : 'The date changed on another device. Loaded the latest date.');
-      } catch(error) {
-        if(generation===sessionGeneration) cloudError='Cannot verify date · '+(error.code || 'connection error');
-      } finally {
-        if(generation===sessionGeneration) {pendingWrites--; paintCloudStatus();}
-      }
     }
     async function saveCloud() {
       const generation=sessionGeneration, base=cloudBaseline;
