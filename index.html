@@ -865,7 +865,7 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 </style>
 <style>#room .museum::before{image-rendering:pixelated}
 #folio nav{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:0;margin-inline:3%}
-#folio #bookDate,#secondDate{justify-self:center;text-align:center;line-height:1.1;max-width:94%;overflow-wrap:normal}
+#folio #bookDate,#titleMeasure,#secondDate{justify-self:center;text-align:center;line-height:1.1;max-width:94%;overflow-wrap:normal}
 #folio #bookDate.continued,#secondDate{font-size:clamp(13px,2vw,18px);background:none;box-shadow:none;border:0;padding:4px}
 #leaf .albumFace{container-type:size;padding:0 4% 6px}
 #leaf .plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));width:min(100cqw,87cqh);aspect-ratio:1/1.14;gap:1.6%;margin:auto}
@@ -879,7 +879,7 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 #calendarContent .onlyDay .photo-grid{grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr))}
 .almanac h3 button{width:100%;color:#345533;text-decoration:none}
 @media(max-width:600px){
- #folio #bookDate{font-size:15px;padding:3px;border:none;box-shadow:none;background:none}
+ #folio :is(#bookDate,#titleMeasure){font-size:15px;padding:3px;border:none;box-shadow:none;background:none}
  #folio #bookDate.continued,#secondDate{font-size:12px}
  #leaf .albumFace{padding:0 2%}
  #leaf .plates{aspect-ratio:1/1.32}
@@ -906,13 +906,13 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 #folio #earlier,#folio #later{position:absolute;top:0}
 #folio #earlier{left:3%}
 #folio #later{right:3%}
-#folio #bookDate{grid-column:1;max-width:calc(100% - 112px);font-size:clamp(15px,2.4vw,22px)}
+#folio :is(#bookDate,#titleMeasure){grid-column:1;max-width:calc(100% - 112px);font-size:clamp(15px,2.4vw,22px)}
 #folio #secondDate,#folio #bookDate.continued{align-self:end;line-height:1.1;padding:0;font-size:clamp(12px,2vw,16px);max-width:calc(100% - 65px)}
 #folio #secondDate{grid-column:2;justify-self:end;text-align:right;margin-right:calc(6% + 39px)}
 #folio #bookDate.continued{justify-self:start;text-align:left;margin-left:calc(6% + 39px)}
 #calendarContent button:disabled,#folio nav button:disabled{opacity:.36;cursor:default;pointer-events:none;filter:saturate(.35) brightness(1.32)}
 @media(max-width:600px){
- #folio #bookDate:not(.continued){max-width:calc(100% - 76px);font-size:clamp(11px,3.65vw,15px)}
+ #folio :is(#bookDate,#titleMeasure):not(.continued){max-width:calc(100% - 76px);font-size:clamp(11px,3.65vw,15px)}
  #folio #secondDate,#folio #bookDate.continued{font-size:11px;max-width:calc(100% - 48px)}
  #folio #secondDate{margin-right:calc(6% + 34px)}
  #folio #bookDate.continued{margin-left:calc(6% + 34px)}
@@ -920,6 +920,10 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
  #daySheet .dayhead h2{font-size:17px}
  #daySheet .dayhead .btn{font-size:15px;padding:6px}
 }
+</style><style>
+/* Size the shared row from the full month title, including wrapped phone titles. */
+#folio #titleMeasure{visibility:hidden;pointer-events:none}
+#folio :is(#bookDate,#titleMeasure,#secondDate){grid-row:1}
 </style></head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -978,7 +982,7 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 <dialog class="modal" id="contentsSheet" aria-labelledby="contentsTitle"><button class="close-btn exit" data-exit aria-label="Close contents">×</button><h2 id="contentsTitle">Table of Contents</h2><div id="contentsMonths"></div></dialog>
 <dialog class="modal" id="notice" aria-labelledby="noticeText"><p id="noticeText"></p><button data-exit class="btn">Close</button></dialog>
 <dialog class="modal" id="question" aria-labelledby="promptText"><h2 id="promptText"></h2><div class="modal-footer"><button class="btn" data-exit>Cancel</button><button class="btn btn-danger" id="yes">Confirm</button></div></dialog>
-<dialog class="modal" id="folio" aria-labelledby="folioTitle"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><header><span id="folioTitle"></span><button class="btn btn-small" id="contentsButton" aria-label="Table of Contents">Contents</button></header><div id="storySpread"><div class="paper"><nav><button id="earlier" class="btn btn-small" aria-label="Previous month">&lt;</button><h2 id="bookDate"></h2><div id="secondDate"></div><button id="later" class="btn btn-small" aria-label="Next month">&gt;</button></nav><section id="leaf"></section></div><canvas id="turnPage" width="240" height="160" aria-hidden="true"></canvas></div></dialog>
+<dialog class="modal" id="folio" aria-labelledby="folioTitle"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><header><span id="folioTitle"></span><button class="btn btn-small" id="contentsButton" aria-label="Table of Contents">Contents</button></header><div id="storySpread"><div class="paper"><nav><button id="earlier" class="btn btn-small" aria-label="Previous month">&lt;</button><h2 id="titleMeasure" aria-hidden="true"></h2><h2 id="bookDate"></h2><div id="secondDate"></div><button id="later" class="btn btn-small" aria-label="Next month">&gt;</button></nav><section id="leaf"></section></div><canvas id="turnPage" width="240" height="160" aria-hidden="true"></canvas></div></dialog>
 <dialog class="modal" id="basket" aria-label="Grocery list"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><h2>Grocery list</h2><div class="roll"><form id="shopping"><input id="gName" aria-label="Grocery" placeholder="Item" required maxlength="100"><input id="gQty" placeholder="Qty" aria-label="Quantity" maxlength="30"><input id="gLoc" placeholder="Loc" aria-label="Location" maxlength="80"><input id="gPrice" placeholder="$$$" type="number" min="0" step=".01" inputmode="decimal" aria-label="Price"><button class="btn btn-small">Add</button></form><div id="groceries"></div></div></dialog>
 <dialog class="modal" id="room" aria-label="Island collection"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><div id="categoryView"></div></dialog>
 <dialog class="modal" id="journal" aria-label="Our journal"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><div id="dashboardView"></div></dialog>
@@ -1304,10 +1308,15 @@ function terrain(canvas){
  // Cherry and slatted park bench on the upper rim.
  tree(173,78,2);
  for(const [x,y] of [[170,61],[176,65],[168,69],[178,70],[180,78],[167,80]])r(x,y,2,1,'#ffdbce');
- r(212,79,20,2,'#83ae68');
- for(const x of [213,228])r(x,73,2,8,bark);
- for(const y of [72,75,78]){
-   r(211,y,21,2,bark);r(212,y,19,1,y===78?'#ffcc76':'#d68d51')
+ // Follow the grass edge with the feet and the three wooden slats.
+ for(let x=211;x<=224;x++){
+   const rim=85-Math.round(12*Math.sqrt(1-((x-197)/27)**2));
+   r(x,rim,1,1,'#80a757');
+   if(x===212||x===213||x===222||x===223)r(x,rim-7,1,7,bark);
+   for(const rise of [8,5,3]){
+     r(x,rim-rise,1,2,bark);
+     if(x>211&&x<224)r(x,rim-rise,1,1,rise===3?'#ffcc76':'#d68d51')
+   }
  }
  for(const [x,y] of [[132,76],[207,133],[316,102],[145,209]]){
    r(x,y,13,4,oak);r(x,y,13,1,sun);r(x,y+5,13,2,bark);r(x+1,y+7,2,2,bark);r(x+10,y+7,2,2,bark)
@@ -1737,7 +1746,7 @@ function townLights(canvas){
  })
 }
 
-const FIRST_DAY='2026-09-01',FIRST_MONTH=FIRST_DAY.slice(0,7);
+const FIRST_DAY='2026-08-01',FIRST_MONTH=FIRST_DAY.slice(0,7);
 const stack=[];
 function show(d){
  if(d.open)return;
@@ -2339,7 +2348,7 @@ if(entry)openEntryModal(entry.id);
       const date=new Date(value+'T00:00:00Z');
       if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(date.getTime()) ||
           date.toISOString().slice(0,10)!==value || value.startsWith('0000-')) return 'Enter a valid date in YYYY-MM-DD format.';
-      if(value<FIRST_DAY)return 'Choose September 1, 2026 or later.';
+      if(value<FIRST_DAY)return 'Choose August 1, 2026 or later.';
       return value>todayISO() ? 'Choose today or an earlier date.' : '';
     }
     function durationDays(startDate) {
@@ -2596,7 +2605,7 @@ function album(delta){
  const start=albumSpread*18,month=monthName(bookMonth);
  $('earlier').disabled=!start&&index<=0;
  $('later').disabled=start+18>=rows.length&&index>=months.length-1;
- $('bookDate').textContent=month;
+ $('bookDate').textContent=$('titleMeasure').textContent=month;
  $('bookDate').className=start?'continued':'';
  $('secondDate').textContent=rows.length>start+9?month:'';
  $('leaf').innerHTML=[start,start+9].map(offset=>{
@@ -2679,7 +2688,7 @@ async function readPage(delta=0,result){
   if(bookMonth>latestMonth())bookMonth=latestMonth()
  }
  $('folioTitle').textContent=({history:'History Book',photos:'Photo Album'})[bookMode];
- $('bookDate').textContent=monthName(bookMonth);$('later').disabled=bookMonth>=latestMonth();$('earlier').disabled=bookMonth<=FIRST_MONTH;
+ $('bookDate').textContent=$('titleMeasure').textContent=monthName(bookMonth);$('later').disabled=bookMonth>=latestMonth();$('earlier').disabled=bookMonth<=FIRST_MONTH;
  function flip(){
   if(oldPage)leaf.append(oldPage);
   turnPage(delta,oldPage)
@@ -2794,7 +2803,7 @@ const tabs=place.sections.length>1;
       return `<article class="listrow" data-row="${id}">${readOnly||events(e)?'':`<input type="checkbox" aria-label="Complete ${esc(e.item)}" ${complete?'checked':''}>`}
         <div class="grow"><h3>${esc(e.item)}</h3><small>${[...tags.filter(Boolean).map(esc),...info].join(' · ')}${e.data?.coordinates?'<br>'+esc(e.data.coordinates):''}</small>
         ${e.notes?`<p>${esc(e.notes)}</p>`:''}${review?`<p class="reviewed">${e.rating?pixelIcon('star'):''}${review}</p>`:''}
-        ${complete&&!readOnly?`<label class="completion-date">Completed <input type="date" min="2026-09-01" value="${esc(e.completionDate||e.data?.visitDate||'')}"></label>`:''}</div>
+        ${complete&&!readOnly?`<label class="completion-date">Completed <input type="date" min="2026-08-01" value="${esc(e.completionDate||e.data?.visitDate||'')}"></label>`:''}</div>
         ${readOnly?'':`<div class="actions">${canReview?`<button class="btn btn-small btn-soft reviewBtn" data-act="review"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-unrated"/></svg> ${review?'Edit review':'Review'}</button>`:''}<button class="btn btn-small" data-act="edit">Edit</button><button class="btn btn-small btn-danger" data-act="delete">Delete</button></div>`}</article>`;
     }
     function bindRows(root){
@@ -3001,7 +3010,7 @@ async function pickEvent(ev){
       const links=rows.some(events)?counters().filter(e=>recurring(e)&&anchor(e)&&selected>=anchor(e)&&occurrence({...e,auto:false},selected)===selected):[];
       function agendaHTML(){return `<section class="agenda-pane" aria-label="Selected day"><div class="dayhead"><h2>${esc(formatDate(selected))}</h2><button class="btn btn-primary" id="addEvent"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-plus"/></svg> Add event</button></div>
        <div id="agenda">${links.map(e=>`<button class="quick-link" data-linked="${esc(e.id||'')}">${pixelIcon('clock')} ${esc(e.item)}</button>`).join('')}${rows.sort(earliestFirst).map(e=>events(e)?
-        `<article class="listrow ${multiple&&e===top?'featured':''}" data-row="${esc(e.id)}"><div class="grow">${multiple?`<label class="featurePick"><input type="radio" name="featureEvent" value="${esc(e.id)}" ${e===top?'checked':''}>${e===top?'Highlighted event':'Highlight event'}</label>`:''}<small>${esc([displayKind(e),e.data?.time,e.data?.location].filter(Boolean).join(' · '))}</small><h3>${esc(e.item)}</h3>${[['',e.data?.description],['Shared',e.notes],['Anya',e.data?.notesAnya],['Brian',e.data?.notesBrian]].filter(([,v])=>v).map(([label,v])=>`<p class="notePart">${label?'<strong>'+label+' | </strong>':''}${esc(v)}</p>`).join('')}${gallery(e,cover,e===top)}</div><div class="actions"><button class="btn btn-danger btn-small" data-act="delete">Delete</button><button class="btn btn-small" data-act="edit">Edit</button></div></article>`:
+        `<article class="listrow ${multiple&&e===top?'featured':''}" data-row="${esc(e.id)}"><div class="grow">${multiple?`<label class="featurePick"><input type="radio" name="featureEvent" value="${esc(e.id)}" ${e===top?'checked':''}>${e===top?'Highlighted event':'Highlight event'}</label>`:''}<small>${esc([displayKind(e),e.data?.time,e.data?.location].filter(Boolean).join(' · '))}</small><h3>${esc(e.item)}</h3>${[['',e.data?.description],['Shared',e.notes],['Anya',e.data?.notesAnya],['Brian',e.data?.notesBrian]].filter(([,v])=>v).map(([label,v])=>`<p class="notePart">${label?'<strong>'+label+' · </strong>':''}${esc(v)}</p>`).join('')}${gallery(e,cover,e===top)}</div><div class="actions"><button class="btn btn-danger btn-small" data-act="delete">Delete</button><button class="btn btn-small" data-act="edit">Edit</button></div></article>`:
         `<button class="quick-link" style="margin-top:10px;width:100%" data-plan="${esc(e.id)}">${esc(e.item)} · ${esc(getSection(e.categoryId,group(e)).name)} <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-next"/></svg></button>`).join('')||'<p class="muted">No events or plans on this day.</p>'}</div></section>`}
       // Only include weeks that contain at least one day of the displayed month.
       const firstDay=utc(first);
@@ -3010,11 +3019,11 @@ async function pickEvent(ev){
       $('calendarContent').innerHTML=`<div class="dayhead cal-top"><h1>${esc(heading)}</h1>
        <div class="caltools"><button class="btn btn-small" id="prev" aria-label="Previous"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-prev"/></svg></button><button class="btn btn-small" id="next" aria-label="Next"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-next"/></svg></button>
        <button class="btn btn-small ${daily?'btn-soft':''}" id="dayMode">Day</button><button class="btn btn-small ${yearly||daily?'':'btn-soft'}" id="month">Month</button><button class="btn btn-small ${yearly?'btn-soft':''}" id="year">Year</button><button class="btn btn-small" id="goToday">Today</button>
-       <input type="date" min="2026-09-01" aria-label="Go to date" style="width:auto" id="jump" value="${selected}"></div></div>
+       <input type="date" min="2026-08-01" aria-label="Go to date" style="width:auto" id="jump" value="${selected}"></div></div>
        ${yearly?yearGrid(days):`<div class="calendar-body ${daily?'onlyDay':''}">${daily?'':`<div class="dates"><div style="--n:${size/7}" class="calgrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(t=>'<div class="weekday">'+t+'</div>').join('')}
        ${Array.from({length:size},(_,i)=>{
          const d=shift(start,i),items=[...(days.get(d)||[])],pick=featured(items),limit=pick?1:2,photo=dayCover(d,items);items.sort(earliestFirst);if(pick)items.unshift(...items.splice(items.indexOf(pick),1));
-         if(d<FIRST_DAY)return '<button disabled class="day outside" aria-label="Before September 2026">'+Number(d.slice(-2))+'</button>';
+         if(d<FIRST_DAY)return '<button disabled class="day outside" aria-label="Before August 2026">'+Number(d.slice(-2))+'</button>';
          return `<button data-day="${d}" aria-label="${esc(formatDate(d))}, ${items.length} events${pick?', '+esc(pick.item):''}"  class="day ${photo?'has-cover':''} ${d===selected?'selected':''} ${d===todayISO()?'today':''} ${d.slice(0,7)!==first.slice(0,7)?'outside':''}">
          ${photo?imageTag(photo):''}<b>${Number(d.slice(-2))}</b>${photo?'':items.slice(0,limit).map(e=>`<span class="${displayKind(e)==='Call'?'call':''}">${esc(e.item)}</span>`).join('')}${!photo&&items.length>limit?'<small>+'+(items.length-limit)+'</small>':''}</button>`;
        }).join('')}</div>
