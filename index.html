@@ -1081,6 +1081,65 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 #leaf .recap .favouritePlaces h3{margin-top:10px}
 #leaf .recap .kinds{margin:4px 0}
 @media(max-width:600px){#leaf .recap h3{font-size:15px}#leaf .favouritePlaces div{font-size:12px}}
+</style><style>/* Map labels float above the independently sorted landmarks and walkers. */
+#doors .hot span{z-index:2000}
+#doors .hot canvas.shopGlow{opacity:0;filter:none;transition:opacity 2s}
+body[data-phase=sunrise] #doors .shopGlow{opacity:.28}
+body[data-phase=sunset] #doors .shopGlow{opacity:.64}
+body[data-phase=night] #doors .shopGlow{opacity:1}
+#world #lights{display:none}
+#signs{max-width:min(320px,57vw)}
+#upSign{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 8px;max-width:100%;align-items:center;box-sizing:border-box}
+#upSign .pix{grid-row:1}
+#upSign #upCount{grid-column:3;grid-row:1}
+#upNext{grid-column:1/-1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#4c2b1e;line-height:1.35}
+#upNext:empty{display:none}
+#upSign:has(#upNext:not(:empty)){width:100%}
+#upList{clear:both}
+#upList button span{min-width:0}
+#coming h2 small{display:block;font-size:14px;color:#785029;margin-top:4px}
+@media(max-width:620px),(max-height:550px){#upNext{font-size:12px}#signs{max-width:54vw}}
+.entryFacts{display:block;margin:5px 0;line-height:1.42;overflow-wrap:anywhere}
+#rows .rowTitle h3{white-space:normal;overflow-wrap:anywhere;overflow:visible}
+#calendarPopup #calendarContent .calgrid .day{
+ --inset:4px;--digit:16px;position:relative;
+ padding:calc(var(--digit) + var(--inset) + 3px) var(--inset) var(--inset)
+}
+#calendarPopup #calendarContent .calgrid .day b{
+ position:absolute;inset:var(--inset) auto auto var(--inset);display:block;
+ padding:0;margin:0;min-height:0;min-width:0;height:auto;width:max-content;
+ text-align:left;font-family:inherit;font-weight:700;font-size:var(--digit);line-height:1;
+ border:0;border-radius:0;box-shadow:none;letter-spacing:normal;font-variant-numeric:tabular-nums
+}
+@media(max-width:760px),(max-height:600px){
+ #calendarPopup #calendarContent .calgrid .day{--inset:2px;--digit:13px}
+}
+dialog .close-btn{box-sizing:border-box;display:grid;place-items:center;flex:none;height:34px;width:34px;padding:0;line-height:1}
+dialog .close-btn:hover{transform:none}
+dialog:is(#coming,#settings,#daySheet,#contentsSheet,#roster,#basket,#journal,#counterDialog,#entryModal,#historyDialog){
+ --pad:16px;padding:var(--pad)
+}
+dialog:is(#coming,#settings,#daySheet,#contentsSheet,#roster,#basket,#journal,#counterDialog)>.exit{
+ float:right;margin:0 0 8px 8px;position:relative;top:0;right:0
+}
+:is(#coming,#settings,#contentsSheet,#roster,#basket)>h2,#counterBody>h2,#journal .board-title{
+ margin:0 0 12px;min-height:36px;padding-top:3px;line-height:1.22;overflow-wrap:anywhere
+}
+#daySheet .agenda-pane{display:block}
+#daySheet .dayhead{padding-right:0;min-height:36px;margin:0 0 12px}
+#daySheet #agenda{clear:both;overflow:visible}
+#daySheet .agenda-pane{max-height:none}
+#entryModal .modal-header,#historyDialog .modal-header{align-items:flex-start;padding:0;margin-top:0}
+#entryModal .modal-header>div,#historyDialog .modal-header>div{min-width:0;overflow-wrap:anywhere}
+#calendarPopup #calendarHeader{padding:8px 8px 8px 14px}
+#folio .exit{top:7px;right:7px}
+#folio header{min-height:51px}
+@media(max-width:620px),(max-height:550px){
+ dialog:is(#coming,#settings,#daySheet,#contentsSheet,#roster,#basket,#journal,#counterDialog,#entryModal,#historyDialog){--pad:12px}
+ #calendarPopup #calendarHeader{padding:6px 6px 6px 10px}
+ #calendarHeader .close-btn{width:30px;height:30px}
+}
+#signs{grid-template-columns:minmax(0,1fr)}#upSign,#upNext{min-width:0}
 </style></head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -1110,7 +1169,7 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 </defs></svg>
 <header class="topbar hidden">
 <div id="signs"><button class="plaque" id="journalOpen" aria-label="Our Little World journal"><span class="brand-title">Our Little World</span><span id="islandDays"></span><span id="localDate"></span><span id="clock"></span></button>
-<button id="upSign" class="plaque" aria-haspopup="dialog"><svg class="pix" aria-hidden="true" viewBox="0 0 16 16"><use href="#px-calendar"/></svg>Coming Up <span id="upCount">0</span></button></div>
+<button id="upSign" class="plaque" aria-haspopup="dialog"><svg class="pix" aria-hidden="true" viewBox="0 0 16 16"><use href="#px-calendar"/></svg><span>Coming Up</span><span id="upCount">0</span><span id="upNext"></span></button></div>
 <div class="toolset">      <button id="calendarOpen" aria-label="Calendar" class="btn" aria-haspopup="dialog" aria-controls="calendarPopup"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-calendar"/></svg></button>
 
 <button class="btn" id="options" aria-label="Settings and backups"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-gear"/></svg></button></div></header>
@@ -1136,14 +1195,14 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
   </button>
 
 <button class="btn hidden" id="archiveBtn">Archived records</button></dialog>
-<dialog class="modal" id="daySheet" aria-label="Calendar day"><button class="close-btn exit" data-exit aria-label="Close day">×</button><div id="dayDetails"></div></dialog>
-<dialog class="modal" id="contentsSheet" aria-labelledby="contentsTitle"><button class="close-btn exit" data-exit aria-label="Close contents">×</button><h2 id="contentsTitle">Table of Contents</h2><div id="contentsMonths"></div></dialog>
+<dialog class="modal" id="daySheet" aria-label="Calendar day"><button class="close-btn exit" data-exit aria-label="Close day"><svg class="pix" aria-hidden="true" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><div id="dayDetails"></div></dialog>
+<dialog class="modal" id="contentsSheet" aria-labelledby="contentsTitle"><button class="close-btn exit" data-exit aria-label="Close contents"><svg class="pix" aria-hidden="true" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><h2 id="contentsTitle">Table of Contents</h2><div id="contentsMonths"></div></dialog>
 <dialog class="modal" id="notice" aria-labelledby="noticeText"><p id="noticeText"></p><button data-exit class="btn">Close</button></dialog>
 <dialog class="modal" id="question" aria-labelledby="promptText"><h2 id="promptText"></h2><div class="modal-footer"><button class="btn" data-exit>Cancel</button><button class="btn btn-danger" id="yes">Confirm</button></div></dialog>
 <dialog class="modal" id="folio" aria-labelledby="folioTitle"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><header><span id="folioTitle"></span><button class="btn btn-small" id="contentsButton" aria-label="Table of Contents">Contents</button></header><div id="storySpread"><div class="paper"><nav><button id="earlier" class="btn btn-small" aria-label="Previous month">&lt;</button><h2 id="titleMeasure" aria-hidden="true"></h2><h2 id="bookDate"></h2><div id="secondDate"></div><button id="later" class="btn btn-small" aria-label="Next month">&gt;</button></nav><section id="leaf"></section></div><canvas id="turnPage" width="240" height="160" aria-hidden="true"></canvas></div></dialog>
 <dialog class="modal" id="basket" aria-label="Grocery list"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><h2>Grocery list</h2><div class="roll"><form id="shopping"><input id="gName" aria-label="Grocery" placeholder="Item" required maxlength="100"><input id="gQty" placeholder="Qty" aria-label="Quantity" maxlength="30"><input id="gLoc" placeholder="Loc" aria-label="Location" maxlength="80"><input id="gPrice" placeholder="$$$" type="number" min="0" step=".01" inputmode="decimal" aria-label="Price"><button class="btn btn-small">Add</button></form><div id="groceries"></div></div></dialog>
 <dialog class="modal" id="room" aria-label="Island collection"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><div id="categoryView"></div></dialog>
-<dialog class="modal" id="coming" aria-label="Coming Up"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><h2>Coming Up</h2><div id="upList"></div></dialog>
+<dialog class="modal" id="coming" aria-label="Coming Up"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><h2>Coming Up<small>Next 31 days</small></h2><div id="upList"></div></dialog>
 <dialog class="modal" id="journal" aria-label="Our journal"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><div id="dashboardView"></div></dialog>
   <div class="login-screen" id="loginScreen">
     <section class="panel login-card">
@@ -2009,6 +2068,8 @@ function project(movie){
 }
 
 
+// A shared depth scale keeps a sprite in front of one facade and behind the next.
+function mapDepth(y){return Math.round(4*y)}
 function townLights(canvas){
  const dot=brush(canvas);
  places.forEach(({u,v},id)=>{
@@ -2042,7 +2103,14 @@ function townLights(canvas){
    if(id===6)for(const x of [9,44])r(x,31,5,7,'#ffc54a');
    if(id===7){for(const x of [7,13,23,30,37,43,49])r(x,31,4,5,'#fff0a5')}
    if(id===10){pane(6,36,5);pane(13,36,5);r(24,35,4,9);r(30,35,4,9)}
-   if(id===9)for(const x of [17,39])r(x,20,2,2)
+   if(id===9)for(const x of [17,39])r(x,20,2,2);
+   const shop=$('shop'+id),glow=document.createElement('canvas');
+   glow.width=58;glow.height=49;glow.className='shopGlow';
+   glow.setAttribute('aria-hidden','true');
+   glow.getContext('2d').drawImage(canvas,u-29,v-49,58,49,0,0,58,49);
+   shop.style.zIndex=mapDepth(v-1);
+   glow.style.zIndex=mapDepth(v-1)+1;
+   shop.after(glow)
  })
 }
 
@@ -2097,28 +2165,31 @@ $('archiveBtn').onclick=()=>{currentCategoryId='archive';renderCategory();show($
 $('journalOpen').onclick=journal;
 
 function upcomingItems(today=todayISO()){
- const list=[];
+ const list=[],end=shift(today,31);
+ const inWindow=date=>date>=today&&date<end;
  for(const e of state.entries){
    if(archived(e)||(!events(e)&&!isDatePlan(e))||(!events(e)&&done(e)))continue;
    const date=eventDate(e);
-   if(date>=today)list.push({e,date,time:e.data?.time||'',icon:events(e)?'calendar':'ticket'})
+   if(inWindow(date))list.push({e,date,time:e.data?.time||'',icon:events(e)?'calendar':'ticket'})
  }
  for(const e of counters()){
    if(archived(e))continue;
    const date=occurrence(e,today);
-   if(date>=today)list.push({e,date,time:'',icon:'clock'})
+   if(inWindow(date))list.push({e,date,time:'',icon:'clock'})
  }
  return list.sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'24:00').localeCompare(b.time||'24:00')||a.e.item.localeCompare(b.e.item))
 }
 function updateComing(){
  const items=upcomingItems();
  $('upCount').textContent=items.length;
+ const next=items[0];
+ $('upNext').textContent=next?[(next.date===todayISO()?'Today':formatDate(next.date).replace(/,? +[0-9]{4}$/,'')),planName(next.e)].join(' · '):'';
  if(!$('coming').open)return;
  const box=$('upList');
  box.innerHTML=items.map(({e,date,time,icon})=>{
    const destination=events(e)?'Calendar':isDatePlan(e)?"Canada’s Wonderland":'Clock Tower';
    return `<button class="quick-link">${pixelIcon(icon)}<span>${esc(planName(e))}<small>${esc([formatDate(date),time,destination].filter(Boolean).join(' · '))}</small></span>${pixelIcon('next')}</button>`
- }).join('')||'<p>No upcoming events.</p>';
+ }).join('')||'<p>No events in the next 31 days.</p>';
  box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
    const {e,date}=items[i];
    dismiss($('coming'));
@@ -2134,7 +2205,7 @@ function updateComing(){
    if(row){
      row.tabIndex=-1;row.classList.add('upTarget');
      row.focus({preventScroll:true});row.scrollIntoView({block:'center'});
-     if(row.querySelector('.entryInfo'))row.querySelector('.entryInfo').open=true
+     
    }
  })
 }
@@ -2362,7 +2433,7 @@ function sprite(canvas,a,coat,collar){
 const walks=[
  [[83,76],[83,91],[133,91]],[[294,79],[294,91],[266,91]],
  [[197,67],[197,91],[232,91]],[[63,139],[63,152],[100,152]],
- [[157,132],[157,152],[183,152]],[[329,149],[329,163],[325,163]],
+ [[157,132],[157,152],[183,152]],[[329,149],[329,163],[302,163]],
  [[122,192],[122,201],[162,201]],[[227,183],[227,192],[197,192]],
  [[290,198],[290,205],[261,205]]
 ];
@@ -2410,7 +2481,7 @@ let motion=0,lastFrame=0;
 function moveActors(now){
  motion+=Math.min(100,Math.max(0,now-lastFrame))/1000;lastFrame=now;
  const time=calm.matches?0:motion;
- function put(id,[x,y]){const c=$(id);c.style.left=x/4+'%';c.style.top=y/2.5+'%';c.style.zIndex=places.some(p=>Math.abs(x-p.u)<(p.index===5?20:29)&&y<p.v-3&&y>p.v-49)?'1':'4'}
+ function put(id,[x,y]){const c=$(id);c.style.left=x/4+'%';c.style.top=y/2.5+'%';c.style.zIndex=mapDepth(y)+2}
  wildlife.forEach(([name,path],i)=>put(name,follow(path,time*(1.45+i*.15)+i*8)));
  residents.forEach((name,i)=>{
    if(!online.has(name))return;
@@ -3153,7 +3224,8 @@ const tabs=place.sections.length>1;
         ${isDatePlan(e)&&e.plannedDate?`<button class="quick-link tripDate" data-act="calendar">${pixelIcon('calendar')}${esc(formatDate(e.plannedDate))}</button>`:''}
         </div>
         ${isStop(e)&&bookedBy(e.id)?`<button class="quick-link tripDate" data-act="booking">${pixelIcon('ticket')} Wonderland · ${esc(formatDate(bookedBy(e.id).plannedDate))}</button>`:''}
-        ${details||e.data?.coordinates||e.notes?`<details class="entryInfo" ${openInfo.has(e.id)?'open':''}><summary>Details</summary><div><small>${details}${e.data?.coordinates?'<br>'+esc(e.data.coordinates):''}</small>${e.notes?`<p>${esc(e.notes)}</p>`:''}</div></details>`:''}
+        ${details?`<small class="entryFacts">${details}</small>`:''}
+        ${e.data?.coordinates||e.notes?`<details class="entryInfo" ${openInfo.has(e.id)?'open':''}><summary>Details</summary><div>${e.notes?`<p>${esc(e.notes)}</p>`:''}${e.data?.coordinates?`<small>${esc(e.data.coordinates)}</small>`:''}</div></details>`:''}
         ${review}
         ${itinerary(e)}
         ${complete&&!readOnly?`<label class="completion-date">Completed <input type="date" min="2026-08-01" value="${esc(e.completionDate||e.data?.visitDate||'')}"></label>`:''}</div>
@@ -3506,7 +3578,7 @@ async function pickEvent(ev){
        ${yearly?yearGrid(days):`<div class="calendar-body ${daily?'onlyDay':''}">${daily?'':`<div class="dates"><div style="--n:${size/7}" class="calgrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(t=>'<div class="weekday">'+t+'</div>').join('')}
        ${Array.from({length:size},(_,i)=>{
          const d=shift(start,i),items=[...(days.get(d)||[])],pick=featured(items),limit=pick?1:2,photo=dayCover(d,items);items.sort(earliestFirst);if(pick)items.unshift(...items.splice(items.indexOf(pick),1));
-         if(d<FIRST_DAY)return '<button disabled class="day outside" aria-label="Before August 2026">'+Number(d.slice(-2))+'</button>';
+         if(d<FIRST_DAY)return '<button disabled class="day outside" aria-label="Before August 2026"><b>'+Number(d.slice(-2))+'</b></button>';
          return `<button data-day="${d}" aria-label="${esc(formatDate(d))}, ${items.length} events${pick?', '+esc(pick.item):''}"  class="day ${photo?'has-cover':''} ${d===selected?'selected':''} ${d===todayISO()?'today':''} ${d.slice(0,7)!==first.slice(0,7)?'outside':''}">
          ${photo?imageTag(photo):''}<b>${Number(d.slice(-2))}</b>${photo?'':items.slice(0,limit).map(e=>`<span class="${displayKind(e)==='Call'?'call':''}">${esc(planName(e))}</span>`).join('')}${!photo&&items.length>limit?'<small>+'+(items.length-limit)+'</small>':''}</button>`;
        }).join('')}</div>
