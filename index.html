@@ -745,7 +745,7 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 #flock{position:fixed;z-index:6;pointer-events:none;image-rendering:pixelated;width:clamp(110px,16vw,260px);left:0;top:17%;display:none}
 #room .movingArt{width:100%;height:100%;inset:0}
 #room .outdoors .starscape{display:none}
-#room .museum::before{background:url(rom.png) center/cover no-repeat}
+#room .museum::before{background:url(gallery.png) center/cover no-repeat}
 #room .museum h1,#room .outdoors h1{white-space:nowrap;font-size:clamp(14px,4vw,30px);padding:3px 6px}
 #books{display:flex;align-items:stretch;justify-content:center;gap:clamp(8px,4vw,40px);margin:18px auto}
 #books button,.miniBook{background:none;color:#492b1e;border:none;cursor:pointer;font:inherit}
@@ -753,14 +753,6 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 #books svg,.miniBook svg{width:min(100%,116px);display:block;margin:0 auto 12px;filter:drop-shadow(3px 5px #68351e40)}
 #books button:hover svg,.miniBook:hover svg{transform:translateY(-4px)}
 #books small{display:block;font-size:15px;margin-top:7px;color:#705033}
-#folio{width:min(720px,96vw);background:#6e382c;border:4px solid #41241b;padding:10px;overflow:auto}
-#folio [hidden]{display:none!important}
-#folio header{color:#ffe5aa;padding:9px 45px 14px 10px;font-size:21px}
-#folio nav{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f3d39b;padding:10px}
-#folio h2{font-size:clamp(16px,4vw,24px);margin:0}
-#leaf{background:linear-gradient(90deg,#d6ac70,#ffedc0 5%,#fff2ce 85%,#f0d39e);border:3px double #ac7846;padding:18px;min-height:240px;color:#4d3024;box-shadow:0 3px #d6ad71;transform-origin:left}
-#leaf.turn{animation:turn .24s steps(5)}
-@keyframes turn{0%{transform:perspective(900px) rotateY(-78deg);filter:brightness(.6)}100%{transform:perspective(900px) rotateY(0);filter:none}}
 #leaf h3{margin:9px 0;font-size:19px;color:#80452a}
 #leaf p{margin:10px 0;line-height:1.4}
 #leaf .totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 16px}
@@ -783,6 +775,64 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 .gLine span{overflow-wrap:anywhere}
 .gLine button{border:0;background:none;color:#754330;cursor:pointer;padding:6px}
 @media(prefers-reduced-motion:reduce){#leaf.turn{animation:none}}
+/* Each canvas keeps its original place in the scene. The label stacks separately. */
+#doors .hot,#doors .hot:is(:hover,:focus-visible){z-index:auto}
+#doors .hot canvas{z-index:2}
+#doors .hot span{z-index:9}
+#calendarContent .has-cover{touch-action:manipulation}
+#counterBody .ticker{margin-bottom:15px}
+#counterBody h3{margin:30px 0 14px;padding-top:17px;border-top:2px solid #be854a}
+#counterBody p:empty{display:none}
+#basket{width:min(680px,96vw)}
+#shopping{grid-template-columns:minmax(0,1.6fr) minmax(0,.7fr) minmax(0,1fr) minmax(0,.8fr) auto}
+#shopping input{width:100%;font-size:16px}
+.gLine span small{display:block;margin-top:5px;font-size:15px;color:#6a4427}
+@media(max-width:550px){
+ #shopping{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr)}
+ #gName{grid-column:1/-1}
+ #shopping button{grid-column:1/-1}
+}
+#storySpread{position:relative;min-height:0;isolation:isolate}
+#folio{width:min(890px,96vw);height:min(640px,90dvh);max-height:94dvh;background:transparent;border:none;box-shadow:none;overflow:hidden;padding:0;color:#553422;filter:drop-shadow(0 7px 0 #27152266)}
+#folio[open]{display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px}
+#folio .exit{position:absolute;right:6px;top:5px;float:none}
+#folio header{display:flex;align-items:center;justify-content:center;gap:12px;font-size:20px;padding:5px 52px;min-height:48px;color:#ffedbc;background:#66372a;border:3px solid #3f231c;box-shadow:inset 0 0 0 2px #ad643e}
+#folio [hidden]{display:none!important}
+#folio #backBook{padding:4px 7px;font-size:14px}
+#storySpread:before,#storySpread:after,.paper{position:absolute;inset:0;content:'';clip-path:polygon(0 3%,3% 3%,3% 2%,14% 2%,14% 1%,36% 1%,36% 2%,45% 2%,45% 3%,49% 3%,49% 4%,51% 4%,51% 3%,55% 3%,55% 2%,64% 2%,64% 1%,86% 1%,86% 2%,97% 2%,97% 3%,100% 3%,100% 98%,96% 98%,96% 97%,64% 97%,64% 98%,54% 98%,54% 99%,46% 99%,46% 98%,36% 98%,36% 97%,4% 97%,4% 98%,0 98%)}
+#storySpread:before{background:#42271f;border:5px solid #41231c}
+#storySpread:after{inset:4px 5px 6px;background:linear-gradient(90deg,#a05838 48%,#623222 48% 52%,#a05838 52%);z-index:-1}
+#storySpread:before{z-index:-2}
+.paper{inset:5px 12px 16px;background:linear-gradient(90deg,#e0ae6a,#ffedbb 4%,#fff2c9 40%,#e6be83 48%,#a86942 49.7%,#69412f 50%,#c49056 50.5%,#ffedbc 54%,#fff4d3 92%,#e5b975);box-shadow:inset 0 -12px #946239,inset 0 -16px #ffdf96,inset 0 -19px #ba8349;display:grid;grid-template-rows:auto minmax(0,1fr);padding:28px 0 32px}
+#folio nav{display:flex;align-items:center;justify-content:space-between;margin:0 5% 12px;padding:0 0 10px;border-bottom:2px solid #a57347}
+#folio h2{font-size:clamp(15px,3vw,24px);background:#ffe4a1;padding:6px 10px;border:2px solid #925636;box-shadow:0 3px #844525;margin:0}
+#leaf{display:grid;grid-template-columns:1fr 1fr;min-height:0;min-width:0}
+.sheet{overflow:auto;min-width:0;overscroll-behavior:contain;padding:0 7% 15px;scrollbar-width:thin;scrollbar-color:#a87545 transparent;overflow-wrap:anywhere}
+.sheet:first-child{margin-right:4%}.sheet:last-child{margin-left:4%}
+#leaf .totals{grid-template-columns:1fr;gap:5px}
+#leaf .miniBook{margin:16px 0 0;padding:2px;text-align:left}
+#leaf .plates{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#leaf .plates button{height:fit-content}
+#turnPage{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;z-index:3}
+@media(max-width:600px){
+ #folio header{font-size:15px;padding:4px 43px 4px 6px;gap:6px}
+ #folio .paper{inset:5px 7px 11px;padding:27px 0}
+ #folio nav{margin:0 4% 8px}
+ #leaf .sheet,#leaf .totals span{font-size:14px;line-height:1.35}
+ #leaf .sheet h3{font-size:16px}
+ #leaf .plates{grid-template-columns:1fr}
+ #leaf .miniBook{display:grid;gap:6px;text-align:center;justify-items:center}
+ #leaf .miniBook svg{margin:auto}
+ #leaf .sheet small{font-size:12px}
+}
+@media(max-height:480px){#folio .paper{padding:13px 0 17px}#folio nav{margin-bottom:2px;padding:0 0 4px}}
+#leaf .totals b{white-space:nowrap;flex-shrink:0}
+#leaf .totals span{overflow-wrap:normal}
+#leaf .totals{grid-template-columns:minmax(0,1fr)}
+#leaf{position:relative;grid-template-columns:repeat(2,minmax(0,1fr))}
+#leaf .sheet:nth-child(2){margin-left:4%}
+#leaf .oldPage{position:absolute;inset:0;pointer-events:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:linear-gradient(90deg,#e0ae6a,#ffedbb 4%,#fff2c9 40%,#e6be83 48%,#a86942 49.7%,#69412f 50%,#c49056 50.5%,#ffedbc 54%,#fff4d3 92%,#e5b975)}
+@media(max-width:400px){#leaf .totals span{display:block}#leaf .totals b{display:block;margin-top:2px}}
 </style>
 </head>
 <body>
@@ -840,8 +890,8 @@ body[data-phase=night] #world{--light:brightness(.81) saturate(.85) hue-rotate(8
 <button class="btn hidden" id="archiveBtn">Archived records</button></dialog>
 <dialog class="modal" id="notice" aria-labelledby="noticeText"><p id="noticeText"></p><button data-exit class="btn">Close</button></dialog>
 <dialog class="modal" id="question" aria-labelledby="promptText"><h2 id="promptText"></h2><div class="modal-footer"><button class="btn" data-exit>Cancel</button><button class="btn btn-danger" id="yes">Confirm</button></div></dialog>
-<dialog class="modal" id="folio" aria-labelledby="folioTitle"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><header id="folioTitle"></header><nav><button id="earlier" class="btn btn-small" aria-label="Previous month">&lt;</button><h2 id="bookDate"></h2><button id="later" class="btn btn-small" aria-label="Next month">&gt;</button></nav><button id="backBook" class="btn btn-small" hidden>Back to recap</button><section id="leaf"></section></dialog>
-<dialog class="modal" id="basket" aria-label="Grocery list"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><h2>Grocery list</h2><div class="roll"><form id="shopping"><input id="gName" aria-label="Grocery" placeholder="Item" required maxlength="100"><input id="gQty" placeholder="Qty" aria-label="Quantity" maxlength="30"><button class="btn btn-small">Add</button></form><div id="groceries"></div></div></dialog>
+<dialog class="modal" id="folio" aria-labelledby="folioTitle"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><header id="folioTitle"></header><div id="storySpread"><div class="paper"><nav><button id="earlier" class="btn btn-small" aria-label="Previous month">&lt;</button><h2 id="bookDate"></h2><button id="later" class="btn btn-small" aria-label="Next month">&gt;</button></nav><section id="leaf"></section></div><canvas id="turnPage" width="240" height="160" aria-hidden="true"></canvas></div></dialog>
+<dialog class="modal" id="basket" aria-label="Grocery list"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><h2>Grocery list</h2><div class="roll"><form id="shopping"><input id="gName" aria-label="Grocery" placeholder="Item" required maxlength="100"><input id="gQty" placeholder="Qty" aria-label="Quantity" maxlength="30"><input id="gLoc" placeholder="Loc" aria-label="Location" maxlength="80"><input id="gPrice" placeholder="$$$" type="number" min="0" step=".01" inputmode="decimal" aria-label="Price"><button class="btn btn-small">Add</button></form><div id="groceries"></div></div></dialog>
 <dialog class="modal" id="room" aria-label="Island collection"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><div id="categoryView"></div></dialog>
 <dialog class="modal" id="journal" aria-label="Our journal"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><div id="dashboardView"></div></dialog>
   <div class="login-screen" id="loginScreen">
@@ -1386,22 +1436,6 @@ function animateRoom(id){
   }
  }
  function grill(){
-  for(const [x,y,w] of [[24,26,22],[117,27,20],[255,29,17],[343,28,17]]){
-   const dx=Math.round(2*Math.sin(t*.15+x));
-   // Repaint the hanging shade over its original edge with a stationary cord.
-   const rad=w+4;
-   for(let j=-w;j<=w;j++){
-    const half=Math.round(rad*Math.sqrt(1-(j/w)**2));
-    if(half)c.drawImage(base,x-half,y+j,half*2,1,x-half+dx,y+j,half*2,1)
-   }
-   line(x,0,x+dx,y-w+2,bark,2);
-   for(let j=-w+2;j<=w-2;j++){
-    const half=Math.round(w*Math.sqrt(1-(j/w)**2));
-    r(x+dx-half-2,y+j,half*2+4,1,'#482530');r(x+dx-half+2,y+j,half*2-4,1,j%6===0?'#b33c26':phase==='day'?'#ee5940':'#ff8c32');
-    if(phase!=='day')r(x+dx-half/2,y+j,half,1,j%6===0?'#ed7026':'#ffcd63')
-   }
-   for(const dy of [-w,w-2])r(x+dx-8,y+dy,16,4,bark)
-  }
   for(let i=0;i<5;i++)for(let j=0;j<15;j++){
    const a=(t+i*9)%36+j;
    if(a<36)r(81+i*18+Math.sin(a*.24+t*.18+i)*4,87-a,3,2,'rgba(255,249,225,'+(.56-a/70)+')')
@@ -1599,7 +1633,7 @@ document.querySelectorAll('dialog').forEach(d=>{
    if(d.id==='entryModal'){releasePreviews();releasePreviews=()=>{};$('entryForm').onsubmit=null;$('formFields').replaceChildren()}
    if(d.id==='room'){clearInterval(filmTimer);origin=null;currentCategoryId=currentSectionId=null;$('categoryView').replaceChildren()}
    if(d.id==='counterDialog')$('counterBody').replaceChildren();
-   if(d.id==='calendarPopup')$('calendarContent').replaceChildren();
+   if(d.id==='calendarPopup'){clearTimeout(pendingDay);$('calendarContent').replaceChildren()}
  });
 });
 function notice(message){
@@ -2333,7 +2367,7 @@ function snapshot(m){
  const covers=days.map(d=>[d,dayCover(d,list.filter(e=>eventDate(e)===d))]).filter(a=>a[1]);
  const finished=state.entries.filter(e=>done(e)&&(e.completionDate||e.data?.visitDate||eventDate(e)).startsWith(m+'-'));
  const counts=[list.length,...['dateIdeas','places','movies','games','restaurants','recipes','giftWishlist'].map(k=>finished.filter(e=>group(e)===k).length)];
- const kinds={};for(const e of list){const k=e.data?.kind||'Other';kinds[k]=(kinds[k]||0)+1}
+ const kinds=Object.create(null);for(const e of list){const k=displayKind(e)||'Other';kinds[k]=(kinds[k]||0)+1}
  return {counts,covers,kinds}
 }
 let bookMonth,bookMode,bookToken=0,autoDay='',autoRevision=-1,checking=false;
@@ -2363,8 +2397,57 @@ document.addEventListener('visibilitychange',checkRecap);
 function openBook(mode,m=latestMonth(),result){
  bookMode=mode;bookMonth=m;show($('folio'));readPage(0,result)
 }
+// A sheet is a set of narrow paper strips bending around the book's spine.
+// Draw only integer pixel columns. The leading edge rises before the corner settles.
+let turnFrame=0;
+function turnPage(direction,previous){
+ const canvas=$('turnPage'),ctx=canvas.getContext('2d');
+ cancelAnimationFrame(turnFrame);
+ ctx.clearRect(0,0,240,160);
+ if(!direction||calm.matches)return;
+ let start,last=-1;
+ function draw(now){
+  start??=now;
+  const frame=Math.min(14,Math.floor((now-start)/28));
+  if(frame===last){turnFrame=requestAnimationFrame(draw);return}
+  last=frame;ctx.clearRect(0,0,240,160);
+  if(frame>=14){previous?.remove();return}
+  const p=frame/14,a=Math.PI*(.5-.5*Math.cos(Math.PI*p)),lift=Math.sin(a);
+  const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
+  const side=direction>0?1:-1;
+  const edge=side*Math.cos(a)*115;
+  if(previous){
+   const cut=Math.round(50-50*Math.cos(a));
+   previous.style.clipPath=direction>0?'inset(0 '+cut+'% 0 0)':'inset(0 0 0 '+cut+'%)'
+  }
+  for(let i=0;i<Math.abs(edge)+lift*12;i++){
+   rect(120+Math.sign(edge)*i,10,1,143,'rgba(72,38,17,'+(.20*lift)+')')
+  }
+  let prev=120;
+  for(let i=0;i<116;i++){
+   const u=i/115,curve=Math.sin(Math.PI*u);
+   const x=Math.round(120+side*(i*Math.cos(a)+lift*curve*17));
+   const y=Math.round(9-4*Math.sin(2.25*u)-lift*(10*u+5*curve));
+   const base=Math.round(151-2*curve-lift*(13*u+5*curve));
+   const w=Math.abs(x-prev)+1,l=Math.min(x,prev);
+   const tint=Math.round(23*lift*(1-u)+10*(1-curve));
+   rect(l,y,w,base-y,'rgb('+(255-tint)+','+(239-tint)+','+(193-tint)+')');
+   rect(l,y,w,1,'#aa743e');rect(l,base,w,1,'#97613b');
+   if(i>10&&i<104){
+    rect(l,y+19,w,1,'#ddb87e');
+    for(let j=0;j<8;j++)if(i<95-(j%3)*9)rect(l,y+29+j*9,w,2,'#ebcc95')
+   }
+   if(i===115)rect(x,y,1,base-y,'#ab713e');
+   prev=x
+  }
+  turnFrame=requestAnimationFrame(draw)
+ }
+ turnFrame=requestAnimationFrame(draw)
+}
+
 function album(rows){
- $('leaf').innerHTML=rows.length?'<div class="plates">'+rows.map(([date,path,item])=>`<button>${imageTag(path,'Photo for '+formatDate(date))}${esc(formatDate(date))}${item?'<br>'+esc(item):''}</button>`).join('')+'</div>':'<p>No photographs recorded this month.</p>';
+ const mid=Math.ceil(rows.length/2);
+ $('leaf').innerHTML=[rows.slice(0,mid),rows.slice(mid)].map((list,i)=>`<div class="sheet" tabindex="0">${list.length?'<div class="plates">'+list.map(([date,path,item])=>`<button>${imageTag(path,'Photo for '+formatDate(date))}${esc(formatDate(date))}${item?'<br>'+esc(item):''}</button>`).join('')+'</div>':i?'':'<p>No photographs recorded this month.</p>'}</div>`).join('');
  $('leaf').querySelectorAll('button').forEach(b=>b.onclick=()=>{
    if(!b.firstChild.src)return;
    $('largePhoto').src=b.firstChild.src;show($('photoView'))
@@ -2382,34 +2465,51 @@ function activityText(data){
 }
 async function readPage(delta=0,result){
  const token=++bookToken,leaf=$('leaf');
+ leaf.querySelector('.oldPage')?.remove();
+ let oldPage;
+ if(delta&&!calm.matches){
+  oldPage=document.createElement('div');oldPage.className='oldPage';oldPage.inert=true;
+  for(const sheet of [...leaf.children])oldPage.append(sheet);
+  oldPage.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'))
+ }
+ leaf.replaceChildren();
  bookMonth=changeMonth(bookMonth,delta);
  $('folioTitle').textContent=({history:'History book',photos:'Photo album',picks:'Highlighted photos'})[bookMode];
  $('bookDate').textContent=monthName(bookMonth);$('later').disabled=bookMonth>=latestMonth();$('earlier').disabled=bookMonth<='1900-01';
- $('folio').scrollTop=0;
- leaf.classList.remove('turn');void leaf.offsetWidth;
- if(delta){leaf.style.transformOrigin=delta>0?'left':'right';leaf.classList.add('turn')}
- $('backBook').hidden=bookMode!=='picks';
- if(bookMode==='photos')return album(calendarMonth(bookMonth).flatMap(e=>pathsOf(e).map(p=>[eventDate(e),p,e.item])));
+ function flip(){
+  if(oldPage)leaf.append(oldPage);
+  turnPage(delta,oldPage)
+ }
+ if(bookMode==='picks'){
+  const back=document.createElement('button');back.id='backBook';back.className='btn btn-small';back.textContent='Back to recap';
+  back.onclick=()=>openBook('history',bookMonth);$('folioTitle').append(back)
+ }
+ if(bookMode==='photos'){album(calendarMonth(bookMonth).flatMap(e=>pathsOf(e).map(p=>[eventDate(e),p,e.item])));return flip()}
  function display({page,activity,unavailable}){
   if(bookMode==='picks')return album(page.covers);
-  leaf.innerHTML=`<h3>Our month together</h3><div class="totals">${metrics.map((k,i)=>`<span>${k}<b>${Number(page.counts[i])}</b></span>`).join('')}</div>
+  const previous=[...leaf.children].map(n=>n.scrollTop);
+  leaf.innerHTML=`<div class="sheet" tabindex="0"><h3>Our month together</h3><div class="totals">${metrics.map((k,i)=>`<span>${k}<b>${Number(page.counts[i])}</b></span>`).join('')}</div>
    <p>${Object.entries(page.kinds).map(([k,n])=>esc(k)+' × '+Number(n)).join(' · ')}</p>
-   ${activityText(activity)}
+   </div><div class="sheet" tabindex="0">${activityText(activity)}
    <button class="miniBook" id="picks">${binding(true)}Highlighted photos (${page.covers.length})</button>
-   ${unavailable?'<small>Live preview only. Check your connection and museum.sql.</small>':''}`;
+   ${unavailable?'<small>Live preview only. Check your connection and museum.sql.</small>':''}</div>`;
+  if(activity||unavailable)[...leaf.children].forEach((n,i)=>n.scrollTop=previous[i]||0);
   $('picks').onclick=()=>openBook('picks',bookMonth,{page})
  }
- display(result||{page:snapshot(bookMonth)});
- if(!result){const saved=await recordPage(bookMonth);if(token===bookToken&&$('folio').open)display(saved)}
+ display(result||{page:snapshot(bookMonth)});flip();
+ if(!result){const saved=await recordPage(bookMonth);if(token===bookToken&&$('folio').open){
+   const turning=oldPage?.isConnected;
+   display(saved);if(turning)leaf.append(oldPage)
+  }}
 }
 $('earlier').onclick=()=>readPage(-1);$('later').onclick=()=>readPage(1);
-$('backBook').onclick=()=>openBook('history',bookMonth);
+
 $('folio').addEventListener('close',()=>{bookToken++;$('leaf').replaceChildren()});
 
 // Groceries use individual document keys so partners can check off different rows together.
 function fillRoll(){
  const rows=Object.entries(state.groceries||{}).sort((a,b)=>a[1].added-b[1].added);
- $('groceries').innerHTML=rows.map(([key,g])=>`<div class="gLine"><input type="checkbox" aria-label="Got ${esc(g.name)}" ${g.got?'checked':''}><span>${esc(g.name)}${g.qty?' · '+esc(g.qty):''}</span><button aria-label="Remove ${esc(g.name)}">${pixelIcon('close')}</button></div>`).join('')||'<p>Write your first item above.</p>';
+ $('groceries').innerHTML=rows.map(([key,g])=>`<div class="gLine"><input type="checkbox" aria-label="Got ${esc(g.name)}" ${g.got?'checked':''}><span>${esc(g.name)}${g.qty?' · '+esc(g.qty):''}<small>${[g.loc,g.price?'$'+Number(g.price).toFixed(2):''].filter(Boolean).map(esc).join(' · ')}</small></span><button aria-label="Remove ${esc(g.name)}">${pixelIcon('close')}</button></div>`).join('')||'<p>Write your first item above.</p>';
  $('groceries').querySelectorAll('.gLine').forEach((div,i)=>{
   const [key,g]=rows[i];
   div.querySelector('input').onchange=async ev=>{
@@ -2426,7 +2526,7 @@ function fillRoll(){
 $('shopping').onsubmit=async ev=>{
  ev.preventDefault();const name=$('gName').value.trim();if(!name||!canEdit())return;
  const form=ev.currentTarget;form.inert=true;
- state.groceries??={};state.groceries[makeId()]={name,qty:$('gQty').value.trim(),got:false,added:Date.now()};
+ state.groceries??={};state.groceries[makeId()]={name,qty:$('gQty').value.trim(),loc:$('gLoc').value.trim(),price:$('gPrice').value,got:false,added:Date.now()};
  try{if(await saveState())form.reset();fillRoll()}finally{form.inert=false;$('gName').focus()}
 };
 
@@ -2682,9 +2782,16 @@ function yearGrid(days){
    }).join('')+'</div></section>';
  }).join('')+'</div></div>';
 }
+function newestFirst(a,b){
+ return (b.data?.time||'').localeCompare(a.data?.time||'')||(b.createdAt||0)-(a.createdAt||0)||b.id.localeCompare(a.id)
+}
+function displayKind(e){
+ const kind=e?.data?.kind;
+ return ['Phone call','Video call'].includes(kind)?'Call':kind
+}
 function featured(items){
  return items.filter(events).sort((a,b)=>(b.data?.highlightAt||0)-(a.data?.highlightAt||0)||
- (a.data?.time||'').localeCompare(b.data?.time||'')||a.createdAt-b.createdAt||a.id.localeCompare(b.id))[0];
+ newestFirst(a,b))[0];
 }
 async function pickEvent(ev){
  if(!canEdit())return renderCalendar();
@@ -2693,7 +2800,9 @@ async function pickEvent(ev){
  e.data??={};e.data.highlightAt=Math.max(Date.now(),(featured(state.entries.filter(x=>eventDate(x)===selected))?.data?.highlightAt||0)+1);
  e.updatedAt=Date.now();renderCalendar();await saveState();
 }
+    let pendingDay=0;
     function renderCalendar(){
+      clearTimeout(pendingDay);
       const first=selected.slice(0,8)+'01',start=shift(first,-((utc(first).getUTCDay()+6)%7));
       const heading=yearly?selected.slice(0,4):utc(first).toLocaleString('en',{month:'long',year:'numeric',timeZone:'UTC'});
       const days=new Map();
@@ -2714,13 +2823,13 @@ async function pickEvent(ev){
        <input type="date" aria-label="Go to date" style="width:auto" id="jump" value="${selected}"></div></div>
        ${yearly?yearGrid(days):`<div class="calendar-body"><div class="dates"><div style="--n:${size/7}" class="calgrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(t=>'<div class="weekday">'+t+'</div>').join('')}
        ${Array.from({length:size},(_,i)=>{
-         const d=shift(start,i),items=[...(days.get(d)||[])],pick=featured(items),limit=2,photo=dayCover(d,items);if(pick)items.unshift(...items.splice(items.indexOf(pick),1));
+         const d=shift(start,i),items=[...(days.get(d)||[])],pick=featured(items),limit=2,photo=dayCover(d,items);items.sort(newestFirst);if(pick)items.unshift(...items.splice(items.indexOf(pick),1));
          return `<button data-day="${d}" aria-label="${esc(formatDate(d))}, ${items.length} events${pick?', '+esc(pick.item):''}"  class="day ${photo?'has-cover':''} ${d===selected?'selected':''} ${d===todayISO()?'today':''} ${d.slice(0,7)!==first.slice(0,7)?'outside':''}">
-         ${photo?imageTag(photo):''}<b>${Number(d.slice(-2))}</b>${photo?'':items.slice(0,limit).map(e=>`<span class="${e.data?.kind==='Video call'?'call':''}">${esc(e.item)}</span>`).join('')}${!photo&&items.length>limit?'<small>+'+(items.length-limit)+'</small>':''}</button>`;
+         ${photo?imageTag(photo):''}<b>${Number(d.slice(-2))}</b>${photo?'':items.slice(0,limit).map(e=>`<span class="${displayKind(e)==='Call'?'call':''}">${esc(e.item)}</span>`).join('')}${!photo&&items.length>limit?'<small>+'+(items.length-limit)+'</small>':''}</button>`;
        }).join('')}</div>
        </div><section class="agenda-pane" aria-label="Selected day"><div class="dayhead"><h2>${esc(formatDate(selected))}</h2><button class="btn btn-primary" id="addEvent"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-plus"/></svg> Add event</button></div>
-       <div id="agenda">${links.map(e=>`<button class="quick-link" data-linked="${esc(e.id||'')}">${pixelIcon('clock')} ${esc(e.item)}</button>`).join('')}${rows.sort((a,b)=>Number(b===top)-Number(a===top)||(a.data?.time||'').localeCompare(b.data?.time||'')).map(e=>events(e)?
-        `<article class="listrow ${multiple&&e===top?'featured':''}" data-row="${esc(e.id)}"><div class="grow">${multiple?`<label class="featurePick"><input type="radio" name="featureEvent" value="${esc(e.id)}" ${e===top?'checked':''}>${e===top?'Highlighted event':'Highlight event'}</label>`:''}<small>${esc([e.data?.kind,e.data?.time,e.data?.location].filter(Boolean).join(' · '))}</small><h3>${esc(e.item)}</h3><p>${esc(e.data?.description)}</p><p>${esc(e.notes)}</p>${['Anya','Brian'].map(n=>e.data?.['notes'+n]?`<p><strong>${n}</strong> · ${esc(e.data['notes'+n])}</p>`:'').join('')}${gallery(e,cover)}</div><div class="actions"><button class="btn btn-danger btn-small" data-act="delete">Delete</button><button class="btn btn-small" data-act="edit">Edit</button></div></article>`:
+       <div id="agenda">${links.map(e=>`<button class="quick-link" data-linked="${esc(e.id||'')}">${pixelIcon('clock')} ${esc(e.item)}</button>`).join('')}${rows.sort(newestFirst).map(e=>events(e)?
+        `<article class="listrow ${multiple&&e===top?'featured':''}" data-row="${esc(e.id)}"><div class="grow">${multiple?`<label class="featurePick"><input type="radio" name="featureEvent" value="${esc(e.id)}" ${e===top?'checked':''}>${e===top?'Highlighted event':'Highlight event'}</label>`:''}<small>${esc([displayKind(e),e.data?.time,e.data?.location].filter(Boolean).join(' · '))}</small><h3>${esc(e.item)}</h3><p>${esc(e.data?.description)}</p><p>${esc(e.notes)}</p>${['Anya','Brian'].map(n=>e.data?.['notes'+n]?`<p><strong>${n}</strong> · ${esc(e.data['notes'+n])}</p>`:'').join('')}${gallery(e,cover)}</div><div class="actions"><button class="btn btn-danger btn-small" data-act="delete">Delete</button><button class="btn btn-small" data-act="edit">Edit</button></div></article>`:
         `<button class="quick-link" style="margin-top:10px;width:100%" data-plan="${esc(e.id)}">${esc(e.item)} · ${esc(getSection(e.categoryId,group(e)).name)} <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-next"/></svg></button>`).join('')||'<p class="muted">No events or plans on this day.</p>'}</div></section></div>`}`;
       $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
       function jumpTo(d){selected=d;yearly=false;renderCalendar()}
@@ -2728,7 +2837,26 @@ async function pickEvent(ev){
       $('month').onclick=()=>jumpTo(selected);$('year').onclick=()=>{yearly=true;renderCalendar()};
       $('goToday').onclick=()=>jumpTo(todayISO());
       $('jump').onchange=ev=>{if(ev.target.value)jumpTo(ev.target.value)};
-      $('calendarContent').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>jumpTo(b.dataset.day));
+      $('calendarContent').querySelectorAll('[data-day]').forEach(b=>{
+        const img=b.querySelector('img[data-photo]'),day=b.dataset.day;
+        if(!img){b.onclick=()=>jumpTo(day);return}
+        b.setAttribute('aria-description','Double-click or double-tap to enlarge the photo.');
+        let lastTap=0;
+        function enlarge(){
+          clearTimeout(pendingDay);lastTap=0;
+          if($('photoView').open)return;
+          if(!img.src)return showToast('The photo is still loading. Try again shortly.');
+          $('largePhoto').src=img.src;show($('photoView'))
+        }
+        b.ondblclick=enlarge;
+        b.onclick=ev=>{
+          clearTimeout(pendingDay);
+          if(!ev.detail)return jumpTo(day);
+          const now=Date.now();
+          if(now-lastTap<360)return enlarge();
+          lastTap=now;pendingDay=setTimeout(()=>{if(b.isConnected)jumpTo(day)},360)
+        }
+      });
       if(yearly)return;
       $('agenda').querySelectorAll('[data-linked]').forEach((b,i)=>b.onclick=()=>{
         if($('counterDialog').open){dismiss($('calendarPopup'));openCounter(links[i])}
@@ -2782,14 +2910,18 @@ async function pickEvent(ev){
       const current=dayCover(date,state.entries.filter(e=>eventDate(e)===date));
       let picked=choices.find(x=>x.path===current),explicit=false;
       releasePreviews=()=>{for(const c of choices)if(c.url)URL.revokeObjectURL(c.url)};
-      const spec=[{...input('date','Date','date'),required:true},choice('kind','Event type',['Meet up','Date','Video call','Phone call','Study session','With friends','Eats','Special occasion','Anniversary','Trip','Birthday','Other']),input('title','Title (optional)'),input('time','Time (optional)','time'),{...input('description','Description','textarea'),full:true},{...input('location','Location'),full:true},...(orig?.notes?[{...input('memo','Shared notes','textarea'),full:true}]:[]),...['Anya','Brian'].map(n=>({...input('notes'+n,n+'’s notes','textarea'),full:true}))];
-      if(orig?.data?.kind&&!spec[1].options.includes(orig.data.kind))spec[1].options.push(orig.data.kind); // Preserve legacy event types on edits.
-      const values={date,kind:orig?.data?.kind||'Meet up',title:orig?.item,time:orig?.data?.time,description:orig?.data?.description,memo:orig?.notes,location:orig?.data?.location,notesAnya:orig?.data?.notesAnya,notesBrian:orig?.data?.notesBrian};
+      const spec=[{...input('date','Date','date'),required:true},choice('kind','Event type',['Meet up','Date','Call','Study session','With friends','Eats','Special occasion','Anniversary','Trip','Birthday','Other']),input('customKind','Custom event type'),input('title','Title (optional)'),input('time','Time (optional)','time'),{...input('description','Description','textarea'),full:true},{...input('location','Location'),full:true},...(orig?.notes?[{...input('memo','Shared notes','textarea'),full:true}]:[]),...['Anya','Brian'].map(n=>({...input('notes'+n,n+'’s notes','textarea'),full:true}))];
+      const kind=displayKind(orig)||'Meet up',custom=orig?.data?.customKind||!spec[1].options.includes(kind);
+      const values={date,kind:custom?'Other':kind,customKind:custom?kind:'',title:orig?.item,time:orig?.data?.time,description:orig?.data?.description,memo:orig?.notes,location:orig?.data?.location,notesAnya:orig?.data?.notesAnya,notesBrian:orig?.data?.notesBrian};
       modal(orig?'Edit event':'New event','Calendar',spec.map(f=>buildField(f,values[f.key])).join('')+
         `<div class="field full"><label for="photo">Photos (optional)</label><input id="photo" type="file" accept="image/*" multiple><div class="photo-grid" id="photoChoices"></div><p id="photoStatus" style="overflow-wrap:anywhere;color:var(--red);margin:8px 0" role="status"></p></div>`,
         'Save event',async form=>{
           const session=sessionGeneration,values=new FormData(form),next=orig?clone(orig):newEntry('calendar','events');
-          next.data??={};next.plannedDate=values.get('date');next.data.kind=values.get('kind')||'Other';next.data.time=values.get('time');next.data.description=values.get('description').trim();next.notes=(values.get('memo')||'').trim();
+          next.data??={};next.plannedDate=values.get('date');const other=values.get('kind')==='Other';
+          next.data.kind=other?(values.get('customKind')||'').trim():values.get('kind')||'Other';
+          if(other&&!next.data.kind){$('field-customKind').focus();return showToast('Enter an event type.')}
+          if(other)next.data.customKind=true;else delete next.data.customKind;
+          next.data.time=values.get('time');next.data.description=values.get('description').trim();next.notes=(values.get('memo')||'').trim();
           for(const k of ['location','notesAnya','notesBrian'])next.data[k]=values.get(k).trim();
           if(orig&&date!==next.plannedDate)delete next.data.highlightAt;
           next.item=values.get('title').trim()||next.data.kind;
@@ -2809,6 +2941,13 @@ async function pickEvent(ev){
           $('photoStatus').textContent='';selected=next.plannedDate;
           await commit(form,orig,next,explicit?picked?.path:null);
         });
+      const type=$('field-kind'),customField=$('field-customKind');
+      function showCustom(){
+       const active=type.value==='Other';
+       customField.disabled=!active;customField.required=active;
+       customField.parentElement.style.display=active?'':'none'
+      }
+      type.onchange=showCustom;showCustom();
       function previews(){
         $('photoChoices').innerHTML=choices.map((c,i)=>`<div class="photo-choice">${c.url?'<img alt="New photo" src="'+esc(c.url)+'">':imageTag(c.path,'Saved photo')}<button class="unpick" type="button" aria-label="Remove photo ${i+1}" data-remove="${i}"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><label><input name="eventCover" type="radio" value="${i}" ${picked===c?'checked':''}>Highlight</label></div>`).join('');
         $('photoChoices').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{
