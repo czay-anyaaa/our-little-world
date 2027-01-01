@@ -1245,12 +1245,8 @@ body .pxEmoji{display:inline-block!important;width:1.1em!important;height:1.1em!
 #photoPrefs .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
 #settings #photoPrefs p,#cacheNote,#photoProgress{font-size:16px;margin:8px 0}
 #stopPhotos[hidden]{display:none}
-</style><style>.mealButtons,#startActions,.startRow,#activeStart{display:flex;gap:10px;align-items:center}
+</style><style>.mealButtons,#startActions{display:flex;gap:10px;align-items:center}
 .mealButtons{margin-left:auto;max-width:100%}
-#activeStart[hidden],#startCredit[hidden]{display:none}
-#changeStart,.startRow .quick-link{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left}
-#activeStart select{width:auto;max-width:48%}
-#startCredit{margin:7px 0 12px}
 #startingDialog{width:min(520px,94vw);padding:16px}
 #startingDialog>.exit{position:relative;top:0;right:0;margin:0 0 8px 8px}
 #startingDialog h2{margin:0 0 16px;min-height:36px;line-height:1.25}
@@ -1258,10 +1254,6 @@ body .pxEmoji{display:inline-block!important;width:1.1em!important;height:1.1em!
 #startBody .rangeCheck input{width:17px;height:17px;margin:0;accent-color:#29634b}
 #startBody .locWrap,#startBody #pair{width:100%;min-width:0}
 #startActions{flex-wrap:wrap;justify-content:flex-end}
-#savedStarts:not(:empty){border-top:2px solid #b9824c;padding-top:12px;display:grid;gap:10px}
-#savedStarts h3{margin:0}
-#savedStarts [aria-pressed=true]{background:#dfebac}
-#pinStatus:empty,#savedStarts:empty{display:none}
 #startBody small{font-size:15px;margin:0}
 @media(max-width:550px){
 .mealButtons{width:100%;gap:6px}
@@ -2905,59 +2897,49 @@ function distances(){
  let refs=[],chosen=null,seq=0;
  try{refs=JSON.parse(localStorage.getItem(key)||'[]').filter(v=>coords(v.point))}catch{}
  const panel=$('distance'),dialog=$('startingDialog');
- panel.innerHTML='<div id="activeStart"><button class="quick-link" id="changeStart"></button><select id="order" aria-label="Sort restaurants"><option value="0">List order</option><option value="1">Nearest first</option><option value="-1">Farthest first</option></select></div><div id="startCredit"><small>Straight-line distances in km</small>'+credit+'</div>';
- const label=v=>v.address||v.name||'Saved location';
- function selectStart(v){
-  chosen=v;origin=coords(v?.point);
-  $('activeStart').hidden=!origin;
-  $('startCredit').hidden=!origin;
-  $('changeStart').textContent=v?'From · '+label(v):'';
+ panel.innerHTML='<div class="toolbar"><select aria-label="Starting location" id="from"></select><select id="order" aria-label="Sort restaurants"><option value="0">List order</option><option value="1">Nearest first</option><option value="-1">Farthest first</option></select><button class="btn btn-small" id="forget">Forget point</button></div><small>Straight-line distances in km</small>'+credit;
+ const sel=$('from'),label=v=>v.address||v.name||'Saved location';
+ function store(points){
+  try{localStorage.setItem(key,JSON.stringify(points));refs=points;return true}
+  catch{return false}
+ }
+ function update(v){
+  sel.innerHTML='<option value="">Choose starting location</option>'+refs.map((r,i)=>'<option value="'+i+'">'+esc(label(r))+'</option>').join('');
+  sel.value=v?String(refs.indexOf(v)):'';
+  sel.onchange()
+ }
+ sel.onchange=()=>{
+  chosen=refs[sel.value]||null;origin=coords(chosen?.point);
+  $('forget').disabled=$('order').disabled=!origin;
   if(!origin)$('order').value='0';
   renderEntryCards()
- }
+ };
  $('order').onchange=renderEntryCards;
+ $('forget').onclick=async()=>{
+  const v=chosen;
+  if(!v||!await ask('Remove this saved location?\n\n'+label(v)))return;
+  if(gen!==sessionGeneration||panel!==$('distance'))return;
+  if(!store(refs.filter(r=>r!==v)))return showToast('Could not update browser storage.');
+  update(null)
+ };
  function openStart(){
   if(dialog.open)return;
   const n=++seq;
   $('startBody').innerHTML='<label for="pair">Starting address</label><input id="pair" placeholder="Street address, city">'+searchRange('widePoint')+
-  '<label class="rangeCheck"><input type="checkbox" checked id="keepStart"> Save on this browser</label>'+
-  '<div id="startActions"><button class="btn" id="locate">Use current location</button><button class="btn btn-primary" id="findPoint">Use address</button></div>'+
-  '<div role="status" id="pinStatus"></div><div id="savedStarts"></div><small>Address searches use Geoapify. GPS stays on this device.</small>'+credit;
-  const pair=$('pair'),status=$('pinStatus'),save=$('keepStart');
+  '<div role="status" id="pinStatus"></div><small>Address searches use Geoapify. Saved locations stay on this browser.</small>'+credit+
+  '<div id="startActions"><button class="btn btn-primary" id="findPoint">Add location</button></div>';
+  const pair=$('pair'),status=$('pinStatus');
   const current=()=>gen===sessionGeneration&&n===seq&&dialog.open&&!dialog.classList.contains('leaving')&&panel===$('distance');
   suggestInline(pair,'location');
-  function store(points){
-   try{localStorage.setItem(key,JSON.stringify(points));refs=points;return true}
-   catch{status.textContent='Could not save on this browser. Uncheck Save to use once.';return false}
-  }
-  function finish(v){
-   if(!current())return;
-   selectStart(v);dismiss(dialog)
-  }
   function use(v){
    if(!current())return;
-   const match=refs.find(r=>v.address&&r.address&&cleanAddress(r.address)===cleanAddress(v.address)||String(r.point)===String(v.point));
-   if(match)return finish(match);
-   if(save.checked&&!store([...refs,v]))return;
-   finish(v)
-  }
-  function draw(){
-   $('savedStarts').innerHTML=(refs.length?'<h3>Saved locations</h3>':'')+refs.map((v,i)=>'<div class="startRow"><button class="quick-link" data-start="'+i+'" aria-pressed="'+(chosen===v)+'">'+(chosen===v?'✓ ':'')+esc(label(v))+'</button><button class="btn btn-small" data-remove="'+i+'">Remove</button></div>').join('')+
-    (chosen?'<button class="quick-link" id="noStart">Clear selection</button>':'');
-   $('savedStarts').querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>finish(refs[b.dataset.start]));
-   $('savedStarts').querySelectorAll('[data-remove]').forEach(b=>b.onclick=async()=>{
-    const v=refs[b.dataset.remove];
-    if(!await ask('Remove this saved location?\n\n'+label(v))||!current())return;
-    if(store(refs.filter(r=>r!==v))){
-     if(v===chosen)selectStart(null);
-     draw()
-    }
-   });
-   if(chosen)$('noStart').onclick=()=>finish(null)
+   const match=refs.find(r=>r.address&&cleanAddress(r.address)===cleanAddress(v.address)||String(r.point)===String(v.point));
+   if(!match&&!store([...refs,v])){status.textContent='Could not save this address. Check browser storage.';return}
+   update(chosen||match||v);dismiss(dialog);
+   showToast(match?'Already in your starting locations.':'Starting location added.')
   }
   function lock(flag){
-   for(const el of [pair,save,$('widePoint'),$('findPoint'),$('locate')])el.disabled=flag;
-   $('savedStarts').inert=flag
+   for(const el of [pair,$('widePoint'),$('findPoint')])el.disabled=flag
   }
   $('findPoint').onclick=async()=>{
    const address=pair.value.trim();
@@ -2967,26 +2949,17 @@ function distances(){
     const point=refs.find(v=>v.address&&cleanAddress(v.address)===cleanAddress(address))?.point||sharedPin(address);
     const match=point?{point,label:address}:await findPin(address,$('widePoint').checked);
     if(!current())return;
-    if(!point&&!await ask('Start from this address?\n\n'+match.label)){status.textContent='Check the address and try again.';return}
+    if(!point&&!await ask('Add this starting location?\n\n'+match.label)){status.textContent='Check the address and try again.';return}
     use({point:match.point,name:address,address})
    }catch(e){if(current())status.textContent=e.message}
    finally{if(current())lock(false)}
   };
   pair.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('findPoint').click()}};
-  $('locate').onclick=()=>{
-   const fail=()=>{if(current()){lock(false);status.textContent='Location unavailable. Enter an address instead.'}};
-   if(!navigator.geolocation)return fail();
-   lock(true);status.textContent='Finding your location…';
-   navigator.geolocation.getCurrentPosition(({coords:c})=>{
-    if(!current())return;
-    lock(false);
-    use({point:c.latitude+', '+c.longitude,name:save.checked?'GPS · '+new Date().toLocaleString():'Current location'})
-   },fail,{timeout:12000,maximumAge:60000})
-  };
-  draw();show(dialog)
+  show(dialog)
  }
- $('addStart').onclick=$('changeStart').onclick=openStart;
- selectStart(refs[0]||null)
+ $('addStart').onclick=openStart;
+ update(refs[0]||null)
+
 }
 
     function countCompleted(categoryId, sectionId) {
