@@ -1262,6 +1262,9 @@ body .pxEmoji{display:inline-block!important;width:1.1em!important;height:1.1em!
 #startActions button{flex:1 1 100%}
 #startingDialog{padding:12px}
 }
+</style><style>
+.rowTitle h3 .mealDistance{display:inline-block;vertical-align:baseline;white-space:nowrap;overflow-wrap:normal;font-size:.76em;font-weight:400;color:#806446;line-height:1.3}
+.entryFacts.mealAddress{display:block;margin-top:4px;white-space:normal;overflow-wrap:anywhere}
 </style></head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -3487,21 +3490,25 @@ const tabs=place.sections.length>1;
     function rowHTML(e,readOnly=false){
       const s=legacy.get(e.sectionId),id=esc(e.id), complete=done(e);
       const tags=[e.sectionId==='milestones'?'':e.priority,e.data?.recipient||e.data?.who||e.data?.responsible||(e.sectionId!=='milestones'&&e.suggestedBy),!isStop(e)&&!isDatePlan(e)&&e.sectionId!=='milestones'&&e.plannedDate&&formatDate(e.plannedDate)];
-      const info=Object.entries(e.data||{}).filter(([k,v])=>v&&!(e.sectionId==='games'&&k==='players')&&!['recipient','who','responsible','photo','time','coordinates','activityIds','autoName'].includes(k)&&!(isStop(e)&&k==='targetDate')&&!(k==='cost'&&e.spent)&&!(k==='visitDate'&&e.completionDate)).map(([k,v])=>{
+      const meal=group(e)==='restaurants',address=meal?geoAddress(e):'';
+      const distanceKm=meal&&!readOnly?km(e):null;
+      const distanceLabel=Number.isFinite(distanceKm)?' <span class="mealDistance">'+distanceKm.toFixed(2)+' km</span>':'';
+      const info=Object.entries(e.data||{}).filter(([k,v])=>v&&!(meal&&(k==='location'||k==='whereToFind'))&&!(e.sectionId==='games'&&k==='players')&&!['recipient','who','responsible','photo','time','coordinates','activityIds','autoName'].includes(k)&&!(isStop(e)&&k==='targetDate')&&!(k==='cost'&&e.spent)&&!(k==='visitDate'&&e.completionDate)).map(([k,v])=>{
         const label=({visitDate:'Visit date'})[k]||getSection(e.categoryId,group(e))?.fields.find(f=>f.key===k)?.label||s?.fields.find(f=>f.key===k)?.label||k;
         return k==='url'?`<a href="${esc(safeUrl(v))}" target="_blank" rel="noopener noreferrer">Link <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-link"/></svg></a>`:esc(label)+': '+esc(v);
       });
-      if(!readOnly&&group(e)==='restaurants')info.push(!coords(e.data?.coordinates)?(geoAddress(e)?'Edit and save to locate':'Add an address for distance'):origin?km(e).toFixed(2)+' km':'Choose a starting point');
+      if(meal&&!readOnly&&!coords(e.data?.coordinates))info.push(address?'Edit and save to locate':'Add an address for distance');
       const review=reviewSummary(e);
       const details=[...tags.filter(Boolean).map(esc),...info].join(' · ');
       const canReview=!readOnly&&!events(e)&&group(e)!=='milestones'&&complete;
       return `<article class="listrow${isDatePlan(e)?' tripRow':''}" data-row="${id}">${readOnly||events(e)?'':`<input type="checkbox" aria-label="Complete ${esc(planName(e))}" ${complete?'checked':''}>`}
-        <div class="grow"><div class="rowTitle"><h3>${esc(planName(e))}</h3>
+        <div class="grow"><div class="rowTitle"><h3>${esc(planName(e))}${distanceLabel}</h3>
         ${isDatePlan(e)&&e.plannedDate?`<button class="quick-link tripDate" data-act="calendar">${pixelIcon('calendar')}${esc(formatDate(e.plannedDate))}</button>`:''}
         </div>
         ${isStop(e)&&bookedBy(e.id)?`<button class="quick-link tripDate" data-act="booking">${pixelIcon('ticket')} Wonderland · ${esc(formatDate(bookedBy(e.id).plannedDate))}</button>`:''}
         ${details?`<small class="entryFacts">${details}</small>`:''}
-        ${!readOnly&&group(e)==='restaurants'?mapLinks(e):''}
+        ${address?'<small class="entryFacts mealAddress">Address/Location: '+esc(address)+'</small>':''}
+        ${!readOnly&&meal?mapLinks(e):''}
         ${e.notes?`<details class="entryInfo" ${openInfo.has(e.id)?'open':''}><summary>Details</summary><div>${e.notes?`<p>${esc(e.notes)}</p>`:''}</div></details>`:''}
         ${review}
         ${itinerary(e)}
