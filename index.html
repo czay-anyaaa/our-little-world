@@ -1224,7 +1224,22 @@ body .pxEmoji{display:inline-block!important;width:1.1em!important;height:1.1em!
  #historyDialog .historyItem small{font-size:12px}
  #historyDialog .historyItem strong{font-size:14px}
  #historyDialog #historyCount{font-size:13px}
-}</style></head>
+}</style><style>.geoHelp,.geoPanel,#geoPrefs{grid-column:1/-1;background:#fff1c4;border:2px solid #bd844c;border-radius:5px;padding:12px;margin:6px 0;line-height:1.4;overflow-wrap:anywhere}
+.geoHelp small,.geocredit,#keyStatus{display:block;font-size:15px;margin-top:5px}
+.geoPanel summary,#geoPrefs summary,.maplinks a,.geocredit a{color:#245442;cursor:pointer}
+#geoPrefs .toolbar,#distance .toolbar,.maplinks{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+#distance select,#distance input,.geoPanel .locWrap,#geoPrefs input{min-width:0;max-width:100%;width:auto;flex:1 1 165px}
+#distance .locWrap input{width:100%}
+#distance .rangeCheck input,.geoHelp .rangeCheck input{width:17px;height:17px;flex:none;margin:0;accent-color:#29634b}
+.rangeCheck{display:flex;align-items:center;gap:8px;cursor:pointer}
+.maplinks{font-size:16px;gap:16px}
+#geoPrefs p,.geoPanel p{margin:8px 0;font-size:16px}
+#distance .geocredit{display:inline-block;margin-left:10px}
+#pinStatus:empty{display:none}
+#entryModal .field:has(#field-location):has(+.geoHelp){grid-column:1/-1}
+#question #promptText{white-space:pre-line;overflow-wrap:anywhere;line-height:1.4;font-size:21px}
+#room #distance .rangeCheck input{flex:none;width:17px}
+</style></head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="px-heart" viewBox="0 0 16 16"><path fill="#462d28" d="M2 2h5v7h-5Z"/><path fill="#d7444f" d="M3 3h3v5h-3Z"/><path fill="#462d28" d="M9 2h5v7h-5Z"/><path fill="#d7444f" d="M10 3h3v5h-3Z"/><path fill="#462d28" d="M1 4h14v5h-14Z"/><path fill="#d7444f" d="M2 5h12v3h-12Z"/><path fill="#ff8a88" d="M3 3h3v3h-3Z"/><path fill="#ff8a88" d="M10 3h3v3h-3Z"/><path fill="#462d28" d="M6 4h4v1h-4Z"/><path fill="#fff3be" d="M3 4h2v2h-2Z"/><path fill="#462d28" d="M2 8h12v1h-12Z"/><path fill="#d7444f" d="M3 8h10v1h-10Z"/><path fill="#462d28" d="M3 9h10v1h-10Z"/><path fill="#d7444f" d="M4 9h8v1h-8Z"/><path fill="#462d28" d="M4 10h8v1h-8Z"/><path fill="#d7444f" d="M5 10h6v1h-6Z"/><path fill="#462d28" d="M5 11h6v1h-6Z"/><path fill="#b72c44" d="M6 11h4v1h-4Z"/><path fill="#462d28" d="M6 12h4v1h-4Z"/><path fill="#b72c44" d="M7 12h2v1h-2Z"/><path fill="#462d28" d="M7 13h2v1h-2Z"/></symbol>
@@ -1274,6 +1289,10 @@ body .pxEmoji{display:inline-block!important;width:1.1em!important;height:1.1em!
 <span hidden id="saveState"></span>  <div class="sync-strip">
     <div role="status"><strong id="syncStatus">Connecting…</strong> <small id="syncDetail">Checking Supabase access</small></div>
   </div>
+  <details id="geoPrefs"><summary>Restaurant distances · Geoapify</summary>
+<p>Use a Geoapify browser key restricted to this website. Save it once per browser. Anyone using this browser profile can use the key.</p>
+<div class="toolbar"><input id="geoKey" type="password" autocomplete="off" aria-label="Geoapify browser key" placeholder="Geoapify API key"><button class="btn btn-small" id="storeGeo">Save key</button><button class="btn btn-small" id="clearGeo">Remove</button></div>
+<small role="status" id="keyStatus"></small></details>
   <button id="historyButton" class="btn hidden" aria-haspopup="dialog" aria-controls="historyDialog" title="Version history">
     <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-journal"/></svg>History
   </button>
@@ -1432,7 +1451,7 @@ const retired=new Set(['cuisines','tv','anime','youtube','documentaries','monthl
         }
         if(s.id==='giftWishlist')s.fields.push(input('description','Description'));
         if(s.id==='restaurants'){
-          s.name='Dining & Dishes';s.fields=[choice('kind','Type',['Restaurant','Café','Dish','Drink','Other']),input('location','Address/Location'),input('coordinates','Latitude, longitude (optional)'),input('cuisine','Cuisine'),input('budget','Estimated budget')];
+          s.name='Dining & Dishes';s.fields=[choice('kind','Type',['Restaurant','Café','Dish','Drink','Other']),input('location','Address/Location'),input('cuisine','Cuisine'),input('budget','Estimated budget')];
         }
         if(s.id==='recipes'){
           s.name='Recipes & Cooking Challenges';s.fields=[choice('kind','Type',['Recipe','Cooking challenge']),input('cuisine','Cuisine'),input('url','Recipe link','url')];
@@ -1595,7 +1614,7 @@ function planDay(entry){
         if(f.key==='location'&&!v)v=e?.data?.whereToFind;
         if(f.key==='plannedDate'&&!v)v=e?.data?.targetDate;
         if(v && f.options && !f.options.includes(v)) f={...f,options:[...f.options,v]};
-        return buildField(f,v??f.default??'').replaceAll('field-',prefix+'field-');
+        return buildField(f,v??f.default??'').replaceAll('field-',prefix+'field-')+(s.id==='restaurants'&&f.key==='location'?addressHelp():'');
       }).join('');
     }
     let state = CLOUD_ENABLED ? emptyState() : loadState();
@@ -2768,43 +2787,138 @@ function byDistance(list){
  if(dir&&origin)list.sort((a,b)=>km(a)==null?Number(km(b)!=null):km(b)==null?-1:dir*(km(a)-km(b)));
  return list;
 }
+const geoStore='island.geoapify.browser';
+function geoKey(){try{return localStorage.getItem(geoStore)||''}catch{return ''}}
+function keyStatus(){
+ $('keyStatus').textContent=geoKey()?'Key saved on this browser.':'No key saved on this browser.';
+}
+$('storeGeo').onclick=()=>{
+ const value=$('geoKey').value.trim();
+ if(!/^[a-z0-9_-]{12,150}$/i.test(value))return showToast('Check your Geoapify API key.');
+ try{localStorage.setItem(geoStore,value);$('geoKey').value='';keyStatus()}catch{showToast('Browser storage unavailable.')}
+};
+$('clearGeo').onclick=()=>{try{localStorage.removeItem(geoStore);$('geoKey').value='';keyStatus()}catch{showToast('Browser storage unavailable.')}};
+keyStatus();
+const credit='<small class="geocredit">Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>';
+const geoAddress=e=>String(e?.data?.location||e?.data?.whereToFind||'').trim();
+const cleanAddress=v=>v.trim().replace(/\s+/g,' ').toLowerCase();
+function sharedPin(address){
+ const key=cleanAddress(address);
+ return key&&state.entries.find(e=>group(e)==='restaurants'&&cleanAddress(geoAddress(e))===key&&coords(e.data?.coordinates))?.data.coordinates;
+}
+function mapLinks(e){
+ const q=geoAddress(e)|| (coords(e.data?.coordinates)?e.data.coordinates:'');
+ if(!q)return '';
+ const dest=encodeURIComponent(q);
+ return '<div class="maplinks"><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;destination='+dest+'">Google Maps ↗</a><a target="_blank" rel="noopener noreferrer" href="https://maps.apple.com/?daddr='+dest+'">Apple Maps ↗</a></div>';
+}
+async function findPin(address,wide){
+ if(!geoKey())throw Error('Set a Geoapify key in Island Settings first.');
+ const params=new URLSearchParams({text:address,format:'json',limit:'1',lang:'en',apiKey:geoKey()});
+ if(!wide)params.set('filter','rect:-80.20,43.30,-78.40,44.55|countrycode:ca');
+ let result;
+ try{
+  result=await requestWithTimeout(async signal=>{
+   const r=await fetch('https://api.geoapify.com/v1/geocode/search?'+params,{signal,cache:'no-store',credentials:'omit',referrerPolicy:'origin'});
+   if(!r.ok)return {status:r.status};
+   return await r.json()
+  },9000);
+ }catch{throw Error('Lookup unavailable. Check your connection or key restrictions.')}
+ if(result.status)throw Error(result.status===429?'Lookup limit reached. Try later.':'Check the Geoapify key and allowed origin.');
+ const first=result.results?.[0],point=first?.lat+', '+first?.lon;
+ if(!coords(point)||!first.formatted||['country','state','county','city','district','suburb','postcode'].includes(first.result_type))throw Error('No precise match. Include the street number, city and postal code.'+(wide?'':' Try searching outside the GTA.'));
+ return {point,label:first.formatted}
+}
+function searchRange(id){
+ return '<label class="rangeCheck"><input type="checkbox" id="'+id+'"> Search outside the GTA</label>'
+}
+function addressHelp(){
+ return '<div class="geoHelp">'+searchRange('wideMeal')+'<small>Paste a street address with city. Saving sends new addresses to Geoapify to check the match. You can save without a match.</small>'+credit+'<small role="status" id="mealStatus"></small></div>';
+}
+async function saveMeal(form,original,next,wide){
+ const address=geoAddress(next),same=cleanAddress(address)===cleanAddress(geoAddress(original));
+ if(same&&coords(original?.data?.coordinates))return commit(form,original,next);
+ delete next.data.coordinates;
+ if(!address)return commit(form,original,next);
+ const known=sharedPin(address);
+ if(known){next.data.coordinates=known;return commit(form,original,next)}
+ const gen=sessionGeneration,handler=form.onsubmit;
+ const active=()=>gen===sessionGeneration&&form.onsubmit===handler&&$('entryModal').open;
+ if(busy)return;
+ busy=true;form.inert=true;
+ let pin,reason;
+ try{
+  $('mealStatus').textContent='Checking address…';
+  pin=await findPin(address,wide);
+ }catch(e){reason=e.message}
+ finally{if(gen===sessionGeneration){busy=false;form.inert=false}}
+ if(!active())return;
+ $('mealStatus').textContent=reason||pin.label;
+ busy=true;try{
+ if(pin&&await ask('Use this match for distances?\n\n'+pin.label))next.data.coordinates=pin.point;
+ else if(!active()||!await ask((reason||'Match declined.')+'\n\nSave without distance? Choose Cancel to edit the address.'))return;
+ }finally{if(gen===sessionGeneration)busy=false}
+ if(active())return commit(form,original,next)
+}
 function distances(){
  const key='island.references.'+cloudUser?.id;
- let refs=[];origin=null;
+ let refs=[],temp=null,seq=0;origin=null;
  try{refs=JSON.parse(localStorage.getItem(key)||'[]').filter(v=>coords(v.point))}catch{}
- $('distance').innerHTML=`<details><summary>Distance & nearby places</summary>
- <p>Enter latitude, longitude from your map. Distances are straight-line kilometres. Saved starting points stay on this browser.</p>
- <div class="toolbar"><input id="refName" placeholder="Name this starting point" aria-label="Name this starting point"><input id="pair" aria-label="Latitude, longitude" placeholder="43.66, -79.40">
- <button class="btn" id="locate">Use current location</button><button class="btn" id="remember">Save point</button></div></details>
- <div class="toolbar"><select aria-label="Starting point" id="from"></select><select id="order" aria-label="Sort restaurants"><option value="0">List order</option><option value="1">Nearest first</option><option value="-1">Farthest first</option></select><button class="btn btn-small" id="forget">Forget point</button></div>`;
- const sel=$('from'),pair=$('pair');
+ $('distance').innerHTML='<details class="geoPanel"><summary>Distance & nearby places</summary><p>Paste an address from Maps or use your current location. Only typed lookups go to Geoapify. Saved points stay on this browser.</p>'+
+ '<div class="toolbar"><input id="pair" aria-label="Starting address" placeholder="Street address, city"><button class="btn" id="findPoint">Use address</button><button class="btn" id="locate">Use current location</button></div>'+searchRange('widePoint')+
+ '<p role="status" id="pinStatus"></p><div class="toolbar"><input id="refName" placeholder="Name this starting point" aria-label="Name this starting point"><button class="btn" id="remember">Save point</button></div></details>'+
+ '<div class="toolbar"><select aria-label="Starting point" id="from"></select><select id="order" aria-label="Sort restaurants"><option value="0">List order</option><option value="1">Nearest first</option><option value="-1">Farthest first</option></select><button class="btn btn-small" id="forget">Forget point</button></div><small>Straight-line distances in km</small>'+credit;
+ const sel=$('from'),pair=$('pair'),status=$('pinStatus');
+ suggestInline(pair,'location');
  function update(idx){
-   sel.innerHTML='<option value="">Choose starting point</option><option value="temp">Entered coordinates</option>'+refs.map((v,i)=>`<option value="${i}">${esc(v.name)}</option>`).join('');
-   sel.value=idx;sel.onchange();
+   sel.innerHTML='<option value="">Choose starting point</option>'+(temp?'<option value="temp">'+esc(temp.name)+'</option>':'')+refs.map((v,i)=>'<option value="'+i+'">'+esc(v.name)+'</option>').join('');
+   sel.value=idx;sel.onchange()
  }
  sel.onchange=()=>{
-   origin=coords(sel.value==='temp'?pair.value:refs[sel.value]?.point);
-   $('forget').disabled=!refs[sel.value];$('order').disabled=!origin;
-   if(sel.value==='temp'&&!origin)sel.parentElement.previousElementSibling.open=true;
-   renderEntryCards()
+  seq++;origin=coords(sel.value==='temp'?temp?.point:refs[sel.value]?.point);
+  $('forget').disabled=!refs[sel.value];$('order').disabled=!origin;
+  $('remember').disabled=sel.value!=='temp';
+  status.textContent=origin?(sel.value==='temp'?temp.name:refs[sel.value].name):'';
+  renderEntryCards()
  };
  $('order').onchange=renderEntryCards;
- pair.oninput=()=>update('temp');
+ pair.oninput=()=>{temp=null;update('')};
+ $('widePoint').onchange=pair.oninput;
+ const current=n=>n===seq&&pair===$('pair')&&pair.isConnected;
+ $('findPoint').onclick=async()=>{
+  const address=pair.value.trim();
+  if(!address)return status.textContent='Enter a starting address.';
+  if(status.dataset.pending)return;
+  const n=++seq;
+  status.dataset.pending='1';status.textContent='Checking address…';
+  try{
+   const point=refs.find(v=>v.address&&cleanAddress(v.address)===cleanAddress(address))?.point||sharedPin(address);
+   const match=point?{point,label:address}:await findPin(address,$('widePoint').checked);
+   if(!current(n))return;
+   if(!point&&!await ask('Start from this address?\n\n'+match.label)){status.textContent='Match declined. Check the address.';return}
+   if(!current(n))return;
+   temp={point:match.point,name:match.label,address};update('temp')
+  }catch(e){if(current(n))status.textContent=e.message}
+  finally{delete status.dataset.pending}
+ };
+ pair.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('findPoint').click()}};
  $('locate').onclick=()=>{
-   const fail=()=>showToast('Location unavailable. Enter coordinates instead.');
-   if(!navigator.geolocation)return fail();
-   navigator.geolocation.getCurrentPosition(({coords:c})=>{
-     if(pair!==$('pair'))return;
-     pair.value=c.latitude+', '+c.longitude;update('temp')
-   },fail,{timeout:12000,maximumAge:60000})
+  const n=++seq;
+  const fail=()=>{if(current(n))status.textContent='Location unavailable. Enter an address instead.'};
+  if(!navigator.geolocation)return fail();
+  status.textContent='Finding your location…';
+  navigator.geolocation.getCurrentPosition(({coords:c})=>{
+   if(!current(n))return;
+   pair.value='';temp={point:c.latitude+', '+c.longitude,name:'Current location'};update('temp')
+  },fail,{timeout:12000,maximumAge:60000})
  };
  function storePoints(points,idx){
-   try{localStorage.setItem(key,JSON.stringify(points))}catch{return showToast('Browser storage unavailable.')}
-   refs=points;update(idx)
+  try{localStorage.setItem(key,JSON.stringify(points))}catch{return showToast('Browser storage unavailable.')}
+  refs=points;temp=null;pair.value='';$('refName').value='';update(idx)
  }
  $('remember').onclick=()=>{
-   const name=$('refName').value.trim();if(!name||!coords(pair.value))return showToast('Enter a name and valid latitude, longitude.');
-   storePoints([...refs,{name,point:pair.value}],String(refs.length))
+  const name=$('refName').value.trim();if(!name||!temp)return showToast('Choose a point and give it a name.');
+  storePoints([...refs,{...temp,name}],String(refs.length))
  };
  $('forget').onclick=()=>storePoints(refs.filter((_,i)=>String(i)!==sel.value),'');
  update(refs.length?'0':'')
@@ -3157,7 +3271,7 @@ function album(delta){
      dismiss($('photoView'));
      yearly=false;daily=true;showCalendar(day)
    };
-   $('largePhoto').src=b.firstChild.src;show($('photoView'))
+   enlargeImage(b.firstChild)
  });
  photos()
 }
@@ -3339,7 +3453,7 @@ const tabs=place.sections.length>1;
         const label=({visitDate:'Visit date'})[k]||getSection(e.categoryId,group(e))?.fields.find(f=>f.key===k)?.label||s?.fields.find(f=>f.key===k)?.label||k;
         return k==='url'?`<a href="${esc(safeUrl(v))}" target="_blank" rel="noopener noreferrer">Link <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-link"/></svg></a>`:esc(label)+': '+esc(v);
       });
-      if(!readOnly&&group(e)==='restaurants')info.push(!coords(e.data?.coordinates)?'No coordinates':origin?km(e).toFixed(2)+' km':'Choose a starting point');
+      if(!readOnly&&group(e)==='restaurants')info.push(!coords(e.data?.coordinates)?(geoAddress(e)?'Edit and save to locate':'Add an address for distance'):origin?km(e).toFixed(2)+' km':'Choose a starting point');
       const review=reviewSummary(e);
       const details=[...tags.filter(Boolean).map(esc),...info].join(' · ');
       const canReview=!readOnly&&!events(e)&&group(e)!=='milestones'&&complete;
@@ -3349,7 +3463,8 @@ const tabs=place.sections.length>1;
         </div>
         ${isStop(e)&&bookedBy(e.id)?`<button class="quick-link tripDate" data-act="booking">${pixelIcon('ticket')} Wonderland · ${esc(formatDate(bookedBy(e.id).plannedDate))}</button>`:''}
         ${details?`<small class="entryFacts">${details}</small>`:''}
-        ${e.data?.coordinates||e.notes?`<details class="entryInfo" ${openInfo.has(e.id)?'open':''}><summary>Details</summary><div>${e.notes?`<p>${esc(e.notes)}</p>`:''}${e.data?.coordinates?`<small>${esc(e.data.coordinates)}</small>`:''}</div></details>`:''}
+        ${!readOnly&&group(e)==='restaurants'?mapLinks(e):''}
+        ${e.notes?`<details class="entryInfo" ${openInfo.has(e.id)?'open':''}><summary>Details</summary><div>${e.notes?`<p>${esc(e.notes)}</p>`:''}</div></details>`:''}
         ${review}
         ${itinerary(e)}
         ${complete&&!readOnly?`<label class="completion-date">Completed <input type="date" min="2026-08-01" value="${esc(e.completionDate||e.data?.visitDate||'')}"></label>`:''}</div>
@@ -3447,13 +3562,14 @@ const tabs=place.sections.length>1;
         const v=String(values.get(f.key)||'').trim();
         if(rootFields.includes(f.key))next[f.key]=v;else next.data[f.key]=v;
       }
-      if(s.id==='restaurants'&&next.data.coordinates&&!coords(next.data.coordinates))return showToast('Use latitude, longitude within ±90 and ±180.');
+
       if(!next.item)return showToast('Enter a name.');
       if(values.has('plannedDate'))delete next.data.targetDate;
       if(values.has('location'))delete next.data.whereToFind;
       if(s.id==='milestones'&&next.data.eventDate&&!original&&next.data.eventDate<=todayISO()){
         next.completed=true;next.completionDate=next.data.eventDate;
       }
+      if(s.id==='restaurants')return saveMeal(form,original,next,$('wideMeal')?.checked);
       return commit(form,original,next);
     }
 // Preserve the original shared review. Named reviews live on the same entry.
@@ -3601,25 +3717,62 @@ function suggestInline(field,bin){
       d.setUTCDate(Math.min(day,end.getUTCDate()));return iso(d);
     }
     const bucket='our-world-photos';
-    const media=new Map();
-    async function photos(){
-      const session=sessionGeneration;
-      for(const image of document.querySelectorAll('img[data-photo]')){
-        const path=image.dataset.photo;
-        if(!/^memories\/[a-zA-Z0-9-]+\.jpg$/.test(path)||image.src)continue;
-        let record=media.get(path);
-        if(!record||record.expiry<Date.now()){
-          record={expiry:Date.now()+2700000,request:cloud.storage.from(bucket).createSignedUrl(path,3600)};
-          media.set(path,record);
-        }
-        try {
-          const {data,error}=await record.request;
-          if(session!==sessionGeneration||!image.isConnected)continue;
-          if(error)throw error;
-          coverImage(image,data.signedUrl);
-        }catch{media.delete(path);image.alt='Photo unavailable'}
+    // Retain at most 16 MiB of compressed photos in the current login.
+    const media=new Map(),fetchingPhotos=new Map();
+    const previewPath=p=>p.replace(/^memories\/full-/,'memories/small-');
+    async function photoBlob(path){
+      if(!/^memories\/[a-zA-Z0-9-]+\.jpg$/.test(path))throw Error('Invalid path');
+      if(media.has(path)){
+        const b=media.get(path);media.delete(path);media.set(path,b);return b
       }
+      if(fetchingPhotos.has(path))return fetchingPhotos.get(path);
+      const gen=sessionGeneration;
+      const req=requestWithTimeout(()=>cloud.storage.from(bucket).download(path),30000).then(({data,error})=>{
+        if(error||!data||gen!==sessionGeneration)throw Error('Unavailable');
+        media.set(path,data);
+        let bytes=0;for(const b of media.values())bytes+=b.size;
+        while(bytes>16777216&&media.size){
+          const k=media.keys().next().value;bytes-=media.get(k).size;media.delete(k)
+        }
+        return data
+      }).finally(()=>{if(fetchingPhotos.get(path)===req)fetchingPhotos.delete(path)});
+      fetchingPhotos.set(path,req);return req
     }
+    async function loadImage(image,path,large=false){
+      const gen=sessionGeneration,small=large?path:previewPath(path);
+      const valid=()=>gen===sessionGeneration&&image.isConnected&&image.dataset.photo===path&&(!large||$('photoView').open);
+      try{
+        let blob;
+        try{blob=await photoBlob(small)}catch(err){
+          if(path===small||!valid())throw err;
+          blob=await photoBlob(path)
+        }
+        if(!valid())return;
+        const url=URL.createObjectURL(blob);
+        coverImage(image,url);
+        image.decode().catch(()=>{}).finally(()=>URL.revokeObjectURL(url))
+      }catch{if(valid()){image.alt='Photo unavailable';if(large)showToast('Could not open full photo.')}}
+      finally{if(valid())delete image.dataset.loading}
+    }
+    function enlargeImage(img){
+      const large=$('largePhoto');
+      large.removeAttribute('src');large.alt='Opening photo…';large.dataset.photo=img.dataset.photo;
+      show($('photoView'));loadImage(large,img.dataset.photo,true)
+    }
+    async function photos(){
+      const jobs=[];
+      for(const img of document.querySelectorAll('img[data-photo]')){
+        if(img.id==='largePhoto'||img.src||img.dataset.loading)continue;
+        img.dataset.loading='1';jobs.push(img)
+      }
+      async function worker(){
+        while(jobs.length){
+          const img=jobs.shift();if(img.isConnected)await loadImage(img,img.dataset.photo)
+        }
+      }
+      await Promise.all(Array.from({length:4},worker))
+    }
+
     let releasePreviews=()=>{};
     function pathsOf(e){
       const d=e?.data||{};
@@ -3744,7 +3897,7 @@ async function pickEvent(ev){
           clearTimeout(pendingDay);lastTap=0;
           if($('photoView').open)return;
           if(!img.src)return showToast('The photo is still loading. Try again shortly.');
-          $('largePhoto').src=img.src;show($('photoView'))
+          enlargeImage(img)
         }
         b.ondblclick=enlarge;
         b.onclick=ev=>{
@@ -3771,7 +3924,7 @@ async function pickEvent(ev){
       $('agenda').querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>openEntryModal(b.dataset.plan));
       $('agenda').querySelectorAll('[data-act=photo]').forEach(b=>b.onclick=()=>{
         if(!b.firstChild.src)return;
-        $('largePhoto').src=b.firstChild.src;show($('photoView'));
+        enlargeImage(b.firstChild);
       });
       photos();
     }
@@ -3797,11 +3950,19 @@ async function pickEvent(ev){
         const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(pic,0,0,canvas.width,canvas.height);
         const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.84));
         if(!jpeg||session!==sessionGeneration)throw Error('Photo could not be prepared.');
-        const path='memories/'+makeId()+'.jpg';
+        const path='memories/full-'+makeId()+'.jpg';
         if(jpeg.size>5242880)throw Error('The compressed picture is larger than 5 MB. Choose a smaller photo.');
         const imageFile=new File([jpeg],path.split('/').pop(),{type:'image/jpeg'});
         const {error}=await requestWithTimeout(()=>cloud.storage.from(bucket).upload(path,imageFile,{contentType:'image/jpeg',upsert:false}),45000);
         if(error)throw Error(photoError(error));
+        if(session!==sessionGeneration)throw Error('Session changed.');
+        try{
+          const ratio=Math.min(1,360/Math.max(pic.width,pic.height));
+          canvas.width=Math.max(1,Math.round(pic.width*ratio));canvas.height=Math.max(1,Math.round(pic.height*ratio));
+          ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(pic,0,0,canvas.width,canvas.height);
+          const small=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.74));
+          if(small&&session===sessionGeneration)await requestWithTimeout(()=>cloud.storage.from(bucket).upload(previewPath(path),small,{contentType:'image/jpeg',upsert:false}),15000);
+        }catch{/* A missing preview falls back to the original. */}
         return path;
       }finally{URL.revokeObjectURL(url)}
     }
@@ -4061,9 +4222,9 @@ async function pickEvent(ev){
       lastRevision=row.revision; state=next; cloudBaseline=clone(next);
       cloudReady=true; startPresence(); cloudError=''; refreshView(); loginScreen(false); paintCloudStatus();checkRecap();
     }
-    async function readRow() {
+    async function readRow(columns='*') {
       const {data,error}=await requestWithTimeout(signal =>
-        cloud.from('our_world').select('*').eq('id',1).abortSignal(signal).single());
+        cloud.from('our_world').select(columns).eq('id',1).abortSignal(signal).single());
       if(error) throw error;
       return data;
     }
@@ -4071,6 +4232,10 @@ async function pickEvent(ev){
       if(generation!==sessionGeneration || pendingWrites || reading || !cloudUser) return;
       reading=true;
       try {
+        if(cloudReady&&!cloudError&&lastRevision>=0){
+          const head=await readRow('revision');
+          if(generation!==sessionGeneration||pendingWrites||head.revision===lastRevision)return;
+        }
         const row=await readRow();
         if(generation===sessionGeneration && !pendingWrites) applyRow(row);
       } catch(e) {
@@ -4319,7 +4484,7 @@ async function pickEvent(ev){
       if(channel) cloud.removeChannel(channel);
       channel=null; cloudUser=user; cloudReady=false; cloudConnected=false;
       reading=false; pendingWrites=0; lastRevision=-1; lastEditLabel=''; cloudError=''; writeWarning='';
-      busy=false;uploading=false;media.clear();$('photoView').close();$('largePhoto').removeAttribute('src');
+      busy=false;uploading=false;media.clear();fetchingPhotos.clear();$('photoView').close();$('largePhoto').removeAttribute('src');
       cloudBaseline=emptyState(); state=emptyState(); closeModal();
       document.getElementById('formFields').replaceChildren();
       document.getElementById('categoryView').replaceChildren();
@@ -4336,7 +4501,7 @@ async function pickEvent(ev){
           if(generation!==sessionGeneration) return;
           cloudConnected=status==='SUBSCRIBED'; paintCloudStatus(); if(cloudConnected) load();
         });
-      load(); poll=setInterval(load,15000);
+      load(); poll=setInterval(()=>{if(!document.hidden)load()},300000);
     }
     async function startCloud() {
       loginScreen(true,'Connecting to Supabase…');
