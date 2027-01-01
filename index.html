@@ -1288,8 +1288,8 @@ body .pxEmoji{display:inline-block!important;width:1.1em!important;height:1.1em!
       {
         id: 'activities', name: 'Activities & Experiences', icon: 'ticket', description: 'Ideas for dates, places to explore, and things to experience together.', color: '#7F9DC0', pale: '#eef3f8',
         sections: [
-          { id: 'dateIdeas', name: 'Date Ideas', fields: [{key:'setting',label:'Setting',type:'select',options:['Indoor','Outdoor','Either']},{key:'location',label:'Location / venue',type:'text'},{key:'budget',label:'Estimated budget',type:'text',placeholder:'e.g. $40 per person'}] },
-          { id: 'places', name: 'Places to Visit', fields: [{key:'location',label:'Location / address',type:'text'},{key:'placeType',label:'Place type',type:'select',options:['City','Attraction','Park / Nature','Museum','Neighbourhood','Other' ]},{key:'budget',label:'Estimated budget',type:'text'}] },
+          { id: 'dateIdeas', name: 'Date Ideas', fields: [{key:'setting',label:'Setting',type:'select',options:['Indoor','Outdoor','Either']},{key:'location',label:'Location/venue',type:'text'},{key:'budget',label:'Estimated budget',type:'text',placeholder:'e.g. $40 per person'}] },
+          { id: 'places', name: 'Places to Visit', fields: [{key:'location',label:'Address/Location',type:'text'},{key:'placeType',label:'Place type',type:'select',options:['City','Attraction','Park / Nature','Museum','Neighbourhood','Other' ]},{key:'budget',label:'Estimated budget',type:'text'}] },
           { id: 'tryThings', name: 'Things to Try', fields: [{key:'setting',label:'Setting',type:'select',options:['Indoor','Outdoor','Either']},{key:'difficulty',label:'Difficulty',type:'select',options:['Easy','Moderate','Challenging']},{key:'budget',label:'Estimated budget',type:'text'}] },
           { id: 'seasonal', name: 'Seasonal Activities', fields: [{key:'season',label:'Season',type:'select',options:['Spring','Summer','Autumn','Winter']},{key:'year',label:'Year',type:'number'},{key:'location',label:'Location',type:'text'}] },
           { id: 'atHome', name: 'At-Home Activities', fields: [{key:'activityType',label:'Activity type',type:'select',options:['Cooking','Movie night','Games','Creative','Relaxing','Other']},{key:'budget',label:'Estimated budget',type:'text'}] },
@@ -1314,11 +1314,11 @@ body .pxEmoji{display:inline-block!important;width:1.1em!important;height:1.1em!
       {
         id: 'watchlist', name: 'Watchlist & Entertainment', icon: 'film', description: 'Movies, music, and games to enjoy together.', color: '#A188C0', pale: '#f5f0fa',
         sections: [
-          { id: 'movies', name: 'Movies', fields: [{key:'genre',label:'Genre',type:'select',options:['Action','Adventure','Animation','Comedy','Crime','Documentary','Drama','Fantasy','Horror','Mystery','Romance','Sci-Fi','Thriller','Other']},{key:'platform',label:'Streaming / platform',type:'text'},{key:'runtime',label:'Runtime (minutes)',type:'number'}] },
-          { id: 'tv', name: 'TV Shows', fields: [{key:'genre',label:'Genre',type:'select',options:['Action','Comedy','Crime','Documentary','Drama','Fantasy','Horror','Mystery','Reality','Romance','Sci-Fi','Thriller','Other']},{key:'platform',label:'Streaming / platform',type:'text'},{key:'seasons',label:'Number of seasons',type:'number'}] },
-          { id: 'anime', name: 'Anime', fields: [{key:'genre',label:'Genre',type:'select',options:['Action','Adventure','Comedy','Drama','Fantasy','Romance','Sci-Fi','Slice of Life','Sports','Other']},{key:'platform',label:'Streaming / platform',type:'text'},{key:'episodes',label:'Episodes',type:'number'}] },
+          { id: 'movies', name: 'Movies', fields: [{key:'genre',label:'Genre',type:'select',options:['Action','Adventure','Animation','Comedy','Crime','Documentary','Drama','Fantasy','Horror','Mystery','Romance','Sci-Fi','Thriller','Other']},{key:'platform',label:'Streaming Platform',type:'text'},{key:'runtime',label:'Runtime (minutes)',type:'number'}] },
+          { id: 'tv', name: 'TV Shows', fields: [{key:'genre',label:'Genre',type:'select',options:['Action','Comedy','Crime','Documentary','Drama','Fantasy','Horror','Mystery','Reality','Romance','Sci-Fi','Thriller','Other']},{key:'platform',label:'Streaming Platform',type:'text'},{key:'seasons',label:'Number of seasons',type:'number'}] },
+          { id: 'anime', name: 'Anime', fields: [{key:'genre',label:'Genre',type:'select',options:['Action','Adventure','Comedy','Drama','Fantasy','Romance','Sci-Fi','Slice of Life','Sports','Other']},{key:'platform',label:'Streaming Platform',type:'text'},{key:'episodes',label:'Episodes',type:'number'}] },
           { id: 'youtube', name: 'YouTube', fields: [{key:'channel',label:'Channel / creator',type:'text'},{key:'url',label:'Video or channel URL',type:'url'},{key:'topic',label:'Topic',type:'text'}] },
-          { id: 'documentaries', name: 'Documentaries', fields: [{key:'topic',label:'Topic',type:'text'},{key:'platform',label:'Streaming / platform',type:'text'},{key:'genre',label:'Type',type:'select',options:['Nature','History','Science','Culture','Biography','True Crime','Other']}] },
+          { id: 'documentaries', name: 'Documentaries', fields: [{key:'topic',label:'Topic',type:'text'},{key:'platform',label:'Streaming Platform',type:'text'},{key:'genre',label:'Type',type:'select',options:['Nature','History','Science','Culture','Biography','True Crime','Other']}] },
           { id: 'music', name: 'Music', fields: [{key:'musicType',label:'What is it?',type:'select',options:['Song','Album','Artist']},{key:'genre',label:'Genre',type:'text'},{key:'platform',label:'Platform / link',type:'text'}] },
           { id: 'games', name: 'Games', fields: [{key:'gameType',label:'Game type',type:'select',options:['Video Game','Board Game']},{key:'platform',label:'Platform',type:'text'},{key:'players',label:'Players',type:'text'}] }
         ]
@@ -1326,7 +1326,7 @@ body .pxEmoji{display:inline-block!important;width:1.1em!important;height:1.1em!
       {
         id: 'food', name: 'Food & Restaurants', icon: 'bowl', description: 'Restaurants to visit, dishes to try, and recipes to make together.', color: '#7F9DC0', pale: '#eef3f8',
         sections: [
-          { id: 'restaurants', name: 'Restaurants', fields: [{key:'cuisine',label:'Cuisine',type:'select',options:['Japanese','Korean','Chinese','Italian','Mexican','Thai','Indian','French','American','Canadian','Other']},{key:'location',label:'Location / address',type:'text'},{key:'priceRange',label:'Price range',type:'select',options:['$','$$','$$$','$$$$']}] },
+          { id: 'restaurants', name: 'Restaurants', fields: [{key:'cuisine',label:'Cuisine',type:'select',options:['Japanese','Korean','Chinese','Italian','Mexican','Thai','Indian','French','American','Canadian','Other']},{key:'location',label:'Address/Location',type:'text'},{key:'priceRange',label:'Price range',type:'select',options:['$','$$','$$$','$$$$']}] },
           { id: 'reviews', name: 'Restaurant Reviews', fields: [{key:'cuisine',label:'Cuisine',type:'text'},{key:'location',label:'Location',type:'text'},{key:'visitDate',label:'Visit date',type:'date'},{key:'cost',label:'Total cost',type:'text'}] },
           { id: 'foodToTry', name: 'Food to Try', fields: [{key:'cuisine',label:'Cuisine',type:'select',options:['Japanese','Korean','Chinese','Italian','Mexican','Thai','Indian','French','American','Other']},{key:'foodType',label:'Food type',type:'select',options:['Main dish','Dessert','Snack','Drink','Ingredient','Other']},{key:'whereToFind',label:'Where to try it',type:'text'}] },
           { id: 'recipes', name: 'Recipes', fields: [{key:'cuisine',label:'Cuisine',type:'select',options:['Japanese','Korean','Chinese','Italian','Mexican','Thai','Indian','French','Other']},{key:'difficulty',label:'Difficulty',type:'select',options:['Easy','Medium','Hard']},{key:'prepTime',label:'Preparation time (minutes)',type:'number'},{key:'url',label:'Recipe URL',type:'url'}] },
@@ -1368,7 +1368,7 @@ const retired=new Set(['cuisines','tv','anime','youtube','documentaries','monthl
         }
         if(s.id==='giftWishlist')s.fields.push(input('description','Description'));
         if(s.id==='restaurants'){
-          s.name='Dining & Dishes';s.fields=[choice('kind','Type',['Restaurant','Café','Dish','Drink','Other']),input('location','Location or where to find it'),input('coordinates','Latitude, longitude (optional)'),input('cuisine','Cuisine'),input('budget','Estimated budget')];
+          s.name='Dining & Dishes';s.fields=[choice('kind','Type',['Restaurant','Café','Dish','Drink','Other']),input('location','Address/Location'),input('coordinates','Latitude, longitude (optional)'),input('cuisine','Cuisine'),input('budget','Estimated budget')];
         }
         if(s.id==='recipes'){
           s.name='Recipes & Cooking Challenges';s.fields=[choice('kind','Type',['Recipe','Cooking challenge']),input('cuisine','Cuisine'),input('url','Recipe link','url')];
@@ -1449,7 +1449,7 @@ function planDay(entry){
     </div>
     <div class="tripCart"><h3>${pixelIcon('ticket')} Our day <span id="tripCount"></span></h3><div id="chosenStops" aria-live="polite"></div></div>
   </div>
-  ${buildField(input('location','Location / venue'),entry?.data?.location||'')}
+  ${buildField(input('location','Location/venue'),entry?.data?.location||'')}
   <div class="field"><label id="priorityLabel">Priority</label><div class="tripPriority" role="group" aria-labelledby="priorityLabel">
   ${['Low','Medium','High'].map(p=>`<label><input type="radio" name="priority" value="${p}" ${p===priority?'checked':''}><span>${p}</span></label>`).join('')}</div></div>
   ${heading?buildField({...input('item','Date name'),full:true},heading):''}
@@ -1618,7 +1618,7 @@ const places=[
  ['Riverdale Park',302,82,'places'],
  ['Clock Tower',197,69,'milestones','dayCounter'],
  ['Cinema',63,141,'movies'],
- ['Record Shop',157,133,'music'],
+ ['Record Store',157,133,'music'],
  ['YYZ Greta',329,148,'games'],
  ['Torishi Izakaya',122,193,'restaurants'],
  ['Loblaws',227,184,'recipes'],
@@ -2398,7 +2398,7 @@ const wardrobe=[
 const defaults={Anya:['Long','Ink','Peach','Dress','Rose','Flower','Torishi Izakaya','Cat','Amber','Lake'],Brian:['Crop','Chestnut','Tan','Overalls','Lake','Glasses','Clock Tower','Dog','Cocoa','Rose']};
 function profile(name){
  const saved=state.avatars?.[name]||{};
- const aliases=new Map([['Amusement Park',"Canada's Wonderland"],['Arcade','YYZ Greta'],['Café','Torishi Izakaya'],['Farmer’s Market','Loblaws']]);
+ const aliases=new Map([['Record Shop','Record Store'],['Amusement Park',"Canada's Wonderland"],['Arcade','YYZ Greta'],['Café','Torishi Izakaya'],['Farmer’s Market','Loblaws']]);
  return Object.fromEntries(wardrobe.map(([k,,opts],i)=>{
    const v=k==='spot'?aliases.get(saved[k])||saved[k]:saved[k];
    return [k,opts.includes(v)?v:defaults[name][i]];
@@ -3177,7 +3177,7 @@ function fillRoll(){
   }
  })
 }
-suggestLocation($('gLoc'));
+suggestInline($('gLoc'),'location');
 $('shopping').onsubmit=async ev=>{
  ev.preventDefault();const name=$('gName').value.trim();if(!name||!canEdit())return;
  const form=ev.currentTarget;form.inert=true;
@@ -3292,11 +3292,13 @@ const tabs=place.sections.length>1;
       });
     }
     let busy=false;
-    function modal(title,sub,html,label,submit){
+    function modal(title,sub,html,label,submit,section=null){
       if(busy||!canEdit())return;
       $('modalEyebrow').textContent=sub;$('modalTitle').textContent=title;$('modalSubtitle').textContent='';
       $('formFields').innerHTML=html;$('saveEntryBtn').textContent=label;
-      suggestLocation($('formFields').querySelector('input[name=location]'));
+      for(const [name,bin] of Object.entries(hintFields(section))){
+        suggestInline($('formFields').querySelector('input[name="'+name+'"]'),bin);
+      }
       show($('entryModal'));
       $('entryForm').onsubmit=ev=>{ev.preventDefault();if(!busy&&!uploading&&canEdit())return submit(ev.currentTarget)};
       $('formFields').querySelector('input:not([type=hidden]),select,textarea,button')?.focus();
@@ -3309,7 +3311,7 @@ const tabs=place.sections.length>1;
       if(e&&events(e))return eventForm(e.plannedDate,e);
       const c=e?.categoryId||currentCategoryId,s=getSection(c,e?group(e):currentSectionId);
       const snapshot=e?clone(e):null;
-      modal(e?'Edit entry':'Add an entry',s.name,formHTML(s,e),e?'Save changes':'Add to list',form=>savePlan(form,s,c,snapshot));
+      modal(e?'Edit entry':'Add an entry',s.name,formHTML(s,e),e?'Save changes':'Add to list',form=>savePlan(form,s,c,snapshot),s.id);
     }
     function closeModal(){
       if(busy||uploading)return;
@@ -3425,8 +3427,15 @@ function reviewEntry(id){
  select(accounts[cloudUser?.id]||'Anya')
 }
 
-// Derive suggestions from shared records. Never send a query to a geocoder.
-function locationMatch(prefix){
+// Form bindings and history extraction use the same field names. No separate sync or storage.
+const hintBins={
+ movies:{platform:'platform'}, games:{platform:'platform'},
+ restaurants:{cuisine:'cuisine'}, recipes:{cuisine:'cuisine',item:'recipe'},
+ music:{genre:'genre'}
+};
+function hintFields(section){return {location:'location',...hintBins[section]}}
+function bestCompletion(prefix,bin){
+
  const key=prefix.toLowerCase(),counts=new Map();
  if(!key.trim())return '';
  function add(value){
@@ -3436,14 +3445,21 @@ function locationMatch(prefix){
   const row=counts.get(k)||{text,total:0};
   row.total++;counts.set(k,row)
  }
- for(const e of state.entries)add(e.data?.location||e.data?.whereToFind||e.location);
- for(const g of Object.values(state.groceries||{}))add(g.loc);
+ for(const e of state.entries){
+   if(bin==='location')add(e.data?.location||e.data?.whereToFind||e.location);
+   else {
+     const fields=hintBins[group(e)];
+     if(!fields)continue;
+     for(const field in fields)if(fields[field]===bin)add(field==='item'?e.item:e.data?.[field]);
+   }
+ }
+ if(bin==='location')for(const g of Object.values(state.groceries||{}))add(g.loc);
  const best=[...counts.values()].sort((a,b)=>b.total-a.total||a.text.length-b.text.length||a.text.localeCompare(b.text))[0];
  return best?.text||''
 }
-function suggestLocation(field){
+function suggestInline(field,bin){
  if(!field||field.dataset.inlineHint)return;
- field.dataset.inlineHint='true';field.autocomplete='off';field.setAttribute('aria-autocomplete','inline');
+ field.dataset.inlineHint=bin;field.autocomplete='off';field.setAttribute('aria-autocomplete','inline');
  const wrap=document.createElement('div'),ghost=document.createElement('div'),pre=document.createElement('span'),tail=document.createElement('span');
  wrap.className='locWrap';ghost.className='locGhost';ghost.setAttribute('aria-hidden','true');
  field.before(wrap);wrap.append(field,ghost);ghost.append(pre,tail);
@@ -3452,7 +3468,7 @@ function suggestLocation(field){
  function draw(){
   clear();
   if(composing||document.activeElement!==field||field.selectionStart!==field.value.length||field.selectionEnd!==field.value.length)return;
-  const text=locationMatch(field.value);
+  const text=bestCompletion(field.value,bin);
   if(text.length<=field.value.length||(field.maxLength>0&&text.length>field.maxLength))return;
   match=text;
   const css=getComputedStyle(field);
@@ -4168,7 +4184,7 @@ if(typeof Intl.Segmenter==='function' && typeof MutationObserver==='function'){
  const split=new Intl.Segmenter('en',{granularity:'grapheme'});
  const eligible=/\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
  function paint(text){
-   if(!text.parentElement||!eligible.test(text.data)||text.parentElement.closest('script,style,textarea,input,select,option,svg,title,[contenteditable],.pxEmoji'))return;
+   if(!text.parentElement||!eligible.test(text.data)||text.parentElement.closest('script,style,textarea,input,select,option,svg,title,[contenteditable],.pxEmoji,.locGhost'))return;
    let start=0,fragment;
    for(const {segment,index} of split.segment(text.data)){
      const image=glyphs[segment.replaceAll('\uFE0F','')];
