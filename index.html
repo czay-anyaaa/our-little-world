@@ -1320,7 +1320,7 @@ body .pxEmoji{display:inline-block!important;width:1.1em!important;height:1.1em!
           { id: 'youtube', name: 'YouTube', fields: [{key:'channel',label:'Channel / creator',type:'text'},{key:'url',label:'Video or channel URL',type:'url'},{key:'topic',label:'Topic',type:'text'}] },
           { id: 'documentaries', name: 'Documentaries', fields: [{key:'topic',label:'Topic',type:'text'},{key:'platform',label:'Streaming Platform',type:'text'},{key:'genre',label:'Type',type:'select',options:['Nature','History','Science','Culture','Biography','True Crime','Other']}] },
           { id: 'music', name: 'Music', fields: [{key:'musicType',label:'What is it?',type:'select',options:['Song','Album','Artist']},{key:'genre',label:'Genre',type:'text'},{key:'platform',label:'Platform / link',type:'text'}] },
-          { id: 'games', name: 'Games', fields: [{key:'gameType',label:'Game type',type:'select',options:['Video Game','Board Game']},{key:'platform',label:'Platform',type:'text'},{key:'players',label:'Players',type:'text'}] }
+          { id: 'games', name: 'Games', fields: [{key:'gameType',label:'Game type',type:'select',options:['Video Game','Board Game']},{key:'platform',label:'Platform',type:'text'}] }
         ]
       },
       {
@@ -1682,7 +1682,7 @@ function terrain(canvas){
    if(t===1){for(let j=0;j<3;j++){for(let i=0;i<4;i++){let k=2+j+i;r(x-k,y-25+j*6+i*2,k*2,4,a);r(x-k+1,y-25+j*6+i*2,k,2,b)}r(x-1,y-25+j*6,2,2,c)}}
    else{r(x-8,y-18,16,11,a);r(x-5,y-22,10,16,a);r(x-6,y-19,12,10,b);r(x-4,y-21,9,10,b);r(x-7,y-17,7,6,c);r(x-4,y-20,6,5,c);r(x+2,y-16,2,2,c)}
  }
- [[54,78,1],[124,59,0],[150,71,2],[167,55,1],[219,49,0],[253,63,1],[267,76,0],[331,71,2],[349,107,0],[39,112,1],[101,127,2],[118,114,0],[211,128,1],[282,117,1],[351,160,1],[60,177,0],[85,186,1],[161,180,0],[168,189,1],[247,217,2],[317,184,0],[335,177,1]].forEach(p=>tree(...p));
+ [[54,78,1],[124,59,0],[150,71,2],[167,55,1],[219,49,0],[253,63,1],[267,76,0],[331,71,2],[349,107,0],[39,112,1],[101,127,2],[118,114,0],[211,128,1],[282,117,1],[359,147,1],[60,177,0],[85,186,1],[161,180,0],[168,189,1],[247,217,2],[317,184,0],[335,177,1]].forEach(p=>tree(...p));
  // Cherry and slatted park bench on the upper rim.
  tree(173,78,2);
  for(const [x,y] of [[170,61],[176,65],[168,69],[178,70],[180,78],[167,80]])r(x,y,2,1,'#ffdbce');
@@ -1833,7 +1833,8 @@ function animateRoom(id){
   sc.fillStyle=g;sc.fillRect(0,0,480,160);
   const night=phase==='night';
   if(night)for(let i=0;i<74;i++){
-   const x=i*73%481,y=i*37%87;if(id===0&&Math.hypot(x-204,y-53)<51)continue;p(x,y,1,1,milk);
+   const x=i*73%481,y=i*37%87;if(id===0&&Math.hypot(x-204,y-53)<51)continue;if(id===2&&!towerWindows.some(([cx,w])=>Math.abs(x-cx)<w-3&&Math.abs(x-cx)>4&&y>50&&[64,67,84,89].every(row=>Math.abs(y-row)>4)))continue;
+   p(x,y,1,1,milk);
    if(i%9===0){p(x-1,y,3,1,milk);p(x,y-1,1,3,milk)}
   }
   const x=id===1?297:290,y=night?24:phase==='day'?22:50;
@@ -1850,6 +1851,18 @@ function animateRoom(id){
  }
  function buildMask(){
   mask=document.createElement('canvas');mask.width=480;mask.height=160;
+  if(id===2){
+   // Cut each opening on the same grid as the frame, independent of sky colour.
+   const pane=brush(mask);
+   for(const [x,w,bottom] of towerWindows){
+    pane(x-w,46,2*w,bottom-46,'#fff');
+    for(let y=26;y<46;y++){
+     const half=Math.min(w,1+Math.floor((y-26)*w/17));
+     pane(x-half,y,half*2,1,'#fff')
+    }
+   }
+   return
+  }
   const m=src.getImageData(0,0,480,160);
   for(let y=0;y<160;y++)for(let x=0;x<480;x++){
    const i=(y*480+x)*4,[red,green,b]=m.data.subarray(i,i+3);
@@ -1861,7 +1874,6 @@ function animateRoom(id){
     if(x>=153&&x<=256&&y<edge)ok=true;
     if((x>=100&&x<125&&y>=8&&y<30)||(x>=133&&x<=150&&y>=30&&y<46)||(x>=444&&x<=466&&y>6&&y<27))ok=true;
    }
-   if(id===2)ok=ok&&(x<63||x>439);
    if(id===4)ok=ok&&x<55&&y<58;
    if(id===8)ok=ok&&x>76&&x<153&&y<56;
    m.data[i+3]=ok?255:0;
@@ -1915,7 +1927,24 @@ function animateRoom(id){
    const a=(t*1.2+i*45)%123;r(42+a+4*Math.sin(a*.12),54+a*.7,3,2,i%2?'#99b844':'#638333')
   }
  }
+ const towerWindows=[[46,16,112],[455,13,98]];
  function clockFace(){
+  // Matching straight rails, pointed arches and continuous centre posts.
+  for(const [x,w,bottom] of towerWindows){
+   const trim='#281c1c';
+   for(let y=22;y<46;y++){
+    const half=Math.min(w,1+Math.floor((y-26)*w/17));
+    if(y<26)r(x-3,y,6,1,trim);
+    else {r(x-half-4,y,4,1,trim);r(x+half,y,4,1,trim)}
+   }
+   r(x-w-4,46,4,bottom-46,trim);r(x+w,46,4,bottom-46,trim);
+   r(x-w-1,45,2*w+2,3,trim);
+   r(x-1,25,3,bottom-25,trim);
+   for(const y of (x===46?[67,89]:[64,84]))r(x-w,y,w*2,3,trim);
+   for(const side of [-1,1])line(x-1,45,x-1+side*(w-4),34,trim,2);
+   r(x-w-4,bottom,2*w+8,3,trim);
+   r(x-w-3,bottom+3,2*w+6,2,'#965837')
+  }
   const now=new Date(),night=phase==='night';
   // The central housing ends above the railing, leaving the title its own space.
   r(150,0,180,121,'#321f1d');
@@ -2022,7 +2051,7 @@ function lightScene(canvas,id){
  }else if(id===2){
    pool(240,80,90);disc(240,80,76,76,'#ffd14729');
    for(let i=0;i<12;i++)bulb(239+70*Math.cos(i*Math.PI/6),79+70*Math.sin(i*Math.PI/6),white,2);
-   for(const x of [46,455]){r(x-15,47,31,x===46?65:49,'#233666bc');r(x-1,47,2,49,bark)}
+
  }else if(id===3){
    for(const x of [40,442]){pool(x,52,34);r(x-6,42,12,16,white);r(x-4,58,8,4,gold)}
  }else if(id===4){
@@ -2179,7 +2208,7 @@ function navigate(){currentCategoryId=currentSectionId=null;renderDashboard()}
 function journal(){renderDashboard();show($('journal'))}
 function enter(p){
  if(p.index===10)return museum();
- if(!p.sections.length)return ask('Harbourfront · Sign out on this device?').then(ok=>{if(ok)$('logoutLoginBtn').click()});
+ if(!p.sections.length)return ask('Sign out on this device?').then(ok=>{if(ok)$('logoutLoginBtn').click()});
  currentCategoryId=p.category;currentSectionId=p.sections[0];renderCategory();show($('room'));
 }
 function showCalendar(date){if(date)selected=date;show($('calendarPopup'));renderCalendar()}
@@ -2841,12 +2870,16 @@ function counterForm(e){
 let focusCounter=null,towerDay='';
 function towerList(){
  towerDay=todayISO();
- const all=counters().sort((a,b)=>(occurrence(b)||'').localeCompare(occurrence(a)||''));
- $('towerList').innerHTML=all.map(e=>{
-  const d=occurrence(e),n=d?dayDiff(towerDay,d):0;
+ const all=counters().map(e=>({e,d:occurrence(e,towerDay)})).sort(({d:a},{d:b})=>{
+   if(!a||!b)return Number(!a)-Number(!b);
+   if((a>=towerDay)!==(b>=towerDay))return a>=towerDay?-1:1;
+   return a>=towerDay?a.localeCompare(b):b.localeCompare(a);
+ });
+ $('towerList').innerHTML=all.map(({e,d})=>{
+  const n=d?dayDiff(towerDay,d):0;
   return `<button class="counterRow"><span>${esc(e.item)}<small>${d?esc(formatDate(d)):'Choose a date'}${recurring(e)?' · '+e.data.repeat:''}</small></span><b class="${n>0?'ahead':''}">${d?Math.abs(n):'—'}<small>${!d?'Set date':n===0?'Today':(Math.abs(n)===1?'day':'days')+(n>0?' left':' ago')}</small></b></button>`;
  }).join('')||'<p>Add a date to count down to a plan or count up from a memory.</p>';
- $('towerList').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>openCounter(all[i]));
+ $('towerList').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>openCounter(all[i].e));
 }
 function openCounter(e){
  if(!anchor(e))return counterForm(e);
@@ -3238,7 +3271,7 @@ const tabs=place.sections.length>1;
     function rowHTML(e,readOnly=false){
       const s=legacy.get(e.sectionId),id=esc(e.id), complete=done(e);
       const tags=[e.sectionId==='milestones'?'':e.priority,e.data?.recipient||e.data?.who||e.data?.responsible||(e.sectionId!=='milestones'&&e.suggestedBy),!isStop(e)&&!isDatePlan(e)&&e.sectionId!=='milestones'&&e.plannedDate&&formatDate(e.plannedDate)];
-      const info=Object.entries(e.data||{}).filter(([k,v])=>v&&!['recipient','who','responsible','photo','time','coordinates','activityIds','autoName'].includes(k)&&!(isStop(e)&&k==='targetDate')&&!(k==='cost'&&e.spent)&&!(k==='visitDate'&&e.completionDate)).map(([k,v])=>{
+      const info=Object.entries(e.data||{}).filter(([k,v])=>v&&!(e.sectionId==='games'&&k==='players')&&!['recipient','who','responsible','photo','time','coordinates','activityIds','autoName'].includes(k)&&!(isStop(e)&&k==='targetDate')&&!(k==='cost'&&e.spent)&&!(k==='visitDate'&&e.completionDate)).map(([k,v])=>{
         const label=({visitDate:'Visit date'})[k]||getSection(e.categoryId,group(e))?.fields.find(f=>f.key===k)?.label||s?.fields.find(f=>f.key===k)?.label||k;
         return k==='url'?`<a href="${esc(safeUrl(v))}" target="_blank" rel="noopener noreferrer">Link <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-link"/></svg></a>`:esc(label)+': '+esc(v);
       });
