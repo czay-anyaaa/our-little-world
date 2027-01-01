@@ -1245,6 +1245,31 @@ body .pxEmoji{display:inline-block!important;width:1.1em!important;height:1.1em!
 #photoPrefs .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
 #settings #photoPrefs p,#cacheNote,#photoProgress{font-size:16px;margin:8px 0}
 #stopPhotos[hidden]{display:none}
+</style><style>.mealButtons,#startActions,.startRow,#activeStart{display:flex;gap:10px;align-items:center}
+.mealButtons{margin-left:auto;max-width:100%}
+#activeStart[hidden],#startCredit[hidden]{display:none}
+#changeStart,.startRow .quick-link{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left}
+#activeStart select{width:auto;max-width:48%}
+#startCredit{margin:7px 0 12px}
+#startingDialog{width:min(520px,94vw);padding:16px}
+#startingDialog>.exit{position:relative;top:0;right:0;margin:0 0 8px 8px}
+#startingDialog h2{margin:0 0 16px;min-height:36px;line-height:1.25}
+#startBody{clear:both;display:grid;gap:12px;line-height:1.35}
+#startBody .rangeCheck input{width:17px;height:17px;margin:0;accent-color:#29634b}
+#startBody .locWrap,#startBody #pair{width:100%;min-width:0}
+#startActions{flex-wrap:wrap;justify-content:flex-end}
+#savedStarts:not(:empty){border-top:2px solid #b9824c;padding-top:12px;display:grid;gap:10px}
+#savedStarts h3{margin:0}
+#savedStarts [aria-pressed=true]{background:#dfebac}
+#pinStatus:empty,#savedStarts:empty{display:none}
+#startBody small{font-size:15px;margin:0}
+@media(max-width:550px){
+.mealButtons{width:100%;gap:6px}
+#room .mealButtons .btn{padding:8px 5px 10px;font-size:clamp(13px,3.8vw,17px);flex:auto;white-space:normal}
+#room .mealButtons .pix{width:1em;height:1em;margin-right:0}
+#startActions button{flex:1 1 100%}
+#startingDialog{padding:12px}
+}
 </style></head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -1314,6 +1339,7 @@ body .pxEmoji{display:inline-block!important;width:1.1em!important;height:1.1em!
 <dialog class="modal" id="daySheet" aria-label="Calendar day"><button class="close-btn exit" data-exit aria-label="Close day"><svg class="pix" aria-hidden="true" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><div id="dayDetails"></div></dialog>
 <dialog class="modal" id="contentsSheet" aria-labelledby="contentsTitle"><button class="close-btn exit" data-exit aria-label="Close contents"><svg class="pix" aria-hidden="true" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><h2 id="contentsTitle">Table of Contents</h2><div id="contentsMonths"></div></dialog>
 <dialog class="modal" id="notice" aria-labelledby="noticeText"><p id="noticeText"></p><button data-exit class="btn">Close</button></dialog>
+<dialog class="modal" id="startingDialog" aria-labelledby="startingTitle"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><h2 id="startingTitle">Starting location</h2><div id="startBody"></div></dialog>
 <dialog class="modal" id="question" aria-labelledby="promptText"><h2 id="promptText"></h2><div class="modal-footer"><button class="btn" data-exit>Cancel</button><button class="btn btn-danger" id="yes">Confirm</button></div></dialog>
 <dialog class="modal" id="folio" aria-labelledby="folioTitle"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><header><span id="folioTitle"></span><button class="btn btn-small" id="contentsButton" aria-label="Table of Contents">Contents</button></header><div id="storySpread"><div class="paper"><nav><button id="earlier" class="btn btn-small" aria-label="Previous month">&lt;</button><h2 id="titleMeasure" aria-hidden="true"></h2><h2 id="bookDate"></h2><div id="secondDate"></div><button id="later" class="btn btn-small" aria-label="Next month">&gt;</button></nav><section id="leaf"></section></div><canvas id="turnPage" width="240" height="160" aria-hidden="true"></canvas></div></dialog>
 <dialog class="modal" id="basket" aria-label="Grocery list"><button class="close-btn exit" aria-label="Close" data-exit><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><h2>Grocery list</h2><div class="roll"><form id="shopping"><input id="gName" aria-label="Grocery" placeholder="Item" required maxlength="100"><input id="gQty" placeholder="Qty" aria-label="Quantity" maxlength="30"><input id="gLoc" placeholder="Loc" aria-label="Location" maxlength="80"><input id="gPrice" placeholder="$$$" type="number" min="0" step=".01" inputmode="decimal" aria-label="Price"><button class="btn btn-small">Add</button></form><div id="groceries"></div></div></dialog>
@@ -2283,6 +2309,7 @@ document.querySelectorAll('dialog').forEach(d=>{
    const i=stack.indexOf(d);if(i>=0)stack.splice(i,1);
    (stack.at(-1)||document.body).append($('toast'));
    if(d.id==='entryModal'){refreshPicker=null;releasePreviews();releasePreviews=()=>{};$('entryForm').onsubmit=null;$('formFields').replaceChildren()}
+   if(d.id==='startingDialog')$('startBody').replaceChildren();
    if(d.id==='room'){clearInterval(filmTimer);origin=null;currentCategoryId=currentSectionId=null;$('categoryView').replaceChildren()}
    if(d.id==='photoView'){$('albumDay').hidden=true;$('albumDay').onclick=null}
    if(d.id==='daySheet')$('dayDetails').replaceChildren();
@@ -2874,67 +2901,92 @@ async function saveMeal(form,original,next,wide){
  if(active())return commit(form,original,next)
 }
 function distances(){
- const key='island.references.'+cloudUser?.id;
- let refs=[],temp=null,seq=0;origin=null;
+ const key='island.references.'+cloudUser?.id,gen=sessionGeneration;
+ let refs=[],chosen=null,seq=0;
  try{refs=JSON.parse(localStorage.getItem(key)||'[]').filter(v=>coords(v.point))}catch{}
- $('distance').innerHTML='<details class="geoPanel"><summary>Distance & nearby places</summary><p>Paste an address from Maps or use your current location. Only typed lookups go to Geoapify. Saved points stay on this browser.</p>'+
- '<div class="toolbar"><input id="pair" aria-label="Starting address" placeholder="Street address, city"><button class="btn" id="findPoint">Use address</button><button class="btn" id="locate">Use current location</button></div>'+searchRange('widePoint')+
- '<p role="status" id="pinStatus"></p><div class="toolbar"><input id="refName" placeholder="Name this starting point" aria-label="Name this starting point"><button class="btn" id="remember">Save point</button></div></details>'+
- '<div class="toolbar"><select aria-label="Starting point" id="from"></select><select id="order" aria-label="Sort restaurants"><option value="0">List order</option><option value="1">Nearest first</option><option value="-1">Farthest first</option></select><button class="btn btn-small" id="forget">Forget point</button></div><small>Straight-line distances in km</small>'+credit;
- const sel=$('from'),pair=$('pair'),status=$('pinStatus');
- suggestInline(pair,'location');
- function update(idx){
-   sel.innerHTML='<option value="">Choose starting point</option>'+(temp?'<option value="temp">'+esc(temp.name)+'</option>':'')+refs.map((v,i)=>'<option value="'+i+'">'+esc(v.name)+'</option>').join('');
-   sel.value=idx;sel.onchange()
- }
- sel.onchange=()=>{
-  seq++;origin=coords(sel.value==='temp'?temp?.point:refs[sel.value]?.point);
-  $('forget').disabled=!refs[sel.value];$('order').disabled=!origin;
-  $('remember').disabled=sel.value!=='temp';
-  status.textContent=origin?(sel.value==='temp'?temp.name:refs[sel.value].name):'';
+ const panel=$('distance'),dialog=$('startingDialog');
+ panel.innerHTML='<div id="activeStart"><button class="quick-link" id="changeStart"></button><select id="order" aria-label="Sort restaurants"><option value="0">List order</option><option value="1">Nearest first</option><option value="-1">Farthest first</option></select></div><div id="startCredit"><small>Straight-line distances in km</small>'+credit+'</div>';
+ const label=v=>v.address||v.name||'Saved location';
+ function selectStart(v){
+  chosen=v;origin=coords(v?.point);
+  $('activeStart').hidden=!origin;
+  $('startCredit').hidden=!origin;
+  $('changeStart').textContent=v?'From · '+label(v):'';
+  if(!origin)$('order').value='0';
   renderEntryCards()
- };
- $('order').onchange=renderEntryCards;
- pair.oninput=()=>{temp=null;update('')};
- $('widePoint').onchange=pair.oninput;
- const current=n=>n===seq&&pair===$('pair')&&pair.isConnected;
- $('findPoint').onclick=async()=>{
-  const address=pair.value.trim();
-  if(!address)return status.textContent='Enter a starting address.';
-  if(status.dataset.pending)return;
-  const n=++seq;
-  status.dataset.pending='1';status.textContent='Checking address…';
-  try{
-   const point=refs.find(v=>v.address&&cleanAddress(v.address)===cleanAddress(address))?.point||sharedPin(address);
-   const match=point?{point,label:address}:await findPin(address,$('widePoint').checked);
-   if(!current(n))return;
-   if(!point&&!await ask('Start from this address?\n\n'+match.label)){status.textContent='Match declined. Check the address.';return}
-   if(!current(n))return;
-   temp={point:match.point,name:match.label,address};update('temp')
-  }catch(e){if(current(n))status.textContent=e.message}
-  finally{delete status.dataset.pending}
- };
- pair.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('findPoint').click()}};
- $('locate').onclick=()=>{
-  const n=++seq;
-  const fail=()=>{if(current(n))status.textContent='Location unavailable. Enter an address instead.'};
-  if(!navigator.geolocation)return fail();
-  status.textContent='Finding your location…';
-  navigator.geolocation.getCurrentPosition(({coords:c})=>{
-   if(!current(n))return;
-   pair.value='';temp={point:c.latitude+', '+c.longitude,name:'Current location'};update('temp')
-  },fail,{timeout:12000,maximumAge:60000})
- };
- function storePoints(points,idx){
-  try{localStorage.setItem(key,JSON.stringify(points))}catch{return showToast('Browser storage unavailable.')}
-  refs=points;temp=null;pair.value='';$('refName').value='';update(idx)
  }
- $('remember').onclick=()=>{
-  const name=$('refName').value.trim();if(!name||!temp)return showToast('Choose a point and give it a name.');
-  storePoints([...refs,{...temp,name}],String(refs.length))
- };
- $('forget').onclick=()=>storePoints(refs.filter((_,i)=>String(i)!==sel.value),'');
- update(refs.length?'0':'')
+ $('order').onchange=renderEntryCards;
+ function openStart(){
+  if(dialog.open)return;
+  const n=++seq;
+  $('startBody').innerHTML='<label for="pair">Starting address</label><input id="pair" placeholder="Street address, city">'+searchRange('widePoint')+
+  '<label class="rangeCheck"><input type="checkbox" checked id="keepStart"> Save on this browser</label>'+
+  '<div id="startActions"><button class="btn" id="locate">Use current location</button><button class="btn btn-primary" id="findPoint">Use address</button></div>'+
+  '<div role="status" id="pinStatus"></div><div id="savedStarts"></div><small>Address searches use Geoapify. GPS stays on this device.</small>'+credit;
+  const pair=$('pair'),status=$('pinStatus'),save=$('keepStart');
+  const current=()=>gen===sessionGeneration&&n===seq&&dialog.open&&!dialog.classList.contains('leaving')&&panel===$('distance');
+  suggestInline(pair,'location');
+  function store(points){
+   try{localStorage.setItem(key,JSON.stringify(points));refs=points;return true}
+   catch{status.textContent='Could not save on this browser. Uncheck Save to use once.';return false}
+  }
+  function finish(v){
+   if(!current())return;
+   selectStart(v);dismiss(dialog)
+  }
+  function use(v){
+   if(!current())return;
+   const match=refs.find(r=>v.address&&r.address&&cleanAddress(r.address)===cleanAddress(v.address)||String(r.point)===String(v.point));
+   if(match)return finish(match);
+   if(save.checked&&!store([...refs,v]))return;
+   finish(v)
+  }
+  function draw(){
+   $('savedStarts').innerHTML=(refs.length?'<h3>Saved locations</h3>':'')+refs.map((v,i)=>'<div class="startRow"><button class="quick-link" data-start="'+i+'" aria-pressed="'+(chosen===v)+'">'+(chosen===v?'✓ ':'')+esc(label(v))+'</button><button class="btn btn-small" data-remove="'+i+'">Remove</button></div>').join('')+
+    (chosen?'<button class="quick-link" id="noStart">Clear selection</button>':'');
+   $('savedStarts').querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>finish(refs[b.dataset.start]));
+   $('savedStarts').querySelectorAll('[data-remove]').forEach(b=>b.onclick=async()=>{
+    const v=refs[b.dataset.remove];
+    if(!await ask('Remove this saved location?\n\n'+label(v))||!current())return;
+    if(store(refs.filter(r=>r!==v))){
+     if(v===chosen)selectStart(null);
+     draw()
+    }
+   });
+   if(chosen)$('noStart').onclick=()=>finish(null)
+  }
+  function lock(flag){
+   for(const el of [pair,save,$('widePoint'),$('findPoint'),$('locate')])el.disabled=flag;
+   $('savedStarts').inert=flag
+  }
+  $('findPoint').onclick=async()=>{
+   const address=pair.value.trim();
+   if(!address){status.textContent='Enter a starting address.';pair.focus();return}
+   lock(true);status.textContent='Checking address…';
+   try{
+    const point=refs.find(v=>v.address&&cleanAddress(v.address)===cleanAddress(address))?.point||sharedPin(address);
+    const match=point?{point,label:address}:await findPin(address,$('widePoint').checked);
+    if(!current())return;
+    if(!point&&!await ask('Start from this address?\n\n'+match.label)){status.textContent='Check the address and try again.';return}
+    use({point:match.point,name:address,address})
+   }catch(e){if(current())status.textContent=e.message}
+   finally{if(current())lock(false)}
+  };
+  pair.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('findPoint').click()}};
+  $('locate').onclick=()=>{
+   const fail=()=>{if(current()){lock(false);status.textContent='Location unavailable. Enter an address instead.'}};
+   if(!navigator.geolocation)return fail();
+   lock(true);status.textContent='Finding your location…';
+   navigator.geolocation.getCurrentPosition(({coords:c})=>{
+    if(!current())return;
+    lock(false);
+    use({point:c.latitude+', '+c.longitude,name:save.checked?'GPS · '+new Date().toLocaleString():'Current location'})
+   },fail,{timeout:12000,maximumAge:60000})
+  };
+  draw();show(dialog)
+ }
+ $('addStart').onclick=$('changeStart').onclick=openStart;
+ selectStart(refs[0]||null)
 }
 
     function countCompleted(categoryId, sectionId) {
@@ -3428,7 +3480,7 @@ const tabs=place.sections.length>1;
       $('categoryView').innerHTML=`<div class="interior ${place.index<2?'outdoors':place.index===3?'theatre':place.index===5?'gamesRoom':''}" style="--pan:${place.index%3*50}% ${Math.floor(place.index/3)*50}%"><i class="starscape" aria-hidden="true"></i><div class="exposure" aria-hidden="true"><canvas class="fixtures" id="sceneLights" width="480" height="160"></canvas>${place.index===3?'<canvas id="projector" width="92" height="41"></canvas>':''}</div><h1>${esc(place.name)}</h1></div>
         ${tabs?`<div class="subnav">${c.sections.filter(t=>place.sections.includes(t.id)).map(t=>`<button class="subnav-btn ${t===s?'active':''}" data-tab="${t.id}">${pixelIcon(sectionIcons[t.id])}${esc(t.name)} <small id="count-${t.id}"></small></button>`).join('')}</div>`:''}
 
-        <div class="section-head"><p class="purpose">${pixelIcon(sectionIcons[s.id])}${esc(shortLabels[place.sections[0]]||purposes[place.sections[0]])}</p><button class="btn btn-primary" id="addEntryButton"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-plus"/></svg> Add entry</button></div>
+        <div class="section-head"><p class="purpose">${pixelIcon(sectionIcons[s.id])}${esc(shortLabels[place.sections[0]]||purposes[place.sections[0]])}</p>${s.id==='restaurants'?'<div class="mealButtons"><button class="btn" id="addStart" aria-haspopup="dialog">'+pixelIcon('plus')+' Starting location</button>':''}<button class="btn btn-primary" id="addEntryButton"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-plus"/></svg> Add entry</button>${s.id==='restaurants'?'</div>':''}</div>
         <div id="distance"></div>
         <div class="toolbar"><input type="search" id="entrySearch" placeholder="Search this list" aria-label="Search this list">${s.id==='milestones'?'':'<select id="priorityFilter" aria-label="Priority"><option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select>'}</div><div id="rows"></div>`;
       lightScene($('sceneLights'),place.index);animateRoom(place.index);
@@ -4643,6 +4695,7 @@ async function pickEvent(ev){
       clearInterval(poll);
       if(channel) cloud.removeChannel(channel);
       if(cloudUser||!user)clearPhotos();
+      if($('startingDialog').open)$('startingDialog').close();
       resetRun();lazyPhotos?.disconnect();waitingPhotos.clear();visiblePhotos.clear();
       channel=null; cloudUser=user; cloudReady=false; cloudConnected=false;
       reading=false; pendingWrites=0; lastRevision=-1; lastEditLabel=''; cloudError=''; writeWarning='';
