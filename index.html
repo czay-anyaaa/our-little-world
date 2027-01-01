@@ -1252,7 +1252,7 @@ body .pxEmoji{display:inline-block!important;width:1.1em!important;height:1.1em!
 #startingDialog h2{margin:0 0 16px;min-height:36px;line-height:1.25}
 #startBody{clear:both;display:grid;gap:12px;line-height:1.35}
 #startBody .rangeCheck input{width:17px;height:17px;margin:0;accent-color:#29634b}
-#startBody .locWrap,#startBody #pair{width:100%;min-width:0}
+#startBody .locWrap,#startBody #preferredName,#startBody #pair{width:100%;min-width:0}
 #startActions{flex-wrap:wrap;justify-content:flex-end}
 #startBody small{font-size:15px;margin:0}
 @media(max-width:550px){
@@ -1316,10 +1316,10 @@ body .pxEmoji{display:inline-block!important;width:1.1em!important;height:1.1em!
     <div role="status"><strong id="syncStatus">Connecting…</strong> <small id="syncDetail">Checking Supabase access</small></div>
   </div>
   <details id="photoPrefs"><summary>Photo storage</summary>
-<p>Build smaller previews for existing photos once for both islanders. Use Wi-Fi and keep this tab open. Originals stay untouched. You can pause and run again.</p>
+<p>Build sharper 320 px and 720 px previews once for both islanders, even if you built previews before. Use Wi-Fi and keep this tab open. Originals stay untouched. You can pause and run again.</p>
 <div class="toolbar"><button class="btn btn-small" id="makePhotos">Build previews</button><button class="btn btn-small" id="stopPhotos" hidden>Pause</button></div>
 <div role="status" id="photoProgress"></div>
-<p>This browser keeps up to 100 MiB of photos for faster viewing. Signing out clears this cache. Clearing it here leaves shared photos intact.</p>
+<p>This browser keeps up to 200 MiB of photos for faster viewing. Signing out clears this cache. Clearing it here leaves shared photos intact.</p>
 <button class="btn btn-small" id="clearPhotos">Clear local photo cache</button>
 <div role="status" id="cacheNote"></div></details>
   <details id="geoPrefs"><summary>Restaurant distances · Geoapify</summary>
@@ -2901,7 +2901,7 @@ function distances(){
  try{refs=JSON.parse(localStorage.getItem(key)||'[]').filter(v=>coords(v.point))}catch{}
  const panel=$('distance'),dialog=$('startingDialog');
  panel.innerHTML='<div class="toolbar"><select aria-label="Starting location" id="from"></select><select id="order" aria-label="Sort restaurants"><option value="0">List order</option><option value="1">Nearest first</option><option value="-1">Farthest first</option></select><button class="btn btn-small" id="forget">Forget point</button></div><small>Straight-line distances in km</small>'+credit;
- const sel=$('from'),label=v=>v.address||v.name||'Saved location';
+ const sel=$('from'),label=v=>v.preferredName||v.address||v.name||'Saved location';
  function store(points){
   try{localStorage.setItem(key,JSON.stringify(points));refs=points;return true}
   catch{return false}
@@ -2928,21 +2928,26 @@ function distances(){
  function openStart(){
   if(dialog.open)return;
   const n=++seq;
-  $('startBody').innerHTML='<label for="pair">Starting address</label><input id="pair" placeholder="Street address, city">'+searchRange('widePoint')+
+  $('startBody').innerHTML='<label for="pair">Starting address</label><input id="pair" placeholder="Street address, city">'+
+  '<label for="preferredName">Preferred name (optional)</label><input id="preferredName" maxlength="60" placeholder="Home, campus…" autocomplete="off">'+searchRange('widePoint')+
   '<div role="status" id="pinStatus"></div><small>Address searches use Geoapify. Saved locations stay on this browser.</small>'+credit+
   '<div id="startActions"><button class="btn btn-primary" id="findPoint">Add location</button></div>';
-  const pair=$('pair'),status=$('pinStatus');
+  const pair=$('pair'),preferred=$('preferredName'),status=$('pinStatus');
   const current=()=>gen===sessionGeneration&&n===seq&&dialog.open&&!dialog.classList.contains('leaving')&&panel===$('distance');
   suggestInline(pair,'location');
   function use(v){
    if(!current())return;
-   const match=refs.find(r=>r.address&&cleanAddress(r.address)===cleanAddress(v.address)||String(r.point)===String(v.point));
-   if(!match&&!store([...refs,v])){status.textContent='Could not save this address. Check browser storage.';return}
-   update(chosen||match||v);dismiss(dialog);
-   showToast(match?'Already in your starting locations.':'Starting location added.')
+   const match=refs.find(r=>r.address&&cleanAddress(r.address)===cleanAddress(v.address))||
+    refs.find(r=>!r.address&&String(r.point)===String(v.point));
+   const rename=match&&v.preferredName&&match.preferredName!==v.preferredName;
+   const saved=rename?{...match,preferredName:v.preferredName}:match||v;
+   const updated=match?refs.map(r=>r===match?saved:r):[...refs,v];
+   if((rename||!match)&&!store(updated)){status.textContent='Could not save this address. Check browser storage.';return}
+   update(chosen&&chosen!==match?chosen:saved);dismiss(dialog);
+   showToast(rename?'Preferred name updated.':match?'Already in your starting locations.':'Starting location added.')
   }
   function lock(flag){
-   for(const el of [pair,$('widePoint'),$('findPoint')])el.disabled=flag
+   for(const el of [pair,preferred,$('widePoint'),$('findPoint')])el.disabled=flag
   }
   $('findPoint').onclick=async()=>{
    const address=pair.value.trim();
@@ -2953,11 +2958,11 @@ function distances(){
     const match=point?{point,label:address}:await findPin(address,$('widePoint').checked);
     if(!current())return;
     if(!point&&!await ask('Add this starting location?\n\n'+match.label)){status.textContent='Check the address and try again.';return}
-    use({point:match.point,name:address,address})
+    use({point:match.point,name:address,address,preferredName:preferred.value.trim()})
    }catch(e){if(current())status.textContent=e.message}
    finally{if(current())lock(false)}
   };
-  pair.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('findPoint').click()}};
+  pair.onkeydown=preferred.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('findPoint').click()}};
   show(dialog)
  }
  $('addStart').onclick=openStart;
@@ -3763,9 +3768,10 @@ function suggestInline(field,bin){
     }
     const bucket='our-world-photos';
 const media=new Map(),fetchingPhotos=new Map();
-const previewPath=(p,tile=false)=>tile?p.replace('memories/','memories/tile-'):
+const legacyPreview=(p,tile=false)=>tile?p.replace('memories/','memories/tile-'):
  p.startsWith('memories/full-')?p.replace('memories/full-','memories/small-'):p.replace('memories/','memories/small-old-');
-const cacheLimit=100*1024*1024;
+const previewPath=(p,tile=false)=>p.replace('memories/',tile?'memories/preview320-':'memories/preview720-');
+const cacheLimit=200*1024*1024;
 let cachePromise,photoEpoch=0,previewRun=null;
 function localPhotos(){
  if(!cachePromise)cachePromise=new Promise((resolve,reject)=>{
@@ -3851,7 +3857,7 @@ async function photoBlob(path){
  fetchingPhotos.set(path,req);return req
 }
 async function makePreview(pic,path,gen){
- const tile=path.startsWith('memories/tile-'),limit=tile?160:360;
+ const tile=path.startsWith('memories/preview320-'),limit=tile?320:720;
  const ratio=Math.min(1,limit/Math.max(pic.width,pic.height)),canvas=document.createElement('canvas');
  canvas.width=Math.max(1,Math.round(pic.width*ratio));canvas.height=Math.max(1,Math.round(pic.height*ratio));
  const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(pic,0,0,canvas.width,canvas.height);
@@ -3888,10 +3894,7 @@ $('makePhotos').onclick=async()=>{
    if(missing.length){
     let url;
     try{
-     let blob;
-     if(existing.has(small))try{blob=await photoBlob(small)}catch{}
-     if(!active())break;
-     blob=blob||await photoBlob(path);
+     const blob=await photoBlob(path);
      if(!active())break;
      const pic=new Image();pic.src=url=URL.createObjectURL(blob);await pic.decode();
      for(const p of missing){
@@ -3909,17 +3912,17 @@ $('makePhotos').onclick=async()=>{
 };
 
     async function loadImage(image,path,large=false){
-      const gen=sessionGeneration,small=large?path:previewPath(path,!!image.closest?.('.has-cover,.prints'));
+      const gen=sessionGeneration,tile=!!image.closest?.('.has-cover,.prints');
       const valid=()=>gen===sessionGeneration&&image.isConnected&&image.dataset.photo===path&&(!large||$('photoView').open);
       try{
+        // Distinct paths avoid reusing cached low-resolution previews after an upgrade.
+        const candidates=large?[path]:tile?[previewPath(path,true),previewPath(path),legacyPreview(path),legacyPreview(path,true),path]:[previewPath(path),legacyPreview(path),path];
         let blob;
-        try{blob=await photoBlob(small)}catch(err){
-          if(path===small||!valid())throw err;
-          if(small!==previewPath(path))try{blob=await photoBlob(previewPath(path))}catch{}
+        for(const candidate of candidates){
           if(!valid())return;
-          if(!blob)blob=await photoBlob(path)
+          try{blob=await photoBlob(candidate);break}catch(err){if(candidate===path)throw err}
         }
-        if(!valid())return;
+        if(!valid()||!blob)return;
         const url=URL.createObjectURL(blob);
         coverImage(image,url);
         image.decode().catch(()=>{}).finally(()=>URL.revokeObjectURL(url))
