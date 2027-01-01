@@ -1165,6 +1165,76 @@ dialog:is(#coming,#settings,#daySheet,#contentsSheet,#roster,#basket,#journal,#c
  #upSign,#upSign #upNext{font-size:11px}
 }
 body .pxEmoji{display:inline-block!important;width:1.1em!important;height:1.1em!important;vertical-align:-.15em;background:var(--emoji) no-repeat center/contain!important;image-rendering:pixelated;line-height:1!important;overflow:hidden;white-space:nowrap;color:transparent!important;-webkit-text-fill-color:transparent;text-indent:-4em;text-shadow:none!important;padding:0!important;margin:0!important;border:0!important;flex:none!important;font-size:inherit!important}
+</style><style>#historyDialog{width:min(590px,95vw)}
+#historyDialog .historyItem{display:grid;grid-template-columns:minmax(0,1fr) auto 36px;gap:9px;padding:14px 0}
+#historyDialog .historyItem small{font-size:14px;line-height:1.45;margin-top:4px}
+#historyDialog .historyItem .btn{height:36px;margin:0;white-space:nowrap;display:grid;place-items:center}
+#historyDialog .historyItem .viewEdit{width:36px;padding:0}
+.viewEdit svg{display:block;width:23px;height:23px;shape-rendering:crispEdges}
+#changeDialog{width:min(440px,94vw);max-height:82dvh;padding:16px;overflow:auto}
+#changeDialog header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#changeDialog h2{font-size:22px;margin:3px 0 0}
+#changeDialog small{font-size:15px;color:#774322}
+#changeBody{margin-top:16px;line-height:1.45;overflow-wrap:anywhere}
+.changeMeta{display:flex;gap:6px 14px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;margin-bottom:16px}
+.changeMeta time{font-size:15px;white-space:nowrap}
+#changeBody article{padding:14px 16px;border:2px solid #b68046;background:#fff3ca;border-radius:4px;margin-top:10px}
+#changeBody article small{color:#245b4d}
+#changeBody h3{margin:7px 0 5px;font-size:20px}
+#changeBody p{margin:0;line-height:1.4;font-size:16px}
+#signs #localDate,#signs #clock,.agenda-pane .dayhead h2,.weekday,#folio :is(#bookDate,#titleMeasure,#secondDate),[data-album-day] span,.cal-top h1,.almanac h3 button{white-space:nowrap;min-width:0;max-width:100%}
+#signs #journalOpen{grid-template-columns:minmax(0,1fr)}
+#signs #localDate,#signs #clock,.weekday,.almanac h3 button,[data-album-day] span{overflow:hidden;text-overflow:ellipsis}
+#calendarContent .agenda-pane .dayhead,#daySheet .agenda-pane .dayhead{flex-wrap:nowrap}
+.agenda-pane #addEvent{white-space:nowrap;flex:none}
+.counterRow span{min-width:0;overflow-wrap:anywhere}
+#historyDialog .historyItem time{white-space:nowrap;display:block}
+@media(max-width:510px){
+ #historyDialog .historyItem{gap:6px;font-size:15px}
+ #historyDialog .historyItem small{font-size:12px}
+ #historyDialog .historyItem .btn{font-size:14px;padding:4px 7px}
+ #historyDialog .historyItem .viewEdit{padding:0}
+ #changeDialog{padding:12px}
+ .agenda-pane .dayhead h2{font-size:16px}
+ #calendarContent .weekday{font-size:11px}
+}
+@media(max-width:360px){
+ #historyDialog .historyItem small{font-size:11px}
+ #historyDialog .historyItem .btn{font-size:12px}
+ #calendarContent .agenda-pane .dayhead h2,#daySheet .dayhead h2{font-size:14px}
+ .agenda-pane #addEvent{font-size:13px;padding:5px}
+}
+#historyRows{min-height:112px}
+#historyFooter p{font-size:14px}
+#historyDialog .historyItem>div{min-width:0}
+#historyDialog .historyItem time{font-variant-numeric:tabular-nums}
+#historyDialog .historyItem .viewEdit{box-sizing:border-box;min-width:36px}
+#historyDialog .historyItem .viewEdit:focus-visible{outline-offset:1px}
+#historyRows{padding:0 4px 5px}
+#historyDialog #historyCurrent:not(:empty){padding:0 8px}
+#changeDialog .close-btn{margin:0;position:static}
+@media(max-width:510px){
+ #historyDialog .historyItem>div{display:contents}
+ #historyDialog .historyItem{grid-template-rows:auto auto;gap:9px 7px;padding:10px 0}
+ #historyDialog .historyItem strong{font-size:15px;line-height:1.3}
+ #historyDialog .historyItem small{grid-row:2;grid-column:1/-1;display:flex;gap:2px 9px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0;font-size:13px}
+ #historyDialog .historyItem .btn{grid-row:1}
+ #historyDialog .historyItem .btn:not(.viewEdit){grid-column:2}
+ #historyDialog .historyItem .viewEdit{grid-column:3}
+ #historyDialog #historyCount{font-size:15px}
+ #historyDialog #historyReload{font-size:13px;padding:5px}
+ #historyDialog .dayhead{gap:4px}
+ #historyFooter p{font-size:12px}
+ #historyDialog #historyAll{font-size:14px;padding:6px 4px}
+ #historyCurrent:not(:empty){margin-bottom:12px}
+ #historyDialog .modal-header{margin-bottom:10px}
+ #historyDialog #historyTitle{font-size:21px}
+}
+@media(max-width:360px){
+ #historyDialog .historyItem small{font-size:12px}
+ #historyDialog .historyItem strong{font-size:14px}
+ #historyDialog #historyCount{font-size:13px}
+}
 </style></head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -1259,6 +1329,11 @@ body .pxEmoji{display:inline-block!important;width:1.1em!important;height:1.1em!
         </div>
       </form>
 </dialog>  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog class="modal" id="changeDialog" aria-labelledby="changeTitle">
+    <header><div><small id="changeNumber"></small><h2 id="changeTitle">What changed</h2></div>
+    <button data-exit class="close-btn" aria-label="Close change preview"><svg class="pix" aria-hidden="true" viewBox="0 0 16 16"><use href="#px-close"/></svg></button></header>
+    <div id="changeBody" aria-live="polite"></div>
+  </dialog>
   <dialog id="historyDialog" aria-labelledby="historyTitle">
     <div class="modal-header"><div><div class="eyebrow">Our Little World</div><h2 id="historyTitle">Version history</h2></div>
     <button class="close-btn" id="historyClose" aria-label="Close history"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button></div>
@@ -1458,7 +1533,7 @@ function planDay(entry){
  modal(entry?'Edit date plan':'Plan a date',"Canada’s Wonderland",fields,entry?'Save changes':'Save plan',form=>{
   const f=new FormData(form),date=f.get('plannedDate');
   const warn=msg=>{$('planError').textContent=msg;showToast(msg)};
-  if(!date||date<FIRST_DAY)return warn('Choose a date from August 2026 onwards.');
+  if(!date||date<FIRST_DAY)return warn('Choose a date from '+formatDate(FIRST_DAY)+' onwards.');
   if(!selectedIds.size&&!oldIdea)return warn('Add at least one activity to your day.');
   for(const id of selectedIds){
    const source=sourceFor(id),other=bookedBy(id);
@@ -1483,7 +1558,7 @@ function planDay(entry){
   if(!$('outingDay'))return;
   const date=$('outingDay').value;
   const matches=date?state.entries.filter(e=>events(e)&&eventDate(e)===date).sort(earliestFirst):[];
-  $('sameDay').textContent=matches.length?'On the calendar · '+matches.map(e=>[e.data?.time,e.item].filter(Boolean).join(' ')).join(' · '):'';
+  $('sameDay').textContent=matches.length?'On the calendar · '+matches.map(e=>[wallTime(e.data?.time),e.item].filter(Boolean).join(' ')).join(' · '):'';
   tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.building===tab)));
   const query=filter.value.trim().toLowerCase();
   const list=state.entries.filter(e=>group(e)===tab&&!done(e)&&e.item.toLowerCase().includes(query))
@@ -1585,12 +1660,30 @@ function planDay(entry){
       return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     }
 
-    function formatDate(value) {
-      if (!value) return '—';
-      const date = new Date(value + 'T12:00:00');
-      if (Number.isNaN(date.getTime())) return String(value);
-      return date.toLocaleDateString(undefined, {year:'numeric',month:'short',day:'numeric'});
+    // Calendar values are wall dates/times. Only real timestamps use the viewer's timezone.
+    const localFormatters=new Map();
+    function localDisplay(date,options){
+      const key=JSON.stringify(options);
+      if(!localFormatters.has(key))localFormatters.set(key,new Intl.DateTimeFormat(undefined,{calendar:'gregory',...options}));
+      return localFormatters.get(key).format(date).replace(/ /g,'\u00a0');
     }
+    function formatDate(value,compact=false){
+      if(!value)return '—';
+      const date=new Date(value+'T12:00:00Z');
+      if(!Number.isFinite(+date))return String(value);
+      return localDisplay(date,compact?{timeZone:'UTC',month:'short',day:'numeric'}:{timeZone:'UTC',year:'numeric',month:'numeric',day:'numeric'});
+    }
+    function wallTime(value){
+      if(!value)return '';
+      const time=new Date('2000-01-01T'+value+'Z');
+      return Number.isFinite(+time)?localDisplay(time,{timeZone:'UTC',timeStyle:'short'}):value;
+    }
+    function timestamp(value){
+      const d=new Date(value);
+      if(!value||!Number.isFinite(+d))return '';
+      return localDisplay(d,{year:'numeric',month:'numeric',day:'numeric'})+' · '+localDisplay(d,{timeStyle:'short'});
+    }
+    const weekLabels=width=>Array.from({length:7},(_,i)=>localDisplay(new Date(Date.UTC(2024,0,i+1)),{timeZone:'UTC',weekday:width}));
 
     function getCategory(id) { if(id==='calendar')return calendar; return CATEGORIES.find(category => category.id === id); }
     function getSection(categoryId, sectionId) {
@@ -2237,14 +2330,14 @@ function updateComing(){
  const items=upcomingItems();
  $('upCount').textContent=items.length;
  const next=items[0];
- const shortDate=next?utc(next.date).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}):'';
+ const shortDate=next?formatDate(next.date,true):'';
  $('upNext').innerHTML=next?`<span class="nextDate">${shortDate}</span><span class="nextName">${esc(planName(next.e))}</span>`:'';
  $('upSign').title=next?shortDate+' · '+planName(next.e):'Coming Up';
  if(!$('coming').open)return;
  const box=$('upList');
  box.innerHTML=items.map(({e,date,time,icon})=>{
    const destination=events(e)?'Calendar':isDatePlan(e)?"Canada’s Wonderland":'Clock Tower';
-   return `<button class="quick-link">${pixelIcon(icon)}<span>${esc(planName(e))}<small>${esc([utc(date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}),time,destination].filter(Boolean).join(' · '))}</small></span>${pixelIcon('next')}</button>`
+   return `<button class="quick-link">${pixelIcon(icon)}<span>${esc(planName(e))}<small>${esc([formatDate(date),wallTime(time),destination].filter(Boolean).join(' · '))}</small></span>${pixelIcon('next')}</button>`
  }).join('')||'<p>No events in the next 31 days.</p>';
  box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
    const {e,date}=items[i];
@@ -2399,9 +2492,8 @@ function renderNavigation(){
 }
 function period(h){return h<5||h>=19?'night':h<7?'sunrise':h<17?'day':'sunset'}
 function islandDate(now){
- const d=now.getDate();
- const suffix=d>=11&&d<=13?'th':({1:'st',2:'nd',3:'rd'})[d%10]||'th';
- return now.toLocaleDateString('en-US',{month:'long'})+' '+d+suffix+' • '+now.toLocaleDateString('en-US',{weekday:'long'});
+ const monthDay=localDisplay(now,{day:'numeric',month:'short'});
+ return monthDay+' • '+localDisplay(now,{weekday:'short'});
 }
 function tick(){
  const now=new Date(),phase=period(now.getHours());
@@ -2410,7 +2502,7 @@ function tick(){
  if($('clock').dataset.minute===String(Math.floor(now.getTime()/60000))+now.getTimezoneOffset())return;
  $('clock').dataset.minute=String(Math.floor(now.getTime()/60000))+now.getTimezoneOffset();
  $('localDate').textContent=islandDate(now);
- $('clock').textContent=phase.toUpperCase()+' · '+now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ $('clock').textContent=phase.toUpperCase()+' · '+localDisplay(now,{timeStyle:'short'});
  drawActors();
 }
 
@@ -2551,7 +2643,7 @@ function moveActors(now){
 function drawActors(){
  updateComing();
  const days=durationDays(TOGETHER);
- $('islandDays').textContent=days?`Days on this island: ${days.toLocaleString()} ${days===1?'day':'days'}`:'Together from Nov 19, 2026';
+ $('islandDays').textContent=days?`Days on this island: ${days.toLocaleString()} ${days===1?'day':'days'}`:'Together from '+formatDate(TOGETHER);
  residents.forEach(name=>{
    const a=profile(name);
    sprite($(name),a);wildlifeSprite($(name+'Pet'),a.pet.toLowerCase(),a.coat,a.collar);
@@ -2617,7 +2709,7 @@ function paintVisitor(name){
  const active=online.has(name), dot=$('dot'+name);
  dot.classList.toggle('here',active);
  dot.setAttribute('aria-label',active?'Online':'Offline');
- $('status'+name).textContent=active?'Here now':seen[name]?'Last seen '+new Date(seen[name]).toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'Last seen unknown';
+ $('status'+name).textContent=active?'Here now':seen[name]?'Last seen '+timestamp(seen[name]):'Last seen unknown';
 }
 // Keep heartbeats outside the shared document and its revision history.
 async function visit(){
@@ -2787,7 +2879,7 @@ function distances(){
         </div>
         <div class="dashboard-grid">
           <div class="panel">
-            <div class="panel-heading"><div><h2>Our time together</h2><p>${totalDays===null ? 'Together from Nov 19, 2026' : 'Together since '+escapeHTML(formatDate(TOGETHER))}</p></div><span style="font-size:23px"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-heart"/></svg></span></div>
+            <div class="panel-heading"><div><h2>Our time together</h2><p>${totalDays===null ? 'Together from '+formatDate(TOGETHER) : 'Together since '+escapeHTML(formatDate(TOGETHER))}</p></div><span style="font-size:23px"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-heart"/></svg></span></div>
             <div class="duration-grid">
               <div class="duration-box"><strong>${days}</strong><span>days</span></div>
               <div class="duration-box"><strong>${weeks}</strong><span>weeks</span></div>
@@ -2937,7 +3029,7 @@ function torontoDay(){
  return ['year','month','day'].map(k=>p.find(v=>v.type===k).value).join('-')
 }
 const latestMonth=()=>torontoDay().slice(0,7);
-const monthName=m=>utc(m+'-01').toLocaleString('en',{timeZone:'UTC',month:'long',year:'numeric'});
+const monthName=m=>localDisplay(utc(m+'-01'),{timeZone:'UTC',month:innerWidth<650?'short':'long',year:'numeric'});
 const changeMonth=(m,n)=>moveMonth(m+'-01',n).slice(0,7);
 function calendarMonth(m){
  return state.entries.filter(e=>events(e)&&eventDate(e).startsWith(m+'-')).sort((a,b)=>eventDate(a).localeCompare(eventDate(b))||a.id.localeCompare(b.id))
@@ -3081,7 +3173,7 @@ function album(delta){
   const list=rows.slice(offset,offset+face);
   const plates=list.map(([date,path,item])=>{
    const label=esc(formatDate(date)+' · '+item);
-   return `<button data-album-day="${esc(date)}" aria-label="${label}" title="${label}">${imageTag(path,'')}<span>${esc(formatDate(date).split(',')[0])}</span></button>`
+   return `<button data-album-day="${esc(date)}" aria-label="${label}" title="${label}">${imageTag(path,'')}<span>${esc(formatDate(date,true))}</span></button>`
   }).join('');
   return `<div class="sheet albumFace">${plates?'<div class="plates">'+plates+'</div>':offset?'':'<p>No photographs recorded this month.</p>'}</div>`
  }).join('');
@@ -3273,7 +3365,7 @@ const tabs=place.sections.length>1;
       const tags=[e.sectionId==='milestones'?'':e.priority,e.data?.recipient||e.data?.who||e.data?.responsible||(e.sectionId!=='milestones'&&e.suggestedBy),!isStop(e)&&!isDatePlan(e)&&e.sectionId!=='milestones'&&e.plannedDate&&formatDate(e.plannedDate)];
       const info=Object.entries(e.data||{}).filter(([k,v])=>v&&!(e.sectionId==='games'&&k==='players')&&!['recipient','who','responsible','photo','time','coordinates','activityIds','autoName'].includes(k)&&!(isStop(e)&&k==='targetDate')&&!(k==='cost'&&e.spent)&&!(k==='visitDate'&&e.completionDate)).map(([k,v])=>{
         const label=({visitDate:'Visit date'})[k]||getSection(e.categoryId,group(e))?.fields.find(f=>f.key===k)?.label||s?.fields.find(f=>f.key===k)?.label||k;
-        return k==='url'?`<a href="${esc(safeUrl(v))}" target="_blank" rel="noopener noreferrer">Link <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-link"/></svg></a>`:esc(label)+': '+esc(v);
+        return k==='url'?`<a href="${esc(safeUrl(v))}" target="_blank" rel="noopener noreferrer">Link <svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-link"/></svg></a>`:esc(label)+': '+esc(/date$/i.test(k)&&/^\d{4}-\d{2}-\d{2}$/.test(v)?formatDate(v):v);
       });
       if(!readOnly&&group(e)==='restaurants')info.push(!coords(e.data?.coordinates)?'No coordinates':origin?km(e).toFixed(2)+' km':'Choose a starting point');
       const review=reviewSummary(e);
@@ -3588,11 +3680,11 @@ function yearGrid(days){
   const first=year+'-'+String(i+1).padStart(2,'0')+'-01',start=utc(first);
   if(first<FIRST_DAY)return '';
   const count=dayDiff(first,moveMonth(first,1));
-  return '<section><h3><button data-month="'+first+'">'+start.toLocaleString('en',{month:'long',timeZone:'UTC'})+'</button></h3><div>'+
-   [...'MTWTFSS'].map(w=>'<strong>'+w+'</strong>').join('')+
+  return '<section><h3><button data-month="'+first+'">'+localDisplay(start,{month:innerWidth<520?'short':'long',timeZone:'UTC'})+'</button></h3><div>'+
+   weekLabels('narrow').map(w=>'<strong>'+w+'</strong>').join('')+
    '<i></i>'.repeat((start.getUTCDay()+6)%7)+Array.from({length:count},(_,j)=>{
     const d=shift(first,j),has=days.get(d)?.some(x=>events(x)||isDatePlan(x));
-    return `<button data-day="${d}" aria-label="${esc(formatDate(d))}${has?', event':''}" class="${has?'marked':''} ${d===todayISO()?'now':''}">${j+1}</button>`;
+    return `<button data-day="${d}" aria-label="${esc(formatDate(d))}${has?', event':''}" class="${has?'marked':''} ${d===todayISO()?'now':''}">${(j+1).toLocaleString()}</button>`;
    }).join('')+'</div></section>';
  }).join('')+'</div></div>';
 }
@@ -3627,7 +3719,7 @@ async function pickEvent(ev){
       const annualScroll=yearly&&$('daySheet').open?$('calendarContent').querySelector('.annual')?.scrollTop:0;
       clearTimeout(pendingDay);
       const first=selected.slice(0,8)+'01',start=shift(first,-((utc(first).getUTCDay()+6)%7));
-      const heading=daily?utc(selected).toLocaleString('en',{weekday:'long',timeZone:'UTC'}):yearly?selected.slice(0,4):utc(first).toLocaleString('en',{month:'long',year:'numeric',timeZone:'UTC'});
+      const heading=daily?localDisplay(utc(selected),{weekday:'long',timeZone:'UTC'}):yearly?localDisplay(utc(selected),{year:'numeric',timeZone:'UTC'}):localDisplay(utc(first),{month:'long',year:'numeric',timeZone:'UTC'});
       const days=new Map(),today=todayISO();
       calendarToday=today;
       for(const e of state.entries.filter(e=>!archived(e)&&!(isCounter(e)&&recurring(e)))){
@@ -3642,7 +3734,7 @@ async function pickEvent(ev){
       function agendaHTML(){return `<section class="agenda-pane" aria-label="Selected day"><div class="dayhead"><h2>${esc(formatDate(selected))}</h2><button class="btn btn-primary" id="addEvent"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-plus"/></svg> Add event</button></div>
        <div id="agenda"><div class="dayTags">${links.map(e=>`<button class="quick-link" data-linked="${esc(e.id||'')}">${pixelIcon('clock')} ${esc(e.item)}</button>`).join('')}${rows.filter(e=>!events(e)).map(e=>
          `<button class="quick-link" data-plan="${esc(e.id)}">${pixelIcon(isDatePlan(e)?'ticket':'clock')} ${esc(planName(e))}</button>`).join('')}</div>${rows.length||links.length?rows.filter(events).sort(earliestFirst).map(e=>
-        `<article class="listrow ${multiple&&e===top?'featured':''}" data-row="${esc(e.id)}"><div class="grow">${multiple?`<label class="featurePick"><input type="radio" name="featureEvent" value="${esc(e.id)}" ${e===top?'checked':''}>${e===top?'Highlighted event':'Highlight event'}</label>`:''}<small>${esc([displayKind(e),e.data?.time,e.data?.location].filter(Boolean).join(' · '))}</small><h3>${esc(e.item)}</h3>${[['',e.data?.description],['Shared',e.notes],['Anya',e.data?.notesAnya],['Brian',e.data?.notesBrian]].filter(([,v])=>v).map(([label,v])=>`<p class="notePart">${label?'<strong>'+label+' · </strong>':''}${esc(v)}</p>`).join('')}${gallery(e,cover,e===top)}</div><div class="actions"><button class="btn btn-danger btn-small" data-act="delete">Delete</button><button class="btn btn-small" data-act="edit">Edit</button></div></article>`).join(''):'<p class="muted">No events or plans on this day.</p>'}</div></section>`}
+        `<article class="listrow ${multiple&&e===top?'featured':''}" data-row="${esc(e.id)}"><div class="grow">${multiple?`<label class="featurePick"><input type="radio" name="featureEvent" value="${esc(e.id)}" ${e===top?'checked':''}>${e===top?'Highlighted event':'Highlight event'}</label>`:''}<small>${esc([displayKind(e),wallTime(e.data?.time),e.data?.location].filter(Boolean).join(' · '))}</small><h3>${esc(e.item)}</h3>${[['',e.data?.description],['Shared',e.notes],['Anya',e.data?.notesAnya],['Brian',e.data?.notesBrian]].filter(([,v])=>v).map(([label,v])=>`<p class="notePart">${label?'<strong>'+label+' · </strong>':''}${esc(v)}</p>`).join('')}${gallery(e,cover,e===top)}</div><div class="actions"><button class="btn btn-danger btn-small" data-act="delete">Delete</button><button class="btn btn-small" data-act="edit">Edit</button></div></article>`).join(''):'<p class="muted">No events or plans on this day.</p>'}</div></section>`}
       // Only include weeks that contain at least one day of the displayed month.
       const firstDay=utc(first);
       const monthLength=new Date(Date.UTC(firstDay.getUTCFullYear(),firstDay.getUTCMonth()+1,0)).getUTCDate();
@@ -3651,12 +3743,12 @@ async function pickEvent(ev){
        <div class="caltools"><button class="btn btn-small" id="prev" aria-label="Previous"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-prev"/></svg></button><button class="btn btn-small" id="next" aria-label="Next"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-next"/></svg></button>
        <button class="btn btn-small ${daily?'btn-soft':''}" id="dayMode">Day</button><button class="btn btn-small ${yearly||daily?'':'btn-soft'}" id="month">Month</button><button class="btn btn-small ${yearly?'btn-soft':''}" id="year">Year</button><button class="btn btn-small" id="goToday">Today</button>
        <input type="date" min="2026-08-01" aria-label="Go to date" style="width:auto" id="jump" value="${selected}"></div></div>
-       ${yearly?yearGrid(days):`<div class="calendar-body ${daily?'onlyDay':''}">${daily?'':`<div class="dates"><div style="--n:${size/7}" class="calgrid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(t=>'<div class="weekday">'+t+'</div>').join('')}
+       ${yearly?yearGrid(days):`<div class="calendar-body ${daily?'onlyDay':''}">${daily?'':`<div class="dates"><div style="--n:${size/7}" class="calgrid">${weekLabels('short').map((w,i)=>w.length>4&&innerWidth<420?weekLabels('narrow')[i]:w).map(t=>'<div class="weekday">'+t+'</div>').join('')}
        ${Array.from({length:size},(_,i)=>{
          const d=shift(start,i),items=[...(days.get(d)||[])],pick=featured(items),limit=pick?1:2,photo=dayCover(d,items);items.sort(earliestFirst);if(pick)items.unshift(...items.splice(items.indexOf(pick),1));
-         if(d<FIRST_DAY)return '<button disabled class="day outside" aria-label="Before August 2026"><b>'+Number(d.slice(-2))+'</b></button>';
+         if(d<FIRST_DAY)return '<button disabled class="day outside" aria-label="Before '+esc(formatDate(FIRST_DAY))+'"><b>'+Number(d.slice(-2)).toLocaleString()+'</b></button>';
          return `<button data-day="${d}" aria-label="${esc(formatDate(d))}, ${items.length} events${pick?', '+esc(pick.item):''}"  class="day ${photo?'has-cover':''} ${d===selected?'selected':''} ${d===todayISO()?'today':''} ${d.slice(0,7)!==first.slice(0,7)?'outside':''}">
-         ${photo?imageTag(photo):''}<b>${Number(d.slice(-2))}</b>${photo?'':items.slice(0,limit).map(e=>`<span class="${displayKind(e)==='Call'?'call':''}">${esc(planName(e))}</span>`).join('')}${!photo&&items.length>limit?'<small>+'+(items.length-limit)+'</small>':''}</button>`;
+         ${photo?imageTag(photo):''}<b>${Number(d.slice(-2)).toLocaleString()}</b>${photo?'':items.slice(0,limit).map(e=>`<span class="${displayKind(e)==='Call'?'call':''}">${esc(planName(e))}</span>`).join('')}${!photo&&items.length>limit?'<small>+'+(items.length-limit)+'</small>':''}</button>`;
        }).join('')}</div>
        </div>`}${agendaHTML()}</div>`}`;
       $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
@@ -3911,9 +4003,7 @@ async function pickEvent(ev){
       if (!row.last_edited_at || !row.last_editor) return 'Editor details will appear after the next change.';
       const date = new Date(row.last_edited_at);
       if (!Number.isFinite(date.getTime())) return 'Last edited by '+row.last_editor;
-      const day = date.toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'});
-      const time = date.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});
-      return 'Last edited by '+row.last_editor+' · '+day+' at '+time;
+      return 'Last edited by '+row.last_editor+' · '+timestamp(date);
     }
     function paintCloudStatus() {
       const status = document.getElementById('syncStatus');
@@ -4029,6 +4119,7 @@ async function pickEvent(ev){
           const row=await readRow();
           if(generation!==sessionGeneration) return;
           const items=mergeChanges(row,base,changes);
+          items.revisionNote=makeRevisionNote(row,items);
           const {data,error}=await requestWithTimeout(signal =>
             cloud.from('our_world').update({items,revision:row.revision+1})
               .eq('id',1).eq('revision',row.revision).select('*').abortSignal(signal).maybeSingle());
@@ -4053,6 +4144,8 @@ async function pickEvent(ev){
     // History is fetched only on demand. Discard private snapshot references on close.
     let historyToken=0, historyIndex=[], currentBackup=null, historyWorking=false;
     function resetHistory(){
+      if($('changeDialog').open)$('changeDialog').close();
+      clearPreview();
       historyToken++;historyIndex=[];currentBackup=null;historyWorking=false;
       for(const id of ['historyCurrent','historyRows','historyStatus'])$(id).replaceChildren();
       $('historyCount').textContent='Previous versions';
@@ -4064,17 +4157,106 @@ async function pickEvent(ev){
       $('historyDialog').querySelectorAll('button:not(#historyClose)').forEach(b=>b.disabled=flag);
       $('historyAll').disabled=flag||!historyIndex.length;
     }
+    // A note belongs to one revision. Only the most recent note is in the live document.
+    // Older notes roll off with their snapshots. Never put notes, review text or photo paths here.
+    function revisionChanges(before,after){
+      const result=[];
+      const add=(place,title,action)=>result.push({place,title:String(title||'Untitled'),action});
+      for(const key of new Set([...Object.keys(before),...Object.keys(after)])){
+        const a=before[key],b=after[key];
+        if(key==='revisionNote'||sameValue(a,b))continue;
+        const e=b||a;
+        if(key.startsWith('entries/')&&e){
+          const k=group(e),place=events(e)?'Calendar':isCounter(e)?'Clock Tower':places.find(p=>p.sections.includes(k))?.name||legacy.get(k)?.name||'Our Journal';
+          const list=shortLabels[k]||({places:'Places to Visit',giftWishlist:'Gift Wishlist',dateIdeas:'Planned'})[k];
+          const title=linkIds(e).length&&e.data.autoName?linkIds(e).map(id=>(b?after:before)['entries/'+id]?.item).filter(Boolean).join(' + ')||e.item:e.item;
+          const stages=({movies:['Watch next','Watched'],restaurants:['On Our Radar','Been To & Tried'],recipes:['To cook','Made together']})[k]||['Planned','Completed'];
+          let action;
+          if(!a)action=list?'Added to '+list:'Added';
+          else if(!b)action=list&&!done(a)?'Deleted from '+list:'Deleted';
+          else if(!!done(a)!==!!done(b))action='Moved from '+stages[Number(!!done(a))]+' to '+stages[Number(!!done(b))];
+          else if(a.item!==b.item)action='Renamed from “'+a.item+'”';
+          else if(!sameValue(a.reviews,b.reviews)||a.rating!==b.rating)action='Review changed';
+          else if(a.plannedDate!==b.plannedDate||a.data?.time!==b.data?.time||a.data?.eventDate!==b.data?.eventDate)action='Date or time changed';
+          else if(!sameValue(a.data?.photos,b.data?.photos))action='Photos changed';
+          else if(a.data?.highlightAt!==b.data?.highlightAt)action='Highlighted event changed';
+          else if(!sameValue(linkIds(a),linkIds(b)))action='Activities changed';
+          else action='Details changed';
+          add(place,title,action);
+        }else if(key.startsWith('groceries/')){
+          add('Loblaws',e.name,!b?'Removed from grocery list':!a?'Added to grocery list':a.got!==b.got?(b.got?'Checked off':'Unchecked'):'Grocery details changed');
+        }else if(key.startsWith('avatars/'))add('Islanders',key.slice(8),'Appearance or companion changed');
+        else if(key.startsWith('covers/'))result.push({place:'Calendar',date:key.slice(7),action:b?'Highlighted photo changed':'Highlighted photo removed'});
+        else if(key==='relationshipStartDate')add('Clock Tower','Relationship start date','Date changed');
+        else add('Our Little World','Shared settings','Details changed');
+      }
+      return result;
+    }
+    function makeRevisionNote(row,items){
+      return {revision:row.revision+1,editor:accounts[cloudUser?.id]||null,at:new Date().toISOString(),
+        previousEditor:row.last_editor||null,previousAt:row.last_edited_at||null,changes:revisionChanges(row.items,items)};
+    }
+    function noteFor(row){
+      const note=row?.items?.revisionNote;
+      return note&&note.revision===row.revision&&Array.isArray(note.changes)?note:null;
+    }
+    let previewToken=0;
+    function clearPreview(){
+      previewToken++;
+      $('changeBody').replaceChildren();
+      $('changeNumber').textContent='';
+    }
+    $('changeDialog').addEventListener('close',clearPreview);
+    async function previewRevision(row){
+      const panel=$('changeDialog'),body=$('changeBody'),rev=row.revision;
+      const token=++previewToken;
+      const valid=()=>token===previewToken&&panel.open&&$('historyDialog').open;
+      $('changeNumber').textContent='Revision '+rev;
+      body.textContent='Reading changes…';show(panel);
+      try{
+        const prev=historyIndex.find(r=>r.revision===rev-1);
+        const next=historyIndex.find(r=>r.revision===rev+1);
+        const ids=[...(!row.items?[rev]:[]),...(prev?[rev-1]:[])];
+        const records=ids.length?await historyRPC(ids):[];
+        if(!valid())return;
+        const saved=row.items?row:records.find(x=>x.revision===rev);
+        if(!saved?.items)throw Error('Expired');
+        const note=noteFor(saved),prior=records.find(x=>x.revision===rev-1);
+        let receipt=rev+1===currentBackup?.revision?noteFor(currentBackup):null;
+        if(!note&&next&&!receipt){
+          const [following]=await historyRPC([rev+1]);
+          if(!valid())return;
+          receipt=noteFor(following);
+        }
+        const editor=saved.last_editor||receipt?.previousEditor||note?.editor||'Editor unavailable';
+        // capture_previous archives N when N+1 is saved. Its own captured_at is NOT N's edit time.
+        const when=timestamp(saved.last_edited_at||receipt?.previousAt||note?.at||prior?.captured_at);
+        const changes=prior?.items?revisionChanges(prior.items,saved.items):note?.changes;
+        body.innerHTML='<div class="changeMeta"><strong>'+esc(editor)+'</strong><time>'+esc(when||'Edit time unavailable')+'</time></div>'+
+          (changes?.length?changes.map(c=>'<article><small>'+esc(c.place)+'</small><h3>'+esc(c.date?formatDate(c.date):c.title)+'</h3><p>'+esc(c.action)+'</p></article>').join(''):
+          '<p>'+(changes?'No entry changes in this save.':'The previous version is no longer available for comparison.')+'</p>');
+      }catch(err){
+        if(valid())body.textContent='Could not load this change. Close the preview and refresh History.';
+      }
+    }
     function historyRecord(row,current=false){
       const card=document.createElement('div');card.className='historyItem';
       const info=document.createElement('div'),name=document.createElement('strong'),detail=document.createElement('small');
-      name.textContent=(current?'Current · ':'')+'Revision '+row.revision;
+      name.textContent=(current?'Current · #':'Revision ')+row.revision;
       const count=current?Object.keys(row.items).filter(k=>k.startsWith('entries/')).length:row.entry_count;
-      detail.textContent=(current?'':new Date(row.captured_at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})+' · ')+count+(count===1?' entry':' entries');
+      const edited=timestamp(current?row.last_edited_at||noteFor(row)?.at:historyIndex.find(r=>r.revision===row.revision-1)?.captured_at);
+      detail.innerHTML=(edited?'<time>'+esc(edited)+'</time>':'')+Number(count)+(count===1?' entry':' entries');
       const button=document.createElement('button');
       button.className='btn btn-small';button.textContent='Download';
       button.setAttribute('aria-label','Download revision '+row.revision);
       button.onclick=()=>current?downloadData([row],false):fetchVersions([row.revision],false);
-      info.append(name,detail);card.append(info,button);return card;
+      const eye=document.createElement('button');
+      eye.className='btn btn-small viewEdit';eye.type='button';
+      eye.setAttribute('aria-label','View changes for revision '+row.revision);
+      eye.setAttribute('aria-haspopup','dialog');eye.title='View changes';
+      eye.innerHTML='<svg aria-hidden="true" viewBox="0 0 20 16"><path fill="#502d20" d="M1 6h2V4h3V2h8v2h3v2h2v4h-2v2h-3v2H6v-2H3v-2H1z"/><path fill="#fff3bf" d="M3 7h2V6h2V4h6v2h2v1h2v2h-2v1h-2v2H7v-2H5V9H3z"/><path fill="#296760" d="M7 5h6v6H7z"/><path fill="#33201b" d="M9 6h3v4H9z"/><path fill="white" d="M8 5h2v2H8z"/></svg>';
+      eye.onclick=()=>previewRevision(row);
+      info.append(name,detail);card.append(info,button,eye);return card;
     }
     async function historyRPC(ids){
       const {data,error}=await requestWithTimeout(signal=>cloud.rpc('world_versions',{requested:ids}).abortSignal(signal),30000);
@@ -4094,7 +4276,7 @@ async function pickEvent(ev){
       try{
         const live=await readRow();
         if(token!==historyToken)return;
-        currentBackup={id:1,revision:live.revision,items:live.items};
+        currentBackup={id:1,revision:live.revision,items:live.items,last_editor:live.last_editor,last_edited_at:live.last_edited_at};
         $('historyCurrent').append(historyRecord(currentBackup,true));
         historyBusy(true);
         const records=await historyRPC([]);
