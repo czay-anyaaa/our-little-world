@@ -1239,6 +1239,12 @@ body .pxEmoji{display:inline-block!important;width:1.1em!important;height:1.1em!
 #entryModal .field:has(#field-location):has(+.geoHelp){grid-column:1/-1}
 #question #promptText{white-space:pre-line;overflow-wrap:anywhere;line-height:1.4;font-size:21px}
 #room #distance .rangeCheck input{flex:none;width:17px}
+</style><style>
+#photoPrefs{background:#fff1c4;border:2px solid #bd844c;border-radius:5px;padding:12px;margin:8px 0;line-height:1.4}
+#photoPrefs summary{color:#245442;cursor:pointer}
+#photoPrefs .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+#settings #photoPrefs p,#cacheNote,#photoProgress{font-size:16px;margin:8px 0}
+#stopPhotos[hidden]{display:none}
 </style></head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -1289,6 +1295,13 @@ body .pxEmoji{display:inline-block!important;width:1.1em!important;height:1.1em!
 <span hidden id="saveState"></span>  <div class="sync-strip">
     <div role="status"><strong id="syncStatus">Connecting…</strong> <small id="syncDetail">Checking Supabase access</small></div>
   </div>
+  <details id="photoPrefs"><summary>Photo storage</summary>
+<p>Build smaller previews for existing photos once for both islanders. Use Wi-Fi and keep this tab open. Originals stay untouched. You can pause and run again.</p>
+<div class="toolbar"><button class="btn btn-small" id="makePhotos">Build previews</button><button class="btn btn-small" id="stopPhotos" hidden>Pause</button></div>
+<div role="status" id="photoProgress"></div>
+<p>This browser keeps up to 100 MiB of photos for faster viewing. Signing out clears this cache. Clearing it here leaves shared photos intact.</p>
+<button class="btn btn-small" id="clearPhotos">Clear local photo cache</button>
+<div role="status" id="cacheNote"></div></details>
   <details id="geoPrefs"><summary>Restaurant distances · Geoapify</summary>
 <p>Use a Geoapify browser key restricted to this website. Save it once per browser. Anyone using this browser profile can use the key.</p>
 <div class="toolbar"><input id="geoKey" type="password" autocomplete="off" aria-label="Geoapify browser key" placeholder="Geoapify API key"><button class="btn btn-small" id="storeGeo">Save key</button><button class="btn btn-small" id="clearGeo">Remove</button></div>
@@ -3717,35 +3730,162 @@ function suggestInline(field,bin){
       d.setUTCDate(Math.min(day,end.getUTCDate()));return iso(d);
     }
     const bucket='our-world-photos';
-    // Retain at most 16 MiB of compressed photos in the current login.
-    const media=new Map(),fetchingPhotos=new Map();
-    const previewPath=p=>p.replace(/^memories\/full-/,'memories/small-');
-    async function photoBlob(path){
-      if(!/^memories\/[a-zA-Z0-9-]+\.jpg$/.test(path))throw Error('Invalid path');
-      if(media.has(path)){
-        const b=media.get(path);media.delete(path);media.set(path,b);return b
-      }
-      if(fetchingPhotos.has(path))return fetchingPhotos.get(path);
-      const gen=sessionGeneration;
-      const req=requestWithTimeout(()=>cloud.storage.from(bucket).download(path),30000).then(({data,error})=>{
-        if(error||!data||gen!==sessionGeneration)throw Error('Unavailable');
-        media.set(path,data);
-        let bytes=0;for(const b of media.values())bytes+=b.size;
-        while(bytes>16777216&&media.size){
-          const k=media.keys().next().value;bytes-=media.get(k).size;media.delete(k)
-        }
-        return data
-      }).finally(()=>{if(fetchingPhotos.get(path)===req)fetchingPhotos.delete(path)});
-      fetchingPhotos.set(path,req);return req
+const media=new Map(),fetchingPhotos=new Map();
+const previewPath=(p,tile=false)=>tile?p.replace('memories/','memories/tile-'):
+ p.startsWith('memories/full-')?p.replace('memories/full-','memories/small-'):p.replace('memories/','memories/small-old-');
+const cacheLimit=100*1024*1024;
+let cachePromise,photoEpoch=0,previewRun=null;
+function localPhotos(){
+ if(!cachePromise)cachePromise=new Promise((resolve,reject)=>{
+  const r=indexedDB.open('island-photos-'+SUPABASE_URL,1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore('photos');r.result.createObjectStore('ages')};
+  r.onsuccess=()=>resolve(r.result);
+  r.onblocked=r.onerror=()=>reject(Error('Storage unavailable'))
+ });
+ return cachePromise
+}
+async function diskPhoto(path,blob=null){
+ const id=cloudUser?.id,gen=sessionGeneration,epoch=photoEpoch;
+ if(!id||!cloudReady||!globalThis.indexedDB)return;
+ try{
+  const db=await localPhotos();
+  if(epoch!==photoEpoch||gen!==sessionGeneration||!cloudReady)return;
+  const key=id+'/'+path;
+  return await new Promise((resolve,reject)=>{
+   const tx=db.transaction(['photos','ages'],'readwrite'),files=tx.objectStore('photos'),ages=tx.objectStore('ages');
+   let result;
+   tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(tx.error);
+   function touch(b){ages.put({key,bytes:b.size,at:Date.now()},key)}
+   if(!blob){
+    const req=files.get(key);
+    req.onsuccess=()=>{result=req.result;if(result)touch(result)}
+   }else if(blob.size<=cacheLimit){
+    files.put(blob,key);touch(blob);
+    const req=ages.getAll();
+    req.onsuccess=()=>{
+     const rows=req.result.sort((a,b)=>a.at-b.at);
+     let total=rows.reduce((s,v)=>s+v.bytes,0);
+     for(const row of rows){
+      if(total<=cacheLimit)break;
+      files.delete(row.key);ages.delete(row.key);total-=row.bytes
+     }
     }
+   }
+  })
+ }catch{$('cacheNote').textContent='Browser storage unavailable. Using temporary memory only.'}
+}
+async function clearPhotos(){
+ photoEpoch++;media.clear();fetchingPhotos.clear();
+ if(!globalThis.indexedDB)return true;
+ try{
+  const db=await localPhotos();
+  return await new Promise(resolve=>{
+   const tx=db.transaction(['photos','ages'],'readwrite');
+   tx.objectStore('photos').clear();tx.objectStore('ages').clear();
+   tx.oncomplete=()=>resolve(true);tx.onabort=()=>resolve(false)
+  })
+ }catch{return false}
+}
+$('clearPhotos').onclick=async()=>{
+ $('cacheNote').textContent=await clearPhotos()?'Local photo cache cleared.':'Unable to clear cache. Check browser storage settings.'
+};
+function keepPhoto(path,data){
+ media.delete(path);media.set(path,data);
+ let bytes=0;for(const b of media.values())bytes+=b.size;
+ while(bytes>16777216&&media.size){
+  const k=media.keys().next().value;bytes-=media.get(k).size;media.delete(k)
+ }
+}
+async function photoBlob(path){
+ if(!/^memories\/[a-zA-Z0-9-]+\.jpg$/.test(path))throw Error('Invalid path');
+ if(media.has(path)){
+  const b=media.get(path);media.delete(path);media.set(path,b);return b
+ }
+ if(fetchingPhotos.has(path))return fetchingPhotos.get(path);
+ const gen=sessionGeneration,epoch=photoEpoch;
+ const req=(async()=>{
+  let blob=await diskPhoto(path);
+  if(gen!==sessionGeneration)throw Error('Session changed');
+  if(!blob){
+   const {data,error}=await requestWithTimeout(()=>cloud.storage.from(bucket).download(path),30000);
+   if(error||!data||gen!==sessionGeneration)throw Error('Unavailable');
+   blob=data;
+   if(epoch===photoEpoch)await diskPhoto(path,data)
+  }
+  if(gen!==sessionGeneration)throw Error('Session changed');
+  if(epoch===photoEpoch)keepPhoto(path,blob);
+  return blob
+ })().finally(()=>{if(fetchingPhotos.get(path)===req)fetchingPhotos.delete(path)});
+ fetchingPhotos.set(path,req);return req
+}
+async function makePreview(pic,path,gen){
+ const tile=path.startsWith('memories/tile-'),limit=tile?160:360;
+ const ratio=Math.min(1,limit/Math.max(pic.width,pic.height)),canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(pic.width*ratio));canvas.height=Math.max(1,Math.round(pic.height*ratio));
+ const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(pic,0,0,canvas.width,canvas.height);
+ const b=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',tile?.72:.74));
+ if(!b||gen!==sessionGeneration)throw Error('Preview unavailable');
+ const {error}=await requestWithTimeout(()=>cloud.storage.from(bucket).upload(path,b,{contentType:'image/jpeg',upsert:false}),25000);
+ if(error&&String(error.statusCode)!=='409')throw error;
+ if(!error&&gen===sessionGeneration)await diskPhoto(path,b)
+}
+function resetRun(){
+ previewRun=null;$('makePhotos').disabled=false;$('stopPhotos').hidden=true;$('photoProgress').textContent=''
+}
+$('stopPhotos').onclick=()=>{if(previewRun){previewRun.stop=true;$('photoProgress').textContent='Stopping after this photo…'}};
+$('makePhotos').onclick=async()=>{
+ if(previewRun||!cloudReady||!cloudUser)return;
+ const run=previewRun={stop:false},gen=sessionGeneration;
+ const active=()=>previewRun===run&&sessionGeneration===gen&&!run.stop;
+ const original=[...new Set(state.entries.flatMap(pathsOf))];
+ const status=$('photoProgress');
+ $('makePhotos').disabled=true;$('stopPhotos').hidden=false;
+ status.textContent='Checking '+original.length+' photos…';
+ let failed=0,added=0,done=0;
+ try{
+  const existing=new Set();
+  for(let offset=0;active();offset+=100){
+   const {data,error}=await requestWithTimeout(()=>cloud.storage.from(bucket).list('memories',{limit:100,offset,sortBy:{column:'name',order:'asc'}}),30000);
+   if(error||!Array.isArray(data))throw Error('Cannot read photo list');
+   for(const f of data)existing.add('memories/'+f.name);
+   if(data.length<100)break
+  }
+  for(const path of original){
+   if(!active())break;
+   const small=previewPath(path),missing=[small,previewPath(path,true)].filter(p=>!existing.has(p));
+   if(missing.length){
+    let url;
+    try{
+     let blob;
+     if(existing.has(small))try{blob=await photoBlob(small)}catch{}
+     if(!active())break;
+     blob=blob||await photoBlob(path);
+     if(!active())break;
+     const pic=new Image();pic.src=url=URL.createObjectURL(blob);await pic.decode();
+     for(const p of missing){
+      if(!active())break;
+      await makePreview(pic,p,gen);added++
+     }
+    }catch{failed++}finally{if(url)URL.revokeObjectURL(url)}
+   }
+   if(!active())break;
+   status.textContent='Checked '+(++done)+' / '+original.length+' photos · '+added+' previews added'
+  }
+  if(previewRun===run)status.textContent=(run.stop?'Paused':'Done')+' · '+done+' / '+original.length+' photos checked · '+added+' previews added'+(failed?' · '+failed+' failed. Run again to retry.':'')
+ }catch{if(previewRun===run)status.textContent='Could not read the private photo list. Check your connection and try again.'}
+ finally{if(previewRun===run){previewRun=null;$('makePhotos').disabled=false;$('stopPhotos').hidden=true}}
+};
+
     async function loadImage(image,path,large=false){
-      const gen=sessionGeneration,small=large?path:previewPath(path);
+      const gen=sessionGeneration,small=large?path:previewPath(path,!!image.closest?.('.has-cover,.prints'));
       const valid=()=>gen===sessionGeneration&&image.isConnected&&image.dataset.photo===path&&(!large||$('photoView').open);
       try{
         let blob;
         try{blob=await photoBlob(small)}catch(err){
           if(path===small||!valid())throw err;
-          blob=await photoBlob(path)
+          if(small!==previewPath(path))try{blob=await photoBlob(previewPath(path))}catch{}
+          if(!valid())return;
+          if(!blob)blob=await photoBlob(path)
         }
         if(!valid())return;
         const url=URL.createObjectURL(blob);
@@ -3759,19 +3899,41 @@ function suggestInline(field,bin){
       large.removeAttribute('src');large.alt='Opening photo…';large.dataset.photo=img.dataset.photo;
       show($('photoView'));loadImage(large,img.dataset.photo,true)
     }
-    async function photos(){
-      const jobs=[];
-      for(const img of document.querySelectorAll('img[data-photo]')){
-        if(img.id==='largePhoto'||img.src||img.dataset.loading)continue;
-        img.dataset.loading='1';jobs.push(img)
-      }
-      async function worker(){
-        while(jobs.length){
-          const img=jobs.shift();if(img.isConnected)await loadImage(img,img.dataset.photo)
-        }
-      }
-      await Promise.all(Array.from({length:4},worker))
-    }
+const waitingPhotos=new Set(),visiblePhotos=new Set();
+let loadingCount=0;
+function takePhotos(){
+ while(loadingCount<4&&visiblePhotos.size){
+  const img=visiblePhotos.values().next().value;visiblePhotos.delete(img);
+  waitingPhotos.delete(img);lazyPhotos.unobserve(img);
+  if(!img.isConnected||img.src)continue;
+  loadingCount++;img.dataset.loading='1';
+  loadImage(img,img.dataset.photo).finally(()=>{loadingCount--;takePhotos()})
+ }
+}
+const lazyPhotos=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(records=>{
+ for(const r of records){
+  if(!waitingPhotos.has(r.target))continue;
+  if(r.isIntersecting)visiblePhotos.add(r.target);else visiblePhotos.delete(r.target)
+ }
+ takePhotos()
+},{rootMargin:'90px'});
+async function photos(){
+ const jobs=[];
+ for(const img of waitingPhotos)if(!img.isConnected){
+  lazyPhotos.unobserve(img);waitingPhotos.delete(img);visiblePhotos.delete(img)
+ }
+ for(const img of document.querySelectorAll('img[data-photo]')){
+  if(img.id==='largePhoto'||img.src||img.dataset.loading||waitingPhotos.has(img))continue;
+  if(lazyPhotos){waitingPhotos.add(img);lazyPhotos.observe(img)}
+  else jobs.push(img)
+ }
+ async function worker(){
+  while(jobs.length){
+   const img=jobs.shift();if(img.isConnected)await loadImage(img,img.dataset.photo)
+  }
+ }
+ if(jobs.length)await Promise.all(Array.from({length:4},worker))
+}
 
     let releasePreviews=()=>{};
     function pathsOf(e){
@@ -3956,13 +4118,11 @@ async function pickEvent(ev){
         const {error}=await requestWithTimeout(()=>cloud.storage.from(bucket).upload(path,imageFile,{contentType:'image/jpeg',upsert:false}),45000);
         if(error)throw Error(photoError(error));
         if(session!==sessionGeneration)throw Error('Session changed.');
-        try{
-          const ratio=Math.min(1,360/Math.max(pic.width,pic.height));
-          canvas.width=Math.max(1,Math.round(pic.width*ratio));canvas.height=Math.max(1,Math.round(pic.height*ratio));
-          ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(pic,0,0,canvas.width,canvas.height);
-          const small=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.74));
-          if(small&&session===sessionGeneration)await requestWithTimeout(()=>cloud.storage.from(bucket).upload(previewPath(path),small,{contentType:'image/jpeg',upsert:false}),15000);
-        }catch{/* A missing preview falls back to the original. */}
+        await diskPhoto(path,jpeg);
+        for(const tile of [false,true]){
+          try{await makePreview(pic,previewPath(path,tile),session)}
+          catch{if(session!==sessionGeneration)throw Error('Session changed.')}
+        }
         return path;
       }finally{URL.revokeObjectURL(url)}
     }
@@ -4482,6 +4642,8 @@ async function pickEvent(ev){
       const generation=++sessionGeneration;
       clearInterval(poll);
       if(channel) cloud.removeChannel(channel);
+      if(cloudUser||!user)clearPhotos();
+      resetRun();lazyPhotos?.disconnect();waitingPhotos.clear();visiblePhotos.clear();
       channel=null; cloudUser=user; cloudReady=false; cloudConnected=false;
       reading=false; pendingWrites=0; lastRevision=-1; lastEditLabel=''; cloudError=''; writeWarning='';
       busy=false;uploading=false;media.clear();fetchingPhotos.clear();$('photoView').close();$('largePhoto').removeAttribute('src');
