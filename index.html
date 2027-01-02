@@ -3486,7 +3486,11 @@ const tabs=place.sections.length>1;
       const all=state.entries.filter(e=>group(e)===s.id&&(!priority||priority===e.priority)&&(!search||[planName(e),e.notes,e.suggestedBy,e.afterthoughts,...reviewers.map(n=>e.reviews?.[n]?.notes),...Object.values(e.data||{})].join(' ').toLowerCase().includes(search)));
       const labels=({restaurants:['On Our Radar','Been To & Tried'],recipes:['To cook','Made together'],milestones:['Upcoming','Memories'],movies:['Watch next','Watched'],tv:['Watch next','Watched']})[s.id]||['Planned','Completed'];
       $('rows').innerHTML=labels.map((label,i)=>{
-        const entries=byDistance(sortEntries(all.filter(e=>!!done(e)===!!i)));
+        const items=all.filter(e=>!!done(e)===!!i);
+        // Distance sorting is stable, so tied and unlocated restaurants stay newest first.
+        const entries=s.id==='restaurants'
+          ?byDistance(items.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)))
+          :sortEntries(items);
         return `<h3 class="groupname">${label} <small class="muted">${entries.length}</small></h3>`+(entries.map(e=>rowHTML(e)).join('')||'<p class="muted">No entries here yet.</p>');
       }).join('');
       bindRows($('rows'));
