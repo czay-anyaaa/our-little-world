@@ -3301,14 +3301,14 @@ function album(delta){
  $('bookDate').textContent=$('titleMeasure').textContent=month;
  $('bookDate').className=start?'continued':'';
  $('secondDate').textContent=rows.length>start+face?month:'';
- $('leaf').innerHTML=[start,start+face].map(offset=>{
+ renderPhotoArea($('leaf'),[start,start+face].map(offset=>{
   const list=rows.slice(offset,offset+face);
   const plates=list.map(([date,path,item])=>{
    const label=esc(formatDate(date)+' · '+item);
    return `<button data-album-day="${esc(date)}" aria-label="${label}" title="${label}">${imageTag(path,'')}<span>${esc(formatDate(date).split(',')[0])}</span></button>`
   }).join('');
   return `<div class="sheet albumFace">${plates?'<div class="plates">'+plates+'</div>':offset?'':'<p>No photographs recorded this month.</p>'}</div>`
- }).join('');
+ }).join(''));
  $('leaf').querySelectorAll('button').forEach(b=>b.onclick=()=>{
    if(!b.firstChild.src)return;
    const day=b.dataset.albumDay;
@@ -3375,7 +3375,7 @@ async function readPage(delta=0,result){
   for(const sheet of [...leaf.children])oldPage.append(sheet);
   oldPage.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'))
  }
- leaf.replaceChildren();
+ if(delta)leaf.replaceChildren();
  const isAlbum=bookMode==='photos';
  $('earlier').setAttribute('aria-label',isAlbum?'Previous spread':'Previous month');
  $('later').setAttribute('aria-label',isAlbum?'Next spread':'Next month');
@@ -3396,14 +3396,14 @@ async function readPage(delta=0,result){
  function display({page,activity,unavailable}){
   const covers=page.covers||[],prior=leaf.firstElementChild?.scrollTop||0;
   const kinds=Object.entries(page.kinds||{}).map(([k,n])=>esc(k)+' × '+Number(n)).join(' · ');
-  leaf.innerHTML=`<div class="sheet recap" tabindex="0"><h3>Our Month Together</h3>
+  renderPhotoArea(leaf,`<div class="sheet recap" tabindex="0"><h3>Our Month Together</h3>
    <div class="totals">${metrics.map((k,i)=>`<span>${k}<b>${Number(page.counts[i])}</b></span>`).join('')}</div>
    ${activityText(activity)}
    ${placeStats(page.locations||popularPlaces(bookMonth))}
    ${kinds?'<p class="kinds">'+kinds+'</p>':''}
    ${unavailable?'<small>Live preview only. Check your connection and museum.sql.</small>':''}</div>
    <div class="sheet highlights"><h3>Highlighted Photos</h3>
-   ${covers.length?`<div class="prints" id="prints">${covers.map(([date,path])=>`<button data-memory="${esc(date)}" aria-label="Open calendar for ${esc(formatDate(date))}">${imageTag(path)}</button>`).join('')}</div>`:'<p>No highlighted photos this month.</p>'}</div>`;
+   ${covers.length?`<div class="prints" id="prints">${covers.map(([date,path])=>`<button data-memory="${esc(date)}" aria-label="Open calendar for ${esc(formatDate(date))}">${imageTag(path)}</button>`).join('')}</div>`:'<p>No highlighted photos this month.</p>'}</div>`);
   if(prior)leaf.firstElementChild.scrollTop=prior;
   wirePrints()
  }
@@ -3931,6 +3931,7 @@ $('makePhotos').onclick=async()=>{
     }
     function enlargeImage(img){
       const large=$('largePhoto');
+      if(large.dataset.photo===img.dataset.photo&&large.naturalWidth&&large.getAttribute('src'))return show($('photoView'));
       large.removeAttribute('src');large.alt='Opening photo…';large.dataset.photo=img.dataset.photo;
       show($('photoView'));loadImage(large,img.dataset.photo,true)
     }
@@ -3964,7 +3965,7 @@ async function photos(){
  }
  async function worker(){
   while(jobs.length){
-   const img=jobs.shift();if(img.isConnected)await loadImage(img,img.dataset.photo)
+   const img=jobs.shift();if(img.isConnected&&!img.src&&!img.dataset.loading){img.dataset.loading='1';await loadImage(img,img.dataset.photo)}
   }
  }
  if(jobs.length)await Promise.all(Array.from({length:4},worker))
@@ -4035,8 +4036,58 @@ async function pickEvent(ev){
     }
     setInterval(refreshCalendarDate,15000);
     document.addEventListener('visibilitychange',refreshCalendarDate);
+
+// Keep loaded and in-flight images connected. Their temporary blob URLs are
+// revoked after decoding, so copying src into fresh markup cannot reuse them.
+function renderPhotoArea(root,html){
+ const draft=document.createElement('template');
+ if(!draft.content){root.innerHTML=html;return}
+ draft.innerHTML=html;
+ function key(node){
+  if(node.nodeType!==1)return node.nodeName;
+  const d=node.dataset;
+  if(node.tagName==='IMG')return 'img:'+ (d.photo||node.getAttribute('src'));
+  if(node.classList.contains('photo-choice')||d.albumDay)return node.tagName+':'+key(node.querySelector('img'));
+  return node.tagName+':'+(node.id||d.day||d.row||d.memory||node.classList[0]||'')
+ }
+ function patch(parent,next){
+  const groups=new Map();
+  for(const child of parent.childNodes){
+   const k=key(child);
+   if(!groups.has(k))groups.set(k,[]);
+   groups.get(k).push(child)
+  }
+  const pairs=Array.from(next.childNodes,n=>[n,groups.get(key(n))?.shift()]);
+  for(const group of groups.values())for(const stale of group){
+   if(stale.nodeType===1){
+    if(stale.tagName==='IMG')numberSizer?.unobserve(stale);
+    else stale.querySelectorAll('.has-cover img').forEach(img=>numberSizer?.unobserve(img))
+   }
+   stale.remove()
+  }
+  let cursor=parent.firstChild;
+  for(const [fresh,old] of pairs){
+   if(!old){parent.insertBefore(fresh,cursor);continue}
+   if(old!==cursor)parent.insertBefore(old,cursor);
+   cursor=old.nextSibling;
+   if(old.nodeType!==1){if(old.data!==fresh.data)old.data=fresh.data;continue}
+   if(old.tagName==='IMG'){
+    if(old.alt!==fresh.alt)old.alt=fresh.alt;
+    continue
+   }
+   if(old.matches('.day.bright')&&old.querySelector('img')?.dataset.photo===fresh.querySelector('img')?.dataset.photo)fresh.classList.add('bright');
+   for(const a of [...old.attributes])if(!fresh.hasAttribute(a.name))old.removeAttribute(a.name);
+   for(const a of fresh.attributes)if(old.getAttribute(a.name)!==a.value)old.setAttribute(a.name,a.value);
+   if(old.tagName==='INPUT'){
+    if(old.value!==fresh.value)old.value=fresh.value;
+    if(old.checked!==fresh.checked)old.checked=fresh.checked
+   }
+   patch(old,fresh)
+  }
+ }
+ patch(root,draft.content)
+}
     function renderCalendar(){
-      numberSizer?.disconnect();
       if(selected<FIRST_DAY)selected=FIRST_DAY;
       const annualScroll=yearly&&$('daySheet').open?$('calendarContent').querySelector('.annual')?.scrollTop:0;
       clearTimeout(pendingDay);
@@ -4061,7 +4112,7 @@ async function pickEvent(ev){
       const firstDay=utc(first);
       const monthLength=new Date(Date.UTC(firstDay.getUTCFullYear(),firstDay.getUTCMonth()+1,0)).getUTCDate();
       const size=7*Math.ceil(((firstDay.getUTCDay()+6)%7+monthLength)/7);
-      $('calendarContent').innerHTML=`<div class="dayhead cal-top"><h1>${esc(heading)}</h1>
+      const calendarMarkup=`<div class="dayhead cal-top"><h1>${esc(heading)}</h1>
        <div class="caltools"><button class="btn btn-small" id="prev" aria-label="Previous"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-prev"/></svg></button><button class="btn btn-small" id="next" aria-label="Next"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-next"/></svg></button>
        <button class="btn btn-small ${daily?'btn-soft':''}" id="dayMode">Day</button><button class="btn btn-small ${yearly||daily?'':'btn-soft'}" id="month">Month</button><button class="btn btn-small ${yearly?'btn-soft':''}" id="year">Year</button><button class="btn btn-small" id="goToday">Today</button>
        <input type="date" min="2026-08-01" aria-label="Go to date" style="width:auto" id="jump" value="${selected}"></div></div>
@@ -4073,6 +4124,13 @@ async function pickEvent(ev){
          ${photo?imageTag(photo):''}<b>${Number(d.slice(-2))}</b>${photo?'':items.slice(0,limit).map(e=>`<span class="${displayKind(e)==='Call'?'call':''}">${esc(planName(e))}</span>`).join('')}${!photo&&items.length>limit?'<small>+'+(items.length-limit)+'</small>':''}</button>`;
        }).join('')}</div>
        </div>`}${agendaHTML()}</div>`}`;
+      const content=$('calendarContent');
+      renderPhotoArea(content,calendarMarkup);
+      if(content.dataset.selected!==selected){
+        const pane=content.querySelector('#agenda');
+        if(pane)pane.scrollTop=0;
+        content.dataset.selected=selected
+      }
       $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
       $('prev').disabled=yearly?selected.slice(0,4)==='2026':daily?selected<=FIRST_DAY:first<=FIRST_DAY;
       function jumpTo(d,dayMode=daily){selected=d;daily=dayMode;yearly=false;renderCalendar()}
@@ -4087,7 +4145,7 @@ async function pickEvent(ev){
         if(yearly){
           b.onclick=()=>{selected=day;show($('daySheet'));renderCalendar()};return
         }
-        if(!img){b.onclick=()=>jumpTo(day);return}
+        if(!img){b.ondblclick=null;b.onclick=()=>jumpTo(day);return}
         b.setAttribute('aria-description','Double-click or double-tap to enlarge the photo.');
         let lastTap=0;
         function enlarge(){
@@ -4108,7 +4166,7 @@ async function pickEvent(ev){
       if(yearly){
         if(!$('daySheet').open)return;
         if(annualScroll)$('calendarContent').querySelector('.annual').scrollTop=annualScroll;
-        $('dayDetails').innerHTML=agendaHTML();
+        renderPhotoArea($('dayDetails'),agendaHTML());
       }
       $('agenda').querySelectorAll('[data-linked]').forEach((b,i)=>b.onclick=()=>{
         if($('counterDialog').open){dismiss($('daySheet'));dismiss($('calendarPopup'));openCounter(links[i])}
@@ -4207,7 +4265,7 @@ async function pickEvent(ev){
       }
       type.onchange=showCustom;showCustom();
       function previews(){
-        $('photoChoices').innerHTML=choices.map((c,i)=>`<div class="photo-choice">${c.url?'<img alt="New photo" src="'+esc(c.url)+'">':imageTag(c.path,'Saved photo')}<button class="unpick" type="button" aria-label="Remove photo ${i+1}" data-remove="${i}"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><label><input name="eventCover" type="radio" value="${i}" ${picked===c?'checked':''}>Highlight</label></div>`).join('');
+        renderPhotoArea($('photoChoices'),choices.map((c,i)=>`<div class="photo-choice">${c.url?'<img alt="New photo" src="'+esc(c.url)+'">':imageTag(c.path,'Saved photo')}<button class="unpick" type="button" aria-label="Remove photo ${i+1}" data-remove="${i}"><svg class="pix" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><use href="#px-close"/></svg></button><label><input name="eventCover" type="radio" value="${i}" ${picked===c?'checked':''}>Highlight</label></div>`).join(''));
         $('photoChoices').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{
           const [c]=choices.splice(Number(b.dataset.remove),1);
           if(c===picked){picked=null;explicit=false}
